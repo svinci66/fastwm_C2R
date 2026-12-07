@@ -21,6 +21,9 @@ export WORK_DIR="${WORK_DIR:-$SHARE_ROOT/users/sj/vlm_wam_50task}"
 source "$WORK_DIR/activate.sh"
 
 NUM_GPUS="${NUM_GPUS:-$(nvidia-smi -L | wc -l)}"
+PROCS_PER_GPU="${PROCS_PER_GPU:-2}"
+STAGGER_SECONDS="${STAGGER_SECONDS:-20}"
+TOTAL_SHARDS=$((NUM_GPUS * PROCS_PER_GPU))
 TAG="${EVAL_TAG:-eval_$(date +%Y%m%d_%H%M%S)}"
 LOG_DIR="$WORK_DIR/runs/logs/$TAG"
 mkdir -p "$LOG_DIR"
@@ -47,21 +50,28 @@ while (($#)); do
 done
 
 cd "$KIT_DIR"
-echo "=== Launching $NUM_GPUS-shard evaluation (logs: $LOG_DIR) ==="
-echo "Args: ${ARGS[*]}"
+echo "=== Launching $TOTAL_SHARDS-shard evaluation ($NUM_GPUS GPUs x $PROCS_PER_GPU procs, stagger=${STAGGER_SECONDS}s) ==="
+echo "Logs: $LOG_DIR | Args: ${ARGS[*]}"
 
 pids=()
-for ((g = 0; g < NUM_GPUS; g++)); do
-  CUDA_VISIBLE_DEVICES="$g" ./server.sh evaluate --config "$VLM_WAM_CONFIG" \
-    "${ARGS[@]}" --num-shards "$NUM_GPUS" --shard-index "$g" \
-    > "$LOG_DIR/shard_${g}.log" 2>&1 &
-  pids+=("$!")
+for ((slot = 0; slot < PROCS_PER_GPU; slot++)); do
+  if (( slot > 0 && STAGGER_SECONDS > 0 )); then
+    echo "Waiting ${STAGGER_SECONDS}s before starting slot $slot (avoids simultaneous T5 peak) ..."
+    sleep "$STAGGER_SECONDS"
+  fi
+  for ((g = 0; g < NUM_GPUS; g++)); do
+    idx=$((slot * NUM_GPUS + g))
+    CUDA_VISIBLE_DEVICES="$g" ./server.sh evaluate --config "$VLM_WAM_CONFIG" \
+      "${ARGS[@]}" --num-shards "$TOTAL_SHARDS" --shard-index "$idx" \
+      > "$LOG_DIR/shard_${idx}_gpu${g}.log" 2>&1 &
+    pids+=("$!")
+  done
 done
 
 failed=0
 for i in "${!pids[@]}"; do
   if ! wait "${pids[$i]}"; then
-    echo "[ERROR] Shard $i failed! Check $LOG_DIR/shard_${i}.log" >&2
+    echo "[ERROR] Shard $i failed! Check $LOG_DIR/shard_${i}_gpu*.log" >&2
     failed=1
   else
     echo "[DONE]  Shard $i finished."

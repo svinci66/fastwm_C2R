@@ -19,12 +19,14 @@ source "$WORK_DIR/activate.sh"
 
 PY="$VLM_WAM_FASTWAM_PYTHON"
 NUM_GPUS="${NUM_GPUS:-$(nvidia-smi -L | wc -l)}"
+PROCS_PER_GPU="${PROCS_PER_GPU:-3}"
+TOTAL_WORKERS=$((NUM_GPUS * PROCS_PER_GPU))
 LOG_DIR="$WORK_DIR/runs/logs/prepare_50tasks"
 mkdir -p "$LOG_DIR"
 cd "$KIT_DIR"
 
-echo "=== Planning remaining Clean replay tasks across $NUM_GPUS GPUs ==="
-mapfile -t SHARDS < <("$PY" - "$VLM_WAM_CONFIG" "$NUM_GPUS" <<'PY'
+echo "=== Planning remaining Clean replay tasks across $NUM_GPUS GPUs x $PROCS_PER_GPU procs ($TOTAL_WORKERS workers) ==="
+mapfile -t SHARDS < <("$PY" - "$VLM_WAM_CONFIG" "$TOTAL_WORKERS" <<'PY'
 import json, sys
 from collections import Counter
 from pathlib import Path
@@ -32,7 +34,7 @@ from kit_config import load_config
 from data_tools.protocol import task_names
 
 cfg = load_config(sys.argv[1])
-ngpu = int(sys.argv[2])
+nworkers = int(sys.argv[2])
 paths = cfg["paths"]
 all_tasks = task_names(paths["clean_data_root"], paths["robotwin_root"], require_all=True)
 
@@ -46,38 +48,40 @@ if splits.is_file():
 
 todo = [t for t in all_tasks if done[t] < 50]
 print(f"STATUS total=50 already_complete={50 - len(todo)} todo={len(todo)}", file=sys.stderr)
-for g in range(ngpu):
-    shard = todo[g::ngpu]
+for w in range(nworkers):
+    shard = todo[w::nworkers]
     print(" ".join(shard))
 PY
 )
 
 pids=()
-gpus_used=()
-for g in "${!SHARDS[@]}"; do
-  shard="${SHARDS[$g]}"
+labels=()
+for w in "${!SHARDS[@]}"; do
+  shard="${SHARDS[$w]}"
   if [[ -z "$shard" ]]; then
     continue
   fi
+  gpu=$((w % NUM_GPUS))
+  slot=$((w / NUM_GPUS))
   read -r -a tasks <<< "$shard"
-  log_file="$LOG_DIR/gpu${g}.log"
-  echo "[GPU $g] ${#tasks[@]} tasks -> $log_file : ${tasks[*]}"
-  CUDA_VISIBLE_DEVICES="$g" "$PY" -B -m data_tools.prepare replay --config "$VLM_WAM_CONFIG" --tasks "${tasks[@]}" > "$log_file" 2>&1 &
+  log_file="$LOG_DIR/gpu${gpu}_slot${slot}.log"
+  echo "[GPU $gpu slot $slot] ${#tasks[@]} tasks -> $log_file : ${tasks[*]}"
+  CUDA_VISIBLE_DEVICES="$gpu" "$PY" -B -m data_tools.prepare replay --config "$VLM_WAM_CONFIG" --tasks "${tasks[@]}" > "$log_file" 2>&1 &
   pids+=("$!")
-  gpus_used+=("$g")
+  labels+=("gpu${gpu}_slot${slot}")
 done
 
 if [[ "${#pids[@]}" -eq 0 ]]; then
   echo "All 50 tasks already have 50/50 episodes in $WORK_DIR/runs/prepared."
 else
-  echo "Launched ${#pids[@]} GPU workers. Monitor with: tail -f $LOG_DIR/gpu0.log"
+  echo "Launched ${#pids[@]} workers. Monitor with: tail -f $LOG_DIR/gpu0_slot0.log"
   failed=0
   for i in "${!pids[@]}"; do
     if ! wait "${pids[$i]}"; then
-      echo "[ERROR] GPU ${gpus_used[$i]} failed! Check $LOG_DIR/gpu${gpus_used[$i]}.log" >&2
+      echo "[ERROR] Worker ${labels[$i]} failed! Check $LOG_DIR/${labels[$i]}.log" >&2
       failed=1
     else
-      echo "[DONE]  GPU ${gpus_used[$i]} finished cleanly."
+      echo "[DONE]  Worker ${labels[$i]} finished cleanly."
     fi
   done
   if [[ "$failed" -ne 0 ]]; then

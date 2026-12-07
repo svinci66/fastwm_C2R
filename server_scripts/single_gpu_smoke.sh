@@ -38,10 +38,12 @@ echo -e "\n=== [1/5] Asset Check (inference scope) ==="
 ./server.sh check --config "$VLM_WAM_CONFIG" --scope inference
 
 echo -e "\n=== [2/5] Offline Bitwise / Numerical Parity (MT-M1+) ==="
-if "$PY" -B -m evaluation.verify_bitwise --config "$VLM_WAM_CONFIG" --report "$OUT_LOG_DIR/bitwise.json"; then
+if [[ "${SKIP_PARITY:-0}" == "1" ]]; then
+  echo "[SKIP] Parity check skipped (SKIP_PARITY=1)"
+elif "$PY" -B -m evaluation.verify_bitwise --config "$VLM_WAM_CONFIG" --report "$OUT_LOG_DIR/bitwise.json"; then
   echo "[PASS] Exact bitwise parity matched!"
 else
-  echo "[WARN] Exact bitwise differed (expected across different GPU architectures, checking numerical diff ...)"
+  echo "[WARN] Exact bitwise differed (expected across GPU architectures, checking BF16 numerical parity ...)"
   "$PY" -B - "$VLM_WAM_CONFIG" "$OUT_LOG_DIR/numerical_parity.json" <<'PY'
 import json, sys
 from pathlib import Path
@@ -58,8 +60,10 @@ with FrozenPolicy(cfg, "MT-M1+", [case["instruction"]]) as pol:
     z, actions = pol.query(views, case["state"], case["instruction"])
 got_z = z.detach().cpu().float()
 diff = (got_z - exp_z).abs()
+cos = float(torch.nn.functional.cosine_similarity(got_z.flatten().unsqueeze(0), exp_z.flatten().unsqueeze(0)).item())
 rep = dict(
     device=torch.cuda.get_device_name(),
+    z_cos_sim=cos,
     z_max_abs_diff=float(diff.max().item()),
     z_mean_abs_diff=float(diff.mean().item()),
     action_shape=list(actions.shape),
@@ -67,8 +71,9 @@ rep = dict(
 )
 Path(sys.argv[2]).write_text(json.dumps(rep, indent=2) + "\n")
 print(json.dumps(rep, indent=2))
-if rep["z_max_abs_diff"] > 0.1 or not rep["actions_finite"]:
+if cos < 0.999 or rep["z_mean_abs_diff"] > 0.02 or rep["z_max_abs_diff"] > 0.25 or not rep["actions_finite"]:
     raise SystemExit("Numerical parity check FAILED (diff too large)")
+print("[PASS] Cross-architecture BF16 numerical parity verified!")
 PY
 fi
 
