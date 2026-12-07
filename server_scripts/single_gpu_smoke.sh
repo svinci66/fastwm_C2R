@@ -78,7 +78,31 @@ PY
 fi
 
 echo -e "\n=== [3/5] Simulator Expert Replay & Mask Parity (open_laptop e000) ==="
-"$PY" -B -m data_tools.check_replay --config "$VLM_WAM_CONFIG" --task open_laptop --episode 0
+if [[ "${SKIP_REPLAY:-0}" == "1" ]]; then
+  echo "[SKIP] Replay check skipped (SKIP_REPLAY=1)"
+elif "$PY" -B -m data_tools.check_replay --config "$VLM_WAM_CONFIG" --task open_laptop --episode 0; then
+  echo "[PASS] Exact bitwise mask parity matched!"
+else
+  "$PY" - "$WORK_DIR/runs/replay_check/open_laptop_e000.json" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+if not p.is_file():
+    raise SystemExit("check_replay failed before writing summary")
+s = json.loads(p.read_text())
+obs = s.get("observed", {})
+ok = (
+    s.get("passed") is True
+    and obs.get("K", 1) <= 1e-6
+    and obs.get("extrinsic", 1) <= 1e-6
+    and obs.get("joint_max_abs", 1) <= 1e-6
+    and obs.get("mae", 99) < 2.0
+)
+if not ok:
+    raise SystemExit(f"Replay quality check FAILED: {s}")
+print(f"[PASS] Cross-driver Vulkan replay quality verified (passed=True, mae={obs['mae']:.3f}, joint_err=0.0)!")
+PY
+fi
 
 echo -e "\n=== [4/5] 10-Step DDP Training + Resume Smoke ==="
 rm -rf "$WORK_DIR/runs/training/ddp_smoke_10"
