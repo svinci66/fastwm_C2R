@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# 8-GPU DDP training launcher with recommended 50-task presets.
+# Usage:
+#   bash server_scripts/run_8gpu_train.sh baseline [extra train_ddp args...]
+#   EXTERNAL_BG_DIR=/path/to/dtd bash server_scripts/run_8gpu_train.sh wide_bg [extra args...]
+#   EXTERNAL_BG_DIR=/path/to/dtd bash server_scripts/run_8gpu_train.sh bg [extra args...]
+#   bash server_scripts/run_8gpu_train.sh ablation_b0 [extra args...]
+set -euo pipefail
+
+PRESET="${1:-baseline}"
+if [[ $# -gt 0 ]]; then shift; fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+KIT_DIR="$(cd "$SCRIPT_DIR/../vlm_wam_50task_kit" && pwd)"
+
+if [[ -z "${SHARE_ROOT:-}" ]]; then
+  for d in /data/share/*; do
+    if [[ -d "$d/users/sj" ]]; then
+      export SHARE_ROOT="$d"
+      break
+    fi
+  done
+fi
+export WORK_DIR="${WORK_DIR:-$SHARE_ROOT/users/sj/vlm_wam_50task}"
+# shellcheck disable=SC1090
+source "$WORK_DIR/activate.sh"
+
+export NPROC_PER_NODE="${NPROC_PER_NODE:-$(nvidia-smi -L | wc -l)}"
+GBATCH="${GLOBAL_BATCH:-64}"
+
+case "$PRESET" in
+  baseline)
+    ARGS=(--mode M1+ --expected_tasks 50 --global_batch "$GBATCH" --run_name mt_m1_50t_base)
+    ;;
+  bg)
+    : "${EXTERNAL_BG_DIR:?Set EXTERNAL_BG_DIR to a natural texture/image directory (e.g., DTD or COCO)}"
+    ARGS=(--mode M1+ --expected_tasks 50 --global_batch "$GBATCH" --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_bg)
+    ;;
+  wide)
+    ARGS=(--mode M1+ --expected_tasks 50 --global_batch "$GBATCH" --refiner_channels 96 --ff_widths 1536 1536 --run_name mt_m1_50t_wide)
+    ;;
+  wide_bg)
+    : "${EXTERNAL_BG_DIR:?Set EXTERNAL_BG_DIR to a natural texture/image directory (e.g., DTD or COCO)}"
+    ARGS=(--mode M1+ --expected_tasks 50 --global_batch "$GBATCH" --refiner_channels 96 --ff_widths 1536 1536 --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_wide_bg)
+    ;;
+  ablation_b0)
+    ARGS=(--mode B0+ --expected_tasks 50 --global_batch "$GBATCH" --run_name mt_b0_50t_base)
+    ;;
+  *)
+    echo "Unknown preset: $PRESET (choose: baseline | bg | wide | wide_bg | ablation_b0)" >&2
+    exit 2
+    ;;
+esac
+
+cd "$KIT_DIR"
+echo "=== Launching 50-task DDP preset=$PRESET on NPROC_PER_NODE=$NPROC_PER_NODE ==="
+echo "Args: ${ARGS[*]} $*"
+exec ./launch_ddp.sh --config "$VLM_WAM_CONFIG" "${ARGS[@]}" "$@"

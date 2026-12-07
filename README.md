@@ -1,39 +1,71 @@
 # fastwm_C2R
 
-VLM-normalized visual latent alignment (`MT-M1+` / `MT-B0+`) for RoboTwin 2.0 Clean → Random (50-task cluster kit & server utilities).
+VLM-normalized visual latent alignment (`MT-M1+` / `MT-B0+`) for RoboTwin 2.0 Clean → Random (50-task cluster kit & persistent server workflow).
 
-## Directory Layout
+All writable outputs stay strictly under `$SHARE_ROOT/users/sj/vlm_wam_50task/`. Shared and other users' directories are strictly read-only.
 
-- `vlm_wam_50task_kit/`: Self-contained 50-task training & closed-loop evaluation kit (see `vlm_wam_50task_kit/README.md` and `EXTERNAL_ASSETS.md`).
-- `server_scripts/`: Zero-dependency scripts for cluster data preparation and read-only environment inspection. All writes stay strictly under `$SHARE_ROOT/users/sj/vlm_wam_50task/`.
-
-## Quick Start on Server (CPU or GPU Node)
+## 0. Every New Container (CPU or GPU, ~3s offline restore)
 
 ```bash
-# 1. Clone into your own directory on the shared drive
-cd /data/share/*/users/sj
-mkdir -p vlm_wam_50task && cd vlm_wam_50task
-git clone https://github.com/svinci66/fastwm_C2R.git repo
-cd repo
+cd /data/share/*/users/sj/vlm_wam_50task/repo
+git pull
+python3 server_scripts/bootstrap_container.py
+source ../activate.sh
+```
 
-# 2. Verify kit integrity (3,264 files)
-(cd vlm_wam_50task_kit && sha256sum --quiet -c RELEASE_SHA256SUMS && echo "KIT OK")
+## 1. CPU Node Preparation
 
-# 3. Download 50-task Clean demos (reuses existing shared zips read-only) + FastWAM step_136320.pt
+```bash
+# Download 50 Clean demos + FastWAM step_136320.pt (or 8-chunk fast ckpt download)
 bash server_scripts/start_download.sh
+# bash server_scripts/switch_to_fast_ckpt.sh
 
-# Optional: switch to mirror if HuggingFace is slow
-# HF_ENDPOINT=https://hf-mirror.com bash server_scripts/start_download.sh
+# Build isolated Qwen3-VL environment under $WORK_DIR/envs/qwen
+bash server_scripts/build_qwen_env.sh
+
+# Final CPU verification (assets SHA-256 + 50-task Clean index + DTD/COCO scan)
+bash server_scripts/check_cpu_ready.sh
+(cd vlm_wam_50task_kit && ./server.sh index --require-all)
 ```
 
-Monitor progress:
+## 2. Single-GPU Verification (~15–30 min)
+
+Runs inference asset check → offline parity (`verify_bitwise`) → simulator replay & mask parity (`open_laptop e000`) → 10-step DDP + resume smoke → real Random closed-loop rollout on `adjust_bottle` and `stack_blocks_two` (`MT-M1+.pt`, 10 ep/task):
 
 ```bash
-tail -f /data/share/*/users/sj/vlm_wam_50task/download.log
+bash server_scripts/single_gpu_smoke.sh
 ```
 
-Read-only check of existing conda environments and code trees (for generating `site.yaml`):
+## 3. 8-GPU Production Run (50 Tasks)
+
+### Step A: Parallel 50-Task Clean Replay Registration (~30–60 min, once)
 
 ```bash
-bash server_scripts/check_env.sh
+bash server_scripts/run_8gpu_prepare.sh
+```
+
+### Step B: Train 50-Task Models (Ordered by Impact)
+
+```bash
+# 1. Locked 1.9M baseline (global_batch 64 -> 4,500 steps)
+bash server_scripts/run_8gpu_train.sh baseline
+
+# 2. High-leverage upgrades: natural textures (DTD/COCO) + 5M widened head
+EXTERNAL_BG_DIR=/path/to/textures bash server_scripts/run_8gpu_train.sh wide_bg
+EXTERNAL_BG_DIR=/path/to/textures bash server_scripts/run_8gpu_train.sh bg
+
+# 3. Equal-parameter no-VLM ablation (MT-B0+)
+bash server_scripts/run_8gpu_train.sh ablation_b0
+```
+
+Add `--resume` to any command above to continue from the latest checkpoint.
+
+### Step C: 8-GPU Sharded Closed-Loop Evaluation
+
+Start with a fast 20-episode scan across all 50 tasks × 2 domains, then re-run with `--episodes 100` (automatically reuses the first 20 episodes):
+
+```bash
+CKPT=../runs/training/mt_m1_50t_base/checkpoints/step_004500.pt
+bash server_scripts/run_8gpu_eval.sh --mode MT-M1+ --head-checkpoint "$CKPT" --episodes 20
+bash server_scripts/run_8gpu_eval.sh --mode MT-M1+ --head-checkpoint "$CKPT" --episodes 100
 ```
