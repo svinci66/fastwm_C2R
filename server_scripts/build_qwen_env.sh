@@ -18,7 +18,8 @@ fi
 
 export WORK_DIR="${WORK_DIR:-$SHARE_ROOT/users/sj/vlm_wam_50task}"
 ENV_DIR="$WORK_DIR/envs/qwen"
-SRC_SP="$SHARE_ROOT/users/sj/fastwam/envs/fastwam/lib/python3.10/site-packages"
+SRC_ENV="$SHARE_ROOT/users/sj/fastwam/envs/fastwam"
+SRC_SP="$SRC_ENV/lib/python3.10/site-packages"
 DST_SP="$ENV_DIR/lib/python3.10/site-packages"
 export PIP_CACHE_DIR="$WORK_DIR/cache/pip"
 export CONDA_PKGS_DIRS="$WORK_DIR/cache/conda_pkgs"
@@ -38,7 +39,6 @@ if [[ -x "$ENV_DIR/bin/python" ]] && check_env 2>/dev/null; then
   exit 0
 fi
 
-# Stop any hung older pip install into ENV_DIR
 pkill -f "$ENV_DIR/bin/pip" 2>/dev/null || true
 sleep 1
 
@@ -51,36 +51,56 @@ if [[ ! -x "$ENV_DIR/bin/python" ]]; then
       "$SHARE_ROOT/users/sj/conda_env/miniconda3/bin/conda" \
       create -y -p "$ENV_DIR" python=3.10.20 pip -c conda-forge --override-channels
   else
-    "$SHARE_ROOT/users/sj/fastwam/envs/fastwam/bin/python" -m venv --copies "$ENV_DIR"
+    "$SRC_ENV/bin/python" -m venv --copies "$ENV_DIR"
   fi
 fi
 
-if [[ -d "$SRC_SP/torch" && ! -d "$DST_SP/torch" ]]; then
-  echo "[2/3] Seeding torch/torchvision/triton/nvidia (read-only copy from users/sj/fastwam, same py3.10) ..."
-  "$ENV_DIR/bin/python" - "$SRC_SP" "$DST_SP" <<'PY'
+if [[ -d "$SRC_SP/torch" ]]; then
+  echo "[2/3] Syncing torch/torchvision/triton/nvidia/cusparselt (read-only copy from users/sj/fastwam) ..."
+  "$ENV_DIR/bin/python" - "$SRC_ENV" "$ENV_DIR" <<'PY'
 from pathlib import Path
 import shutil, sys
 
-src, dst = Path(sys.argv[1]), Path(sys.argv[2])
-prefixes = ("torch", "torchgen", "functorch", "torchvision", "triton", "nvidia")
+src_env, dst_env = Path(sys.argv[1]), Path(sys.argv[2])
+src, dst = src_env / "lib/python3.10/site-packages", dst_env / "lib/python3.10/site-packages"
+prefixes = ("torch", "torchgen", "functorch", "torchvision", "triton", "nvidia", "cusparselt")
+for stale in list(dst.glob("nvidia_curobo*")):
+    shutil.rmtree(stale, ignore_errors=True)
 copied = 0
 for item in sorted(src.iterdir()):
     name = item.name
+    if name.startswith("nvidia_curobo"):
+        continue
     if any(name == p or name.startswith(p + "-") or name.startswith(p + "_") or name.startswith(p + ".") for p in prefixes):
         target = dst / name
-        if target.exists():
-            continue
         if item.is_dir():
-            shutil.copytree(item, target, symlinks=True)
-        else:
+            if not target.exists() or name == "nvidia":
+                shutil.copytree(item, target, symlinks=True, dirs_exist_ok=True)
+                copied += 1
+        elif not target.exists():
             shutil.copy2(item, target)
-        copied += 1
-        print(f"  copied {name}", flush=True)
-print(f"Seeded {copied} torch/CUDA entries into {dst}", flush=True)
+            copied += 1
+
+# Also copy any libcusparseLt* or CUDA runtime .so sitting directly in conda lib/
+src_lib, dst_lib = src_env / "lib", dst_env / "lib"
+if src_lib.is_dir():
+    for so in sorted(src_lib.glob("libcusparseLt*")):
+        tgt = dst_lib / so.name
+        if not tgt.exists():
+            shutil.copy2(so, tgt, follow_symlinks=False)
+            copied += 1
+            print(f"  copied lib/{so.name}", flush=True)
+print(f"Synced {copied} torch/CUDA entries into {dst_env}", flush=True)
 PY
 fi
 
-echo "[3/3] Installing lightweight Qwen3-VL packages from PyPI (skipping download.pytorch.org) ..."
+if ! "$ENV_DIR/bin/python" -c "import torch" 2>/dev/null; then
+  echo "[2b/3] Installing missing nvidia-cusparselt-cu12 from PyPI ..."
+  "$ENV_DIR/bin/pip" install --cache-dir "$PIP_CACHE_DIR" --progress-bar off --default-timeout 30 \
+    nvidia-cusparselt-cu12
+fi
+
+echo "[3/3] Ensuring lightweight Qwen3-VL packages from PyPI ..."
 "$ENV_DIR/bin/pip" install --cache-dir "$PIP_CACHE_DIR" --progress-bar off --default-timeout 30 \
   transformers==4.57.3 \
   accelerate==1.14.0 \
