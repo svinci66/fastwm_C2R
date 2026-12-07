@@ -233,8 +233,12 @@ runtime:
     print(f"[setup] wrote {site_yaml}")
 
     act_sh = work / "activate.sh"
+    for d in ("cache/torch_extensions", "cache/cuda", "cache/warp", "cache/pip", "tmp"):
+        (work / d).mkdir(parents=True, exist_ok=True)
     act_sh.write_text(
         f"""#!/usr/bin/env bash
+export SHARE_ROOT="{root}"
+export WORK_DIR="{work}"
 export VLM_WAM_CONFIG="{site_yaml}"
 export CONFIG_PYTHON="{fastwam_py}"
 export VLM_WAM_FASTWAM_PYTHON="{fastwam_py}"
@@ -242,6 +246,11 @@ export VLM_WAM_QWEN_PYTHON="{qwen_py_str}"
 export PYTHONNOUSERSITE=1
 export HF_HUB_OFFLINE=1
 export TOKENIZERS_PARALLELISM=false
+export TORCH_EXTENSIONS_DIR="{work / 'cache/torch_extensions'}"
+export CUDA_CACHE_PATH="{work / 'cache/cuda'}"
+export WARP_CACHE_PATH="{work / 'cache/warp'}"
+export PIP_CACHE_DIR="{work / 'cache/pip'}"
+export TMPDIR="{work / 'tmp'}"
 export PATH="{fastwam_py.parent}:$PATH"
 """
     )
