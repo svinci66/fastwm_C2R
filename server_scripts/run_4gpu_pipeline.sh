@@ -49,6 +49,12 @@ python3 "$SCRIPT_DIR/bootstrap_container.py"
 # shellcheck disable=SC1090
 source "$WORK_DIR/activate.sh"
 
+if [[ "$PRESET" == "wide_bg" || "$PRESET" == "bg" ]]; then
+  export EXTERNAL_BG_DIR="${EXTERNAL_BG_DIR:-$WORK_DIR/assets/external_bg}"
+  echo -e "\n>>> [Stage 1.5/5] Preparing Curated Natural Texture Bank ($EXTERNAL_BG_DIR)"
+  "$VLM_WAM_FASTWAM_PYTHON" -B "$SCRIPT_DIR/prepare_external_bg.py"
+fi
+
 echo -e "\n>>> [Stage 2/5] Multi-GPU 50-Task Clean Replay Registration"
 PROCS_PER_GPU="$PREPARE_PROCS_PER_GPU" bash "$SCRIPT_DIR/run_8gpu_prepare.sh"
 
