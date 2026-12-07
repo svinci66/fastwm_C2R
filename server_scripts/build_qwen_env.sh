@@ -2,9 +2,6 @@
 # Build isolated vlm-wam-qwen environment under $WORK_DIR/envs/qwen (CPU node OK).
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-KIT_DIR="$(cd "$SCRIPT_DIR/../vlm_wam_50task_kit" && pwd)"
-
 if [[ -z "${SHARE_ROOT:-}" ]]; then
   for d in /data/share/*; do
     if [[ -d "$d/users/sj" ]]; then
@@ -17,21 +14,34 @@ fi
 
 export WORK_DIR="${WORK_DIR:-$SHARE_ROOT/users/sj/vlm_wam_50task}"
 ENV_DIR="$WORK_DIR/envs/qwen"
-CONDA_BIN="$SHARE_ROOT/users/sj/conda_env/miniconda3/bin/conda"
 export PIP_CACHE_DIR="$SHARE_ROOT/users/sj/fastwam/cache/pip"
 export CONDA_PKGS_DIRS="$WORK_DIR/cache/conda_pkgs"
 export TMPDIR="$WORK_DIR/tmp"
 export PYTHONNOUSERSITE=1
 mkdir -p "$WORK_DIR/envs" "$CONDA_PKGS_DIRS" "$TMPDIR"
 
-if [[ -x "$ENV_DIR/bin/python" ]] && "$ENV_DIR/bin/python" -c "import torch, transformers; from transformers import Qwen3VLForConditionalGeneration; print('READY')" 2>/dev/null; then
+check_env() {
+  local py_real
+  py_real="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$ENV_DIR/bin/python")"
+  "$py_real" -c "import torch, transformers, accelerate, safetensors; from transformers import Qwen3VLForConditionalGeneration; print('QWEN_ENV_OK', '$py_real', torch.__version__, transformers.__version__)"
+}
+
+if [[ -x "$ENV_DIR/bin/python" ]] && check_env 2>/dev/null; then
   echo "Qwen env already ready: $ENV_DIR"
   exit 0
 fi
 
 if [[ ! -x "$ENV_DIR/bin/python" ]]; then
-  echo "[1/2] Creating Python 3.10.20 prefix at $ENV_DIR ..."
-  "$CONDA_BIN" create -y -p "$ENV_DIR" python=3.10.20 pip -c conda-forge --override-channels
+  echo "[1/2] Creating isolated Python 3.10.20 prefix at $ENV_DIR ..."
+  if "$SHARE_ROOT/miniconda3/bin/conda" --version >/dev/null 2>&1; then
+    "$SHARE_ROOT/miniconda3/bin/conda" create -y -p "$ENV_DIR" python=3.10.20 pip -c conda-forge --override-channels
+  elif "$SHARE_ROOT/users/sj/conda_env/miniconda3/bin/python" "$SHARE_ROOT/users/sj/conda_env/miniconda3/bin/conda" --version >/dev/null 2>&1; then
+    "$SHARE_ROOT/users/sj/conda_env/miniconda3/bin/python" \
+      "$SHARE_ROOT/users/sj/conda_env/miniconda3/bin/conda" \
+      create -y -p "$ENV_DIR" python=3.10.20 pip -c conda-forge --override-channels
+  else
+    "$SHARE_ROOT/users/sj/fastwam/envs/fastwam/bin/python" -m venv --copies "$ENV_DIR"
+  fi
 fi
 
 echo "[2/2] Installing Qwen3-VL requirements into $ENV_DIR ..."
@@ -49,4 +59,4 @@ echo "[2/2] Installing Qwen3-VL requirements into $ENV_DIR ..."
   Pillow==12.3.0 \
   PyYAML==6.0.3
 
-"$ENV_DIR/bin/python" -c "import torch, transformers, accelerate, safetensors; from transformers import Qwen3VLForConditionalGeneration; print('QWEN_ENV_OK', torch.__version__, transformers.__version__)"
+check_env
