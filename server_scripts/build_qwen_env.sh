@@ -80,12 +80,8 @@ print(f"Seeded {copied} torch/CUDA entries into {dst}", flush=True)
 PY
 fi
 
-echo "[3/3] Installing lightweight Qwen3-VL packages into $ENV_DIR ..."
-"$ENV_DIR/bin/pip" install --cache-dir "$PIP_CACHE_DIR" --progress-bar off --default-timeout 60 \
-  --extra-index-url https://download.pytorch.org/whl/cu128 \
-  torch==2.7.1+cu128 \
-  torchvision==0.22.1+cu128 \
-  triton==3.3.1 \
+echo "[3/3] Installing lightweight Qwen3-VL packages from PyPI (skipping download.pytorch.org) ..."
+"$ENV_DIR/bin/pip" install --cache-dir "$PIP_CACHE_DIR" --progress-bar off --default-timeout 30 \
   transformers==4.57.3 \
   accelerate==1.14.0 \
   tokenizers==0.22.2 \
@@ -93,7 +89,8 @@ echo "[3/3] Installing lightweight Qwen3-VL packages into $ENV_DIR ..."
   safetensors==0.8.0 \
   numpy==2.2.6 \
   Pillow==12.3.0 \
-  PyYAML==6.0.3
+  PyYAML==6.0.3 \
+  sympy networkx jinja2 filelock fsspec typing-extensions
 
 check_env
 python3 "$SCRIPT_DIR/setup_site.py"
