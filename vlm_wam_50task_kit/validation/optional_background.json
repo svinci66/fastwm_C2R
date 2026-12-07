@@ -1,0 +1,11 @@
+{
+  "task": "adjust_bottle",
+  "episode": 0,
+  "frame": 0,
+  "variant": 1,
+  "source": "Ubuntu desktop wallpaper collection",
+  "changed_table_pixels": 110904,
+  "changed_nontable_pixels": 0,
+  "identity_and_foreground_weight_exact": true,
+  "robotwin_random_frames": 0
+}

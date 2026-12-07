@@ -1,0 +1,23 @@
+{
+  "source": "Sealed identity-record RGB hashes, text and 24x20 loss-mask arrays",
+  "all_exact": true,
+  "moments": 2388,
+  "by_task": {
+    "adjust_bottle": {
+      "train": 540,
+      "holdout": 60
+    },
+    "open_laptop": {
+      "train": 540,
+      "holdout": 60
+    },
+    "place_can_basket": {
+      "train": 528,
+      "holdout": 60
+    },
+    "stack_blocks_two": {
+      "train": 540,
+      "holdout": 60
+    }
+  }
+}

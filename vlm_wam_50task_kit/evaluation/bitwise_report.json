@@ -1,0 +1,26 @@
+{
+  "case": "holdout_e009_f000_v0",
+  "z_shape": [
+    1,
+    48,
+    1,
+    24,
+    20
+  ],
+  "z_dtype": "torch.bfloat16",
+  "z_sha256": "772f0bcbadc49290529fcc680c073ee85d51826bb74e1ef9b97e8cd633ff0c3d",
+  "z_unequal_elements": 0,
+  "z_bitwise": true,
+  "action_shape": [
+    32,
+    14
+  ],
+  "action_dtype": "float32",
+  "action_sha256": "c1a654a8460e25739e0315e665c7f7812e58cdf6c640764f7caee2b5aefef75d",
+  "historical_action_sha256": "c1a654a8460e25739e0315e665c7f7812e58cdf6c640764f7caee2b5aefef75d",
+  "actions_bitwise": true,
+  "qwen_forwards": 1,
+  "device": "NVIDIA GeForce RTX 5090",
+  "torch_version": "2.7.1+cu128",
+  "head_sha256": "99d4464cc8291dcbf1afbfd0de283c782fe74f6df0cdc2da68ba2291971b09a1"
+}

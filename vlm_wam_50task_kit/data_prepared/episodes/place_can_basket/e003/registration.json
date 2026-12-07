@@ -1,0 +1,1292 @@
+{
+  "task": "place_can_basket",
+  "episode": 3,
+  "seed": 3,
+  "length": 250,
+  "info": {
+    "{A}": "071_can/base5",
+    "{B}": "110_basket/base0",
+    "{a}": "left"
+  },
+  "split": "train",
+  "source": "place_can_basket/aloha-agilex_clean_50/data/episode3.hdf5",
+  "locked": true,
+  "passed": true,
+  "reasons": [],
+  "frames": [
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 0,
+      "file": "episodes/place_can_basket/e003/f0000.npz",
+      "scene_seed": 303,
+      "instruction": "Pick the brown can, set it in the oval-shaped basket with woven body, then lift the oval-shaped basket with woven body.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "516ba7cd74f83146e7b08e525c06a644840bd94af910994b8542c7f06408e973",
+      "labels_sha256": "09fddbb3da01e7aa99fb58175af35ac1c101d7db779ad224c53597ef317088b3",
+      "file_sha256": "8e38ec213751611e9cbb7d34decdde197cc56f7ce0d8aa8415e140110086af29"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 23,
+      "file": "episodes/place_can_basket/e003/f0023.npz",
+      "scene_seed": 303,
+      "instruction": "Pick the drink can with light brown shade with one arm, place it in the woven basket, and lift the woven basket using another arm.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "a01ace589545b00caccd16aab98a0ef080161741814bd7b1af717e6020af87a8",
+      "labels_sha256": "802657e4b207d546bb88f11440449691e92ee2a734391de390fb1896b71ae31c",
+      "file_sha256": "b21f0e682a5c10f8049c08e1c8249424680f234fdea6684bf68818d484e390b5"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 45,
+      "file": "episodes/place_can_basket/e003/f0045.npz",
+      "scene_seed": 303,
+      "instruction": "Pick the hand-sized metallic can, set it in the light brown oval basket, and lift the light brown oval basket upward.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "f55d662f82834ae658c3ea0e978643269114eeb5b8a66a5dc25a269b134f461c",
+      "labels_sha256": "3e39d9a34b67bae09793ce552a44c85755ec25d60d96d94b7116e150a43dc8f6",
+      "file_sha256": "d9a918d054c2605d6bbc1a7c10d1d20656389e3b99640ad372e6c8bb7c9d36a6"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 68,
+      "file": "episodes/place_can_basket/e003/f0068.npz",
+      "scene_seed": 303,
+      "instruction": "Pick the metal can with printed white graphics with one arm, place it in the basket with loop handle, and lift the basket with loop handle using another arm.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "85cbca684d927a2d6c9f222298df8dd92eff73374ecceb9d190e3cdad0dc6e94",
+      "labels_sha256": "affde2dff5bb52f3311afbdef19b98907b3bd104c6c166ed4560098c23d5e279",
+      "file_sha256": "4d440a13f58998d51429b508ac746f0bc1f2cdd73e44fcd15ec4f39613eac2a8"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 91,
+      "file": "episodes/place_can_basket/e003/f0091.npz",
+      "scene_seed": 303,
+      "instruction": "Pick the small light brown cylindrical can, set it in the basket with handle, and lift the basket with handle upward.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "ab22b95b82313d00c34ee3479ee53c069e5166aaa94ad6d0494de16b978e3007",
+      "labels_sha256": "69be50f53ce80c6fef7544457e53410895103ccd600299db4d103571d6c71f6b",
+      "file_sha256": "16ccc09f1442b4651bb55c1c8e5ebc3d4636eb84872c75cb7d04497d895c71f0"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 113,
+      "file": "episodes/place_can_basket/e003/f0113.npz",
+      "scene_seed": 303,
+      "instruction": "Pick the small light brown cylindrical can, set it in the brown basket with woven ridges, then lift the brown basket with woven ridges.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "a559f943aaf8ca32d3c0be14fc9a17e21a209c5c51bf65d8f812c84ba418a0fc",
+      "labels_sha256": "d73bd1d70219ee64802b073578c9ce9f7cf6eb39cfc5b55fb5584ea2fe02fe72",
+      "file_sha256": "77b7112af528d7a06e811e37e49dca4e9b467905e135df70580860a8373a7141"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 136,
+      "file": "episodes/place_can_basket/e003/f0136.npz",
+      "scene_seed": 303,
+      "instruction": "Pick up the hand-sized metallic can, put it in the brown basket with woven ridges, and lift the brown basket with woven ridges.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "1a7c4d0df1f077782cdb2ec4162ffc4dab284b1b121ecbbdd251a85bd49f715c",
+      "labels_sha256": "57285e2e68986b313c373945ade871d324671c3545e7b64c222eec8a1e5c7c68",
+      "file_sha256": "e467a91c4306334cefed97e282b8491af1b2f3c400d3d1a57e10fb521e622aff"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 158,
+      "file": "episodes/place_can_basket/e003/f0158.npz",
+      "scene_seed": 303,
+      "instruction": "Pick up the hand-sized metallic can, set it inside the basket made of woven wood, then lift the basket made of woven wood.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "e66ddc25d03c0cfbe04d51fc6eb815ee30029591f68174dd636d0488c1991bb9",
+      "labels_sha256": "89a27f6a4753430a0f1e9b0b01f47266821f220592a7177281f06687259b7696",
+      "file_sha256": "cc2fff0f4b1a3ac72d953abc8b46f218b5bc43af448e230377e2c504d8103504"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 181,
+      "file": "episodes/place_can_basket/e003/f0181.npz",
+      "scene_seed": 303,
+      "instruction": "Pick up the light brown can with smooth texture, place it into the wooden basket with curved handle, then lift the wooden basket with curved handle.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "40ec9aad60b7d95749ad803ba26883c5ae1912be4ae94893c86f54d8ff03e7a5",
+      "labels_sha256": "17ab11d2f860c5da2448e8a4c26e4da4eb22ad5bb1c1b3121455aa8bb301fc2c",
+      "file_sha256": "dbf382c4a670d45c5190cf3ea6820d0cb4bb1fa1d87dd77633ceb9e5bdc4784f"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 204,
+      "file": "episodes/place_can_basket/e003/f0204.npz",
+      "scene_seed": 303,
+      "instruction": "Pick up the light brown can with smooth texture, put it into the basket for holding items, and lift the basket for holding items.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "7584da89a99c001c20477da8e537882a08efa9d1af2e3e2409abb36cdee86307",
+      "labels_sha256": "61808047c8d26f9527c3d4956cf5b41d086962de87b660045391844c67fbe664",
+      "file_sha256": "48893b8e94d726231659151363b2f0ea0ad450a375a13fb95305f364ae457836"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 226,
+      "file": "episodes/place_can_basket/e003/f0226.npz",
+      "scene_seed": 303,
+      "instruction": "Pick up the metal can with printed white graphics, put it into the basket with handle, and lift the basket with handle.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "812dc14b5568e1e0ed80ec3069bb5957a66bf3bc5b9e437248f9915f430a47e9",
+      "labels_sha256": "1b2d147cca1706f998ffc3075dd8f8bbab3bd0957dd2afacbf7d24ec75ae078f",
+      "file_sha256": "d87f14698069c2d3bd84a55a36243687512e44fdc904923d56d5659d021dc7a3"
+    },
+    {
+      "task": "place_can_basket",
+      "episode": 3,
+      "seed": 3,
+      "split": "train",
+      "frame": 249,
+      "file": "episodes/place_can_basket/e003/f0249.npz",
+      "scene_seed": 303,
+      "instruction": "Pick up the rounded metallic can, place it into the basket for carrying things, then lift the basket for carrying things.",
+      "target_xy": [
+        0.019240092950185958,
+        0.012837462161155111
+      ],
+      "wrist_xy": [
+        [
+          -0.3570856985299058,
+          0.12123747026808523
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "25fc305ff4143f97f4b816792de954404c83d42d6ae804979b3f44bfebab009a",
+      "labels_sha256": "36832b337d395055b03dd26678e93d049dbec0379cfb1df2070bf05f24648328",
+      "file_sha256": "f443c11fa548cd22d45581b21753b85da841bb1175da634a5969facda7a4217d"
+    }
+  ],
+  "registration_metrics": [
+    {
+      "t": 0,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.9737196180555556,
+        "frac_pixels_over30": 7.8125e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.2583102493074794,
+        "edge_mae": 8.844124700239808,
+        "target_mae": 3.471533923303835
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            61515,
+            6080,
+            8595,
+            610
+          ],
+          "mae": 0.9737196180555556,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.7085641861307264,
+          "edge_mae": 5.631346578366445,
+          "target_mae": 2.699554004266046
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            29878,
+            41146,
+            4520,
+            1256
+          ],
+          "mae": 0.805625,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.2583102493074794,
+          "edge_mae": 5.6937984496124034,
+          "target_mae": 3.471533923303835
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34676,
+            40868,
+            0,
+            1256
+          ],
+          "mae": 0.5645876736111112,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.4700106157112525,
+          "edge_mae": 8.844124700239808,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 23,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.0555295138888887,
+        "frac_pixels_over30": 0.000234375,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.944866920152091,
+        "edge_mae": 9.738262910798122,
+        "target_mae": 4.382862088863243
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            60951,
+            5667,
+            8595,
+            1587
+          ],
+          "mae": 1.0555295138888887,
+          "frac_pixels_over30": 0.000234375,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.8254763307798076,
+          "edge_mae": 6.832096321952828,
+          "target_mae": 2.645220089199147
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            72066,
+            0,
+            3466,
+            1268
+          ],
+          "mae": 0.7511762152777777,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.944866920152091,
+          "edge_mae": 6.464696223316913,
+          "target_mae": 4.382862088863243
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34665,
+            40870,
+            0,
+            1265
+          ],
+          "mae": 0.5550130208333334,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.9322793148880106,
+          "edge_mae": 9.738262910798122,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 45,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.2873697916666669,
+        "frac_pixels_over30": 0.00020833333333333335,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.767033542976939,
+        "edge_mae": 10.096428571428572,
+        "target_mae": 2.5982253539505447
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            59216,
+            5158,
+            8180,
+            4246
+          ],
+          "mae": 1.155295138888889,
+          "frac_pixels_over30": 0.00020833333333333335,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.6451794624175116,
+          "edge_mae": 6.486498450641877,
+          "target_mae": 2.52400162999185
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            55091,
+            0,
+            20436,
+            1273
+          ],
+          "mae": 1.2873697916666669,
+          "frac_pixels_over30": 0.00015625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.600948915196462,
+          "edge_mae": 6.529947916666667,
+          "target_mae": 2.5982253539505447
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34658,
+            40870,
+            0,
+            1272
+          ],
+          "mae": 0.5705598958333333,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.767033542976939,
+          "edge_mae": 10.096428571428572,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 68,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.4727864583333334,
+        "frac_pixels_over30": 0.00015625,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.43557069952701,
+        "edge_mae": 10.779342723004696,
+        "target_mae": 3.4848839858114484
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            59174,
+            4869,
+            8023,
+            4734
+          ],
+          "mae": 1.1426649305555556,
+          "frac_pixels_over30": 0.00015625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.7116877008701104,
+          "edge_mae": 6.150952380952381,
+          "target_mae": 2.5460135443932024
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            55376,
+            0,
+            20486,
+            938
+          ],
+          "mae": 1.4727864583333334,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.43557069952701,
+          "edge_mae": 5.447761194029851,
+          "target_mae": 3.4848839858114484
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34657,
+            40870,
+            0,
+            1273
+          ],
+          "mae": 0.5580989583333333,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.8730034040324695,
+          "edge_mae": 10.779342723004696,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 91,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.2187282986111112,
+        "frac_pixels_over30": 0.00013020833333333333,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.0011761003163873,
+        "edge_mae": 10.650234741784036,
+        "target_mae": 3.0388057626470637
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            58369,
+            3876,
+            8200,
+            6355
+          ],
+          "mae": 1.1618098958333334,
+          "frac_pixels_over30": 0.00013020833333333333,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.6140616054047863,
+          "edge_mae": 5.690662748938948,
+          "target_mae": 2.4774390243902444
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            56193,
+            484,
+            19181,
+            942
+          ],
+          "mae": 1.2187282986111112,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.0011761003163873,
+          "edge_mae": 5.6738973246565445,
+          "target_mae": 3.0388057626470637
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34656,
+            40870,
+            0,
+            1274
+          ],
+          "mae": 0.5974262152777777,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.9170591313448453,
+          "edge_mae": 10.650234741784036,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 113,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.341467013888889,
+        "frac_pixels_over30": 0.0005208333333333333,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.98341161187169,
+        "edge_mae": 10.717136150234742,
+        "target_mae": 4.062345970321431
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            53200,
+            4529,
+            9230,
+            9841
+          ],
+          "mae": 1.237951388888889,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.3383496757729887,
+          "edge_mae": 5.256201550387597,
+          "target_mae": 2.39595521849043
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            21467,
+            19858,
+            15461,
+            19071,
+            943
+          ],
+          "mae": 1.341467013888889,
+          "frac_pixels_over30": 0.0005208333333333333,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.98341161187169,
+          "edge_mae": 5.657989877078815,
+          "target_mae": 4.062345970321431
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34656,
+            40870,
+            0,
+            1274
+          ],
+          "mae": 0.6029123263888889,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.835426478283621,
+          "edge_mae": 10.717136150234742,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 136,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.2780815972222221,
+        "frac_pixels_over30": 0.00018229166666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.823498557566221,
+        "edge_mae": 10.187793427230046,
+        "target_mae": 2.533132656047494
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            52385,
+            6044,
+            7973,
+            10398
+          ],
+          "mae": 1.2780815972222221,
+          "frac_pixels_over30": 0.00018229166666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.5916027071652783,
+          "edge_mae": 5.215670961863855,
+          "target_mae": 2.533132656047494
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            10688,
+            24297,
+            12082,
+            28748,
+            985
+          ],
+          "mae": 0.9906336805555557,
+          "frac_pixels_over30": 9.114583333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.7466339308736645,
+          "edge_mae": 4.4524755096637545,
+          "target_mae": 1.7270534761838503
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ],
+          "mae": 0.5859244791666667,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.823498557566221,
+          "edge_mae": 10.187793427230046,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 158,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.2505512152777778,
+        "frac_pixels_over30": 0.00036458333333333335,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.024883099532398,
+        "edge_mae": 7.520775986367808,
+        "target_mae": 3.5392694063926946
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            56132,
+            5228,
+            7600,
+            7840
+          ],
+          "mae": 1.2505512152777778,
+          "frac_pixels_over30": 0.00036458333333333335,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.6379317789291883,
+          "edge_mae": 7.520775986367808,
+          "target_mae": 2.794429824561403
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            3051,
+            37801,
+            33952,
+            730,
+            1266
+          ],
+          "mae": 0.5782682291666666,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.024883099532398,
+          "edge_mae": 6.957948717948717,
+          "target_mae": 3.5392694063926946
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            70328,
+            1358,
+            3834,
+            1280
+          ],
+          "mae": 0.7046223958333332,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.72422109242602,
+          "edge_mae": 6.937826541274816,
+          "target_mae": 2.757433489827856
+        }
+      ]
+    },
+    {
+      "t": 181,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.214084201388889,
+        "frac_pixels_over30": 0.00014322916666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.872274143302181,
+        "edge_mae": 9.384160756501183,
+        "target_mae": 2.6201650752548957
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            56479,
+            3248,
+            6179,
+            10894
+          ],
+          "mae": 1.1498263888888889,
+          "frac_pixels_over30": 0.00014322916666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.4889396513012754,
+          "edge_mae": 5.819749471286806,
+          "target_mae": 2.6201650752548957
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            33964,
+            41552,
+            0,
+            1284
+          ],
+          "mae": 0.47978298611111114,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.872274143302181,
+          "edge_mae": 9.384160756501183,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            1149,
+            0,
+            74370,
+            1281
+          ],
+          "mae": 1.214084201388889,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.1677836380219693,
+          "edge_mae": 7.1233140655105975,
+          "target_mae": 1.163627806911389
+        }
+      ]
+    },
+    {
+      "t": 204,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.2122135416666666,
+        "frac_pixels_over30": 0.00022135416666666666,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.7332810867293627,
+        "edge_mae": 9.741935483870968,
+        "target_mae": 2.545723216822961
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            56128,
+            2781,
+            5865,
+            12026
+          ],
+          "mae": 1.1255468749999997,
+          "frac_pixels_over30": 0.00022135416666666666,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.365286084250927,
+          "edge_mae": 5.385288966725044,
+          "target_mae": 2.545723216822961
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34189,
+            41335,
+            0,
+            1276
+          ],
+          "mae": 0.47,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.7332810867293627,
+          "edge_mae": 8.958333333333332,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            64,
+            0,
+            75813,
+            923
+          ],
+          "mae": 1.2122135416666666,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.2055662705031973,
+          "edge_mae": 9.741935483870968,
+          "target_mae": 1.2012319786843946
+        }
+      ]
+    },
+    {
+      "t": 226,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.1861979166666667,
+        "frac_pixels_over30": 0.00014322916666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.722702278083268,
+        "edge_mae": 11.18,
+        "target_mae": 2.6269934530804098
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            56060,
+            2776,
+            5957,
+            12007
+          ],
+          "mae": 1.1290625,
+          "frac_pixels_over30": 0.00014322916666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.360944110443109,
+          "edge_mae": 5.659211300765156,
+          "target_mae": 2.6269934530804098
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34203,
+            41324,
+            0,
+            1273
+          ],
+          "mae": 0.4520355902777778,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.722702278083268,
+          "edge_mae": 9.133333333333335,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            44,
+            0,
+            75835,
+            921
+          ],
+          "mae": 1.1861979166666667,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.1807328851599006,
+          "edge_mae": 11.18,
+          "target_mae": 1.1752620821520405
+        }
+      ]
+    },
+    {
+      "t": 249,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.2411848958333334,
+        "frac_pixels_over30": 0.00013020833333333333,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.776904948939513,
+        "edge_mae": 9.54416961130742,
+        "target_mae": 2.697635933806147
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            57179,
+            4057,
+            7050,
+            8514
+          ],
+          "mae": 1.0887196180555556,
+          "frac_pixels_over30": 0.00013020833333333333,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.4804891630257857,
+          "edge_mae": 5.921645997745209,
+          "target_mae": 2.697635933806147
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34204,
+            41323,
+            0,
+            1273
+          ],
+          "mae": 0.47880208333333324,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.776904948939513,
+          "edge_mae": 9.54416961130742,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            297,
+            0,
+            75582,
+            921
+          ],
+          "mae": 1.2411848958333334,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.2330976127297841,
+          "edge_mae": 6.003030303030303,
+          "target_mae": 1.2289037072318807
+        }
+      ]
+    }
+  ],
+  "entity_groups": {
+    "1": [
+      6
+    ],
+    "2": [
+      5
+    ],
+    "3": [
+      68,
+      69
+    ],
+    "4": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60
+    ]
+  },
+  "registration_observed": {
+    "mae": 1.4727864583333334,
+    "fg_mae": 3.98341161187169,
+    "edge_mae": 11.18,
+    "target_mae": 4.382862088863243,
+    "K": 0,
+    "extrinsic": 0,
+    "frac_pixels_over30": 0.0005208333333333333,
+    "joint_max_abs": 0.0
+  },
+  "frame_indices": [
+    0,
+    23,
+    45,
+    68,
+    91,
+    113,
+    136,
+    158,
+    181,
+    204,
+    226,
+    249
+  ],
+  "instructions": [
+    "Pick the brown can, set it in the oval-shaped basket with woven body, then lift the oval-shaped basket with woven body.",
+    "Pick the drink can with light brown shade with one arm, place it in the woven basket, and lift the woven basket using another arm.",
+    "Pick the hand-sized metallic can, set it in the light brown oval basket, and lift the light brown oval basket upward.",
+    "Pick the metal can with printed white graphics with one arm, place it in the basket with loop handle, and lift the basket with loop handle using another arm.",
+    "Pick the small light brown cylindrical can, set it in the basket with handle, and lift the basket with handle upward.",
+    "Pick the small light brown cylindrical can, set it in the brown basket with woven ridges, then lift the brown basket with woven ridges.",
+    "Pick up the hand-sized metallic can, put it in the brown basket with woven ridges, and lift the brown basket with woven ridges.",
+    "Pick up the hand-sized metallic can, set it inside the basket made of woven wood, then lift the basket made of woven wood.",
+    "Pick up the light brown can with smooth texture, place it into the wooden basket with curved handle, then lift the wooden basket with curved handle.",
+    "Pick up the light brown can with smooth texture, put it into the basket for holding items, and lift the basket for holding items.",
+    "Pick up the metal can with printed white graphics, put it into the basket with handle, and lift the basket with handle.",
+    "Pick up the rounded metallic can, place it into the basket for carrying things, then lift the basket for carrying things."
+  ],
+  "clean_seen": [
+    "Grab and drop the brown can in the basket with loop handle, lift the basket with loop handle.",
+    "Grab and drop the drink can with light brown shade in the basket with loop handle, lift the basket with loop handle.",
+    "Grab the drink can with light brown shade, put it in the smooth ribbed light brown basket, then raise the smooth ribbed light brown basket.",
+    "Grab the light brown can with smooth texture, drop it into the basket made of woven wood, and raise the basket made of woven wood with the other arm.",
+    "Grab the metal can with white decorative designs, place it in the basket for carrying things, and lift the basket for carrying things upwards.",
+    "Grab the rounded metallic can, place it in the smooth ribbed light brown basket, and then lift the smooth ribbed light brown basket.",
+    "Grab the rounded metallic can, set it into the basket for holding items, then raise the basket for holding items.",
+    "Grab the small light brown cylindrical can, drop it into the brown basket with woven ridges, and raise the brown basket with woven ridges.",
+    "Grab the small light brown cylindrical can, place it in the oval-shaped basket with woven body, and raise the oval-shaped basket with woven body using the other arm.",
+    "Grab the small light brown cylindrical can, put it in the brown basket, then raise the brown basket.",
+    "Grab the smooth brown can with rounded edges, place it in the brown basket with woven ridges, and raise the brown basket with woven ridges using the other arm.",
+    "Grab the smooth light brown can, place it in the brown basket, and lift the brown basket upwards.",
+    "Grab the white patterned brown metal can, drop it into the woven basket, and raise the woven basket.",
+    "Grab the white patterned brown metal can, place it in the basket for carrying things, and then lift the basket for carrying things.",
+    "Lift the drink can with light brown shade, place it inside the light brown oval basket, and elevate the light brown oval basket.",
+    "Lift the drink can with light brown shade, set it in the wooden basket with curved handle, and elevate the wooden basket with curved handle.",
+    "Lift the metal can with printed white graphics, set it in the oval-shaped basket with woven body, and elevate the oval-shaped basket with woven body.",
+    "Lift the metal can with white decorative designs, place it in the basket with handle, pick up the basket with handle afterward.",
+    "Lift the small light brown cylindrical can, place it in the basket for holding items, pick up the basket for holding items afterward.",
+    "Lift the small light brown cylindrical can, place it in the brown basket with woven ridges, and raise the brown basket with woven ridges.",
+    "Lift the smooth brown can with rounded edges, place it inside the oval-shaped basket with woven body, and elevate the oval-shaped basket with woven body.",
+    "Pick the brown can, set it in the oval-shaped basket with woven body, then lift the oval-shaped basket with woven body.",
+    "Pick the drink can with light brown shade with one arm, place it in the woven basket, and lift the woven basket using another arm.",
+    "Pick the hand-sized metallic can, set it in the light brown oval basket, and lift the light brown oval basket upward.",
+    "Pick the metal can with printed white graphics with one arm, place it in the basket with loop handle, and lift the basket with loop handle using another arm.",
+    "Pick the small light brown cylindrical can, set it in the basket with handle, and lift the basket with handle upward.",
+    "Pick the small light brown cylindrical can, set it in the brown basket with woven ridges, then lift the brown basket with woven ridges.",
+    "Pick up the hand-sized metallic can, put it in the brown basket with woven ridges, and lift the brown basket with woven ridges.",
+    "Pick up the hand-sized metallic can, set it inside the basket made of woven wood, then lift the basket made of woven wood.",
+    "Pick up the light brown can with smooth texture, place it into the wooden basket with curved handle, then lift the wooden basket with curved handle.",
+    "Pick up the light brown can with smooth texture, put it into the basket for holding items, and lift the basket for holding items.",
+    "Pick up the metal can with printed white graphics, put it into the basket with handle, and lift the basket with handle.",
+    "Pick up the rounded metallic can, place it into the basket for carrying things, then lift the basket for carrying things.",
+    "Pick up the small light brown cylindrical can, place it in the basket for carrying things, and then lift the basket for carrying things.",
+    "Pick up the small light brown cylindrical can, place it in the oval-shaped basket with woven body, and then lift the oval-shaped basket with woven body.",
+    "Pick up the smooth brown can with rounded edges, set it inside the basket made of woven wood, then lift the basket made of woven wood.",
+    "Pick up the white patterned brown metal can, put it in the smooth ribbed light brown basket, and lift the smooth ribbed light brown basket.",
+    "Place the brown can in the wooden basket with curved handle and then use another arm to lift the wooden basket with curved handle.",
+    "Place the brown can inside the smooth ribbed light brown basket, then lift the smooth ribbed light brown basket.",
+    "Place the drink can with light brown shade in the brown basket and then lift the brown basket.",
+    "Place the hand-sized metallic can inside the basket with loop handle, then lift the basket with loop handle.",
+    "Place the metal can with white decorative designs in the smooth ribbed light brown basket and then use another arm to lift the smooth ribbed light brown basket.",
+    "Place the white patterned brown metal can in the basket for holding items and then lift the basket for holding items.",
+    "Take the light brown can with smooth texture, place it into the brown basket with woven ridges, then lift the brown basket with woven ridges.",
+    "Take the metal can with white decorative designs and put it in the brown basket, then lift the brown basket.",
+    "Take the rounded metallic can, set it into the basket for holding items, and raise the basket for holding items.",
+    "Take the smooth brown can with rounded edges, place it into the wooden basket with curved handle, then lift the wooden basket with curved handle.",
+    "Take the smooth brown can with rounded edges, set it into the woven basket, and raise the woven basket."
+  ]
+}

@@ -1,0 +1,2354 @@
+{
+  "task": "adjust_bottle",
+  "episode": 36,
+  "seed": 48,
+  "length": 153,
+  "info": {
+    "{A}": "001_bottle/base16",
+    "{a}": "left"
+  },
+  "split": "train",
+  "source": "adjust_bottle/aloha-agilex_clean_50/data/episode36.hdf5",
+  "locked": true,
+  "passed": true,
+  "reasons": [],
+  "frames": [
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 0,
+      "file": "episodes/adjust_bottle/e036/f0000.npz",
+      "scene_seed": 36,
+      "instruction": "Secure the medium green bottle upright with the left arm",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "0c17df0d0903944d566c41b4d2864c631b44a852622305abde98644cf5e26ec2",
+      "labels_sha256": "221a6748b498834341a03d9968c55d74641d8d5f7af6894486fb527a27247f48",
+      "file_sha256": "7169cc155f1c3ef8be9c2afc6b602ecff7ec41f3fa43adce0b522d058e29612d"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 25,
+      "file": "episodes/adjust_bottle/e036/f0025.npz",
+      "scene_seed": 36,
+      "instruction": "Lift the smooth green plastic bottle from the table upright",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "1b16829211ff9b6b617b4e41996487398bde4ba5c56d983570fdc4061793468e",
+      "labels_sha256": "518062c97e71431cd4dee5815431782656c756443ec06e2b537c2fd1c6cdc482",
+      "file_sha256": "67e0dc7cdecb372b650511c2e7991f48c2bc892518e0ae4b580214bdb7593316"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 42,
+      "file": "episodes/adjust_bottle/e036/f0042.npz",
+      "scene_seed": 36,
+      "instruction": "Secure the medium green bottle upright with the left arm",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "397e143648afb0f5fe587b9022aeeba1c13c92f792b1286f4f2e83856beed42e",
+      "labels_sha256": "1d341e6f1491dedfc9f45377a99607e047cfbbf4ad048cf5a6f41caf07e2b09a",
+      "file_sha256": "2acae1e8a6c95a477d041078aaeec81bf32cc1034192596aafc761ccdcfd3cd8"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 48,
+      "file": "episodes/adjust_bottle/e036/f0048.npz",
+      "scene_seed": 36,
+      "instruction": "Secure the medium green bottle upright with the left arm",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "214bcac9be2a1183c7b1f78a5744364f7169c8814e1b9484d532d7aab7b6ce5c",
+      "labels_sha256": "526cdf72e0abf99485f29c14de5f8dac7f988350789b03d4a2304578a06a0400",
+      "file_sha256": "d62d5dd6bd0c9ceeeabe625b1ff03009cb7ec50d6da473d0e7dab09a9453dea7"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 56,
+      "file": "episodes/adjust_bottle/e036/f0056.npz",
+      "scene_seed": 36,
+      "instruction": "Lift the smooth green plastic bottle from the table upright",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "7a9b1c3e6202b05b5dc0aecdb93ce0ceecffad91ac12d56803ed40b1ac4031e4",
+      "labels_sha256": "15db3178be568db685934bb518a0d9c31e93ccf69d120e6ddaf0a2ecd6fd2c9a",
+      "file_sha256": "ed5e569e34e067738614ac7568353ba9c759fe7640e2107fa0b9ce6ea2bc58eb"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 71,
+      "file": "episodes/adjust_bottle/e036/f0071.npz",
+      "scene_seed": 36,
+      "instruction": "Secure the medium green bottle upright with the left arm",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "989f9314f36441e09046d324169efb6414ef817d91e704e2a7c4df3b883045b0",
+      "labels_sha256": "c71005b4de2f25f448a717b47ca297827c5a83b604b0e8990ffd7fcd5b7e59e7",
+      "file_sha256": "9e9e4c25ee917934ce1f812a437588cd20890f7c34889191f7fd7bb09d414780"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 82,
+      "file": "episodes/adjust_bottle/e036/f0082.npz",
+      "scene_seed": 36,
+      "instruction": "Lift the smooth green plastic bottle from the table upright",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "82d6151bf0a725378ad85554fe2b33659ad612b493855fbcdc9ef6c985cd68db",
+      "labels_sha256": "03d4b6e262b729f09cca454e02b692391d6f6657dd3438a046480a9450becd0e",
+      "file_sha256": "0c59c6f5f7aa60b64d4f46a4b38a6b00df4fb6a2a4ae8ea0b0df1bec17a9e19d"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 93,
+      "file": "episodes/adjust_bottle/e036/f0093.npz",
+      "scene_seed": 36,
+      "instruction": "Secure the medium green bottle upright with the left arm",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "54a96af51f3fdbd92802d0d789fe5458774aa2e515027f4cfca218b11e786c1e",
+      "labels_sha256": "0b7a24b4a527cf7d5bc0b6732af2ed0a3a1a38b00b820438e0deace3ac84002d",
+      "file_sha256": "af73350f235eca2d0ca3f5e38ff64de92ba2748208bca7012e5e4c2034fd3b13"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 112,
+      "file": "episodes/adjust_bottle/e036/f0112.npz",
+      "scene_seed": 36,
+      "instruction": "Lift the smooth green plastic bottle from the table upright",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "726c4e540501cd4e72bb8f71960bea4bbd939772c49c2ab05a45370e0c837426",
+      "labels_sha256": "e1433048854371e6101f139af33a39f7c39e2afc6730e3dd1dcc1993612839c0",
+      "file_sha256": "db0e2378e03a0eb03235ae15b5103af813b16eb121326b4ed843da0337e14747"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 129,
+      "file": "episodes/adjust_bottle/e036/f0129.npz",
+      "scene_seed": 36,
+      "instruction": "Lift the smooth green plastic bottle from the table upright",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "db0ff7269fd222df95efaa6c9d66005cc856a8b6a411d2ecc015337962291d5d",
+      "labels_sha256": "14ebfb13ebd18bc1469dc1d84bda58c9a334784a988a68775465e7a37fd2ae6e",
+      "file_sha256": "a71be0e56590d21b2c2b973f99afd956b81400817443de7ef84131622f4e8ac1"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 142,
+      "file": "episodes/adjust_bottle/e036/f0142.npz",
+      "scene_seed": 36,
+      "instruction": "Secure the medium green bottle upright with the left arm",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "65cd4ff9ebae6c7ba93472dafa5dd43801ecbd5682b99772e366890b81947f98",
+      "labels_sha256": "28c076d9466366c9bbf1aa4258fb8ace3ca2b6bc0ee3d0e1657a8e90d76e8be2",
+      "file_sha256": "1f48e5f47a15443ad7822819007654a99149fa02661e8e1c32a53fb783fd85d6"
+    },
+    {
+      "task": "adjust_bottle",
+      "episode": 36,
+      "seed": 48,
+      "split": "train",
+      "frame": 152,
+      "file": "episodes/adjust_bottle/e036/f0152.npz",
+      "scene_seed": 36,
+      "instruction": "Lift the smooth green plastic bottle from the table upright",
+      "target_xy": [
+        -0.0032908568674238185,
+        -0.11929879106784574
+      ],
+      "wrist_xy": [
+        [
+          -0.33245805439981313,
+          0.11771729079321991
+        ],
+        [
+          0.2762121173743458,
+          0.11968833629870801
+        ]
+      ],
+      "pixels_sha256": "cbc8c5745772b6fd0fc6eb2eaa00c6d3679b0fc4d00f460bebdbfd463ae27be2",
+      "labels_sha256": "7f5a8d08a4020633b920c28f147197d3a038076306ab5404b61c554050031864",
+      "file_sha256": "21bc51341008a79b4cdb388473e52d5db5b2a02c74f50acb131d647e9492b4ac"
+    }
+  ],
+  "registration_metrics": [
+    {
+      "frame": 0,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.7156640625000001,
+          "fg_mae": 3.0865185778133544,
+          "bottle_mae": 3.1041906075231744,
+          "edge_mae": 5.014652014652014,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            65723,
+            6080,
+            4351,
+            646
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.43325954861111104,
+          "fg_mae": 3.0896226415094334,
+          "bottle_mae": null,
+          "edge_mae": 10.440140845070422,
+          "frac_pixels_over30": 0.0001171875,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34380,
+            41148,
+            0,
+            1272
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4707335069444445,
+          "fg_mae": 2.898060796645702,
+          "bottle_mae": null,
+          "edge_mae": 10.266431924882628,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34658,
+            40870,
+            0,
+            1272
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 8,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.7278819444444443,
+          "fg_mae": 2.8888494107893643,
+          "bottle_mae": 3.067494062667586,
+          "edge_mae": 5.118143459915612,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            65091,
+            6080,
+            4351,
+            1278
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.4693315972222222,
+          "fg_mae": 2.8425052410901466,
+          "bottle_mae": null,
+          "edge_mae": 9.365135453474675,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            44842,
+            30686,
+            0,
+            1272
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.460703125,
+          "fg_mae": 2.8590146750524106,
+          "bottle_mae": null,
+          "edge_mae": 10.215962441314552,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34658,
+            40870,
+            0,
+            1272
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 16,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.9325824652777779,
+          "fg_mae": 2.559339733872326,
+          "bottle_mae": 3.014479430016088,
+          "edge_mae": 6.244930629669157,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            60825,
+            6080,
+            4351,
+            5544
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.6909331597222222,
+          "fg_mae": 2.1759041944996085,
+          "bottle_mae": 2.0112543962485345,
+          "edge_mae": 7.470536499560246,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            71261,
+            0,
+            4265,
+            1274
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.47872829861111105,
+          "fg_mae": 2.9845630559916274,
+          "bottle_mae": null,
+          "edge_mae": 10.126760563380282,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34656,
+            40870,
+            0,
+            1274
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 25,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.2131727430555554,
+          "fg_mae": 2.4314087222443823,
+          "bottle_mae": 3.175686274509804,
+          "edge_mae": 5.41016333938294,
+          "frac_pixels_over30": 0.00015625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            50664,
+            6080,
+            3825,
+            16231
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9689409722222223,
+          "fg_mae": 1.33459590645736,
+          "bottle_mae": 1.2606014792417033,
+          "edge_mae": 6.837312113174183,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            53039,
+            0,
+            22489,
+            1272
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4987847222222222,
+          "fg_mae": 2.924646781789639,
+          "bottle_mae": null,
+          "edge_mae": 10.29225352112676,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34656,
+            40870,
+            0,
+            1274
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 33,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3290885416666665,
+          "fg_mae": 2.136431876353613,
+          "bottle_mae": 3.349781090995148,
+          "edge_mae": 4.50308261405672,
+          "frac_pixels_over30": 0.00016927083333333334,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            44155,
+            5557,
+            2817,
+            24271
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9708637152777779,
+          "fg_mae": 1.3532314015116833,
+          "bottle_mae": 1.342429819551099,
+          "edge_mae": 5.763698630136986,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            44033,
+            0,
+            31514,
+            1253
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.5066102430555556,
+          "fg_mae": 2.9426100628930816,
+          "bottle_mae": null,
+          "edge_mae": 10.370892018779342,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34658,
+            40870,
+            0,
+            1272
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 41,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3997265625,
+          "fg_mae": 2.1258088029156155,
+          "bottle_mae": 3.0426174496644296,
+          "edge_mae": 4.902976846747519,
+          "frac_pixels_over30": 0.0003385416666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            43059,
+            4016,
+            2980,
+            26745
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 1.1994314236111112,
+          "fg_mae": 1.6950416593835573,
+          "bottle_mae": 1.692520999082393,
+          "edge_mae": 4.923511904761905,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42474,
+            0,
+            33057,
+            1269
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4882508680555555,
+          "fg_mae": 2.852347233149751,
+          "bottle_mae": null,
+          "edge_mae": 10.346244131455398,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 42,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3997265625,
+          "fg_mae": 2.1258088029156155,
+          "bottle_mae": 3.0426174496644296,
+          "edge_mae": 4.902976846747519,
+          "frac_pixels_over30": 0.0003385416666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            43059,
+            4016,
+            2980,
+            26745
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 1.1994314236111112,
+          "fg_mae": 1.6950416593835573,
+          "bottle_mae": 1.692520999082393,
+          "edge_mae": 4.923511904761905,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42474,
+            0,
+            33057,
+            1269
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4882508680555555,
+          "fg_mae": 2.852347233149751,
+          "bottle_mae": null,
+          "edge_mae": 10.346244131455398,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 45,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3983680555555555,
+          "fg_mae": 2.118721768272863,
+          "bottle_mae": 3.119252873563219,
+          "edge_mae": 4.978383689511177,
+          "frac_pixels_over30": 0.0001953125,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42785,
+            4276,
+            3016,
+            26723
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 1.2332725694444444,
+          "fg_mae": 1.699195323768314,
+          "bottle_mae": 1.6976551887071052,
+          "edge_mae": 5.125965537730243,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            41672,
+            0,
+            33862,
+            1266
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4971614583333333,
+          "fg_mae": 2.8492001049042748,
+          "bottle_mae": null,
+          "edge_mae": 10.235915492957746,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 48,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3722352430555553,
+          "fg_mae": 2.09247929270488,
+          "bottle_mae": 3.19739989599584,
+          "edge_mae": 4.863132911392405,
+          "frac_pixels_over30": 0.0003125,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            41752,
+            5791,
+            3205,
+            26052
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 1.2871310763888888,
+          "fg_mae": 1.6092310282548135,
+          "bottle_mae": 1.6097751294601688,
+          "edge_mae": 5.3424617196702,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            33244,
+            0,
+            42291,
+            1265
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.48875868055555555,
+          "fg_mae": 2.8376606346708626,
+          "bottle_mae": null,
+          "edge_mae": 9.814553990610328,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 50,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3421744791666665,
+          "fg_mae": 2.085816659571449,
+          "bottle_mae": 3.2315363041445933,
+          "edge_mae": 4.716375457131248,
+          "frac_pixels_over30": 0.00029947916666666664,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42566,
+            6046,
+            3209,
+            24979
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 1.4138845486111111,
+          "fg_mae": 1.7062597842034692,
+          "bottle_mae": 1.702827158622581,
+          "edge_mae": 5.017136539524599,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            29317,
+            0,
+            46183,
+            1300
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.48477864583333335,
+          "fg_mae": 2.8510359297141354,
+          "bottle_mae": null,
+          "edge_mae": 10.450704225352112,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 53,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.2854774305555559,
+          "fg_mae": 2.005781584582441,
+          "bottle_mae": 2.985780615206036,
+          "edge_mae": 4.447596532702915,
+          "frac_pixels_over30": 0.00018229166666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42700,
+            6080,
+            3446,
+            24574
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 1.0284114583333333,
+          "fg_mae": 1.463836048071039,
+          "bottle_mae": 1.4240577561832608,
+          "edge_mae": 4.9216757741347905,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            51199,
+            0,
+            24286,
+            1315
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4794053819444445,
+          "fg_mae": 2.9047993705743504,
+          "bottle_mae": null,
+          "edge_mae": 10.379107981220658,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 56,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3045963541666667,
+          "fg_mae": 2.0640916607606896,
+          "bottle_mae": 3.0722332670642807,
+          "edge_mae": 4.559262272850556,
+          "frac_pixels_over30": 0.00015625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42500,
+            6080,
+            3521,
+            24699
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9510850694444444,
+          "fg_mae": 1.4698269540988413,
+          "bottle_mae": 1.4114046518974843,
+          "edge_mae": 5.783687943262412,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            58616,
+            0,
+            16882,
+            1302
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.46794704861111114,
+          "fg_mae": 2.8804091266719123,
+          "bottle_mae": null,
+          "edge_mae": 10.05868544600939,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 57,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3045963541666667,
+          "fg_mae": 2.0640916607606896,
+          "bottle_mae": 3.0722332670642807,
+          "edge_mae": 4.559262272850556,
+          "frac_pixels_over30": 0.00015625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42500,
+            6080,
+            3521,
+            24699
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9510850694444444,
+          "fg_mae": 1.4698269540988413,
+          "bottle_mae": 1.4114046518974843,
+          "edge_mae": 5.783687943262412,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            58616,
+            0,
+            16882,
+            1302
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.46794704861111114,
+          "fg_mae": 2.8804091266719123,
+          "bottle_mae": null,
+          "edge_mae": 10.05868544600939,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 64,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.267261284722222,
+          "fg_mae": 2.0289578990247525,
+          "bottle_mae": 3.1976731423553946,
+          "edge_mae": 4.3671434763762464,
+          "frac_pixels_over30": 0.00018229166666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42898,
+            6080,
+            3037,
+            24785
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 1.045759548611111,
+          "fg_mae": 1.3534131700401195,
+          "bottle_mae": 1.3249354607943766,
+          "edge_mae": 4.97824302134647,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            43649,
+            0,
+            32151,
+            1000
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.46810329861111105,
+          "fg_mae": 2.842905848413323,
+          "bottle_mae": null,
+          "edge_mae": 10.296948356807512,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 71,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.27015625,
+          "fg_mae": 2.0571056816538964,
+          "bottle_mae": 3.3112293144208036,
+          "edge_mae": 4.5997688195347495,
+          "frac_pixels_over30": 0.00015625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            43052,
+            6080,
+            2820,
+            24848
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9654947916666666,
+          "fg_mae": 1.1410949617209847,
+          "bottle_mae": 1.1120276135123475,
+          "edge_mae": 5.594047619047619,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36482,
+            0,
+            39401,
+            917
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.47989583333333335,
+          "fg_mae": 2.908733280881196,
+          "bottle_mae": null,
+          "edge_mae": 10.392018779342722,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 78,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.2853081597222225,
+          "fg_mae": 2.097538972286374,
+          "bottle_mae": 3.4300426136363638,
+          "edge_mae": 4.6722701149425285,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            43008,
+            6080,
+            2816,
+            24896
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.975998263888889,
+          "fg_mae": 1.1473060630129734,
+          "bottle_mae": 1.1239752710027102,
+          "edge_mae": 5.382915173237754,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36512,
+            0,
+            39360,
+            928
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4840625,
+          "fg_mae": 2.895357985837923,
+          "bottle_mae": null,
+          "edge_mae": 10.098591549295774,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 79,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.2853081597222225,
+          "fg_mae": 2.097538972286374,
+          "bottle_mae": 3.4300426136363638,
+          "edge_mae": 4.6722701149425285,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            43008,
+            6080,
+            2816,
+            24896
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.975998263888889,
+          "fg_mae": 1.1473060630129734,
+          "bottle_mae": 1.1239752710027102,
+          "edge_mae": 5.382915173237754,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36512,
+            0,
+            39360,
+            928
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4840625,
+          "fg_mae": 2.895357985837923,
+          "bottle_mae": null,
+          "edge_mae": 10.098591549295774,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 82,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.2939539930555557,
+          "fg_mae": 2.1010006814676663,
+          "bottle_mae": 3.28355054596689,
+          "edge_mae": 4.675446171560162,
+          "frac_pixels_over30": 0.00018229166666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42839,
+            6080,
+            2839,
+            25042
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9400086805555554,
+          "fg_mae": 1.1268655481650616,
+          "bottle_mae": 1.1041751355013552,
+          "edge_mae": 5.172640382317801,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36508,
+            0,
+            39360,
+            932
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4897743055555555,
+          "fg_mae": 2.9417781274586945,
+          "bottle_mae": null,
+          "edge_mae": 10.348591549295774,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 86,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3243272569444446,
+          "fg_mae": 2.049296424452134,
+          "bottle_mae": 3.3197278911564623,
+          "edge_mae": 4.472210729554544,
+          "frac_pixels_over30": 0.00028645833333333333,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            41820,
+            6080,
+            3136,
+            25764
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9556857638888889,
+          "fg_mae": 1.13721473583757,
+          "bottle_mae": 1.1051767676767676,
+          "edge_mae": 6.376941457586618,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36282,
+            0,
+            39600,
+            918
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4891840277777778,
+          "fg_mae": 2.8562811434565956,
+          "bottle_mae": null,
+          "edge_mae": 10.409624413145538,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 90,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3932031249999999,
+          "fg_mae": 2.1220135386249,
+          "bottle_mae": 3.21737519681393,
+          "edge_mae": 4.9345653661875435,
+          "frac_pixels_over30": 0.0003385416666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42013,
+            4651,
+            3599,
+            26537
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9488715277777777,
+          "fg_mae": 1.1465685427110857,
+          "bottle_mae": 1.1159416628774481,
+          "edge_mae": 6.301075268817203,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36307,
+            0,
+            39586,
+            907
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.5081163194444445,
+          "fg_mae": 2.822711775504852,
+          "bottle_mae": null,
+          "edge_mae": 10.235915492957746,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 93,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.4076822916666667,
+          "fg_mae": 2.163596241933866,
+          "bottle_mae": 3.215638746745668,
+          "edge_mae": 5.018153889121631,
+          "frac_pixels_over30": 0.0003515625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42975,
+            3916,
+            3713,
+            26196
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9465190972222223,
+          "fg_mae": 1.13799004483936,
+          "bottle_mae": 1.1086700336700335,
+          "edge_mae": 6.428057553956834,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36285,
+            0,
+            39600,
+            915
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4996006944444445,
+          "fg_mae": 2.8688696564385,
+          "bottle_mae": null,
+          "edge_mae": 10.565727699530518,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 94,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.4076822916666667,
+          "fg_mae": 2.163596241933866,
+          "bottle_mae": 3.215638746745668,
+          "edge_mae": 5.018153889121631,
+          "frac_pixels_over30": 0.0003515625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            42975,
+            3916,
+            3713,
+            26196
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9465190972222223,
+          "fg_mae": 1.13799004483936,
+          "bottle_mae": 1.1086700336700335,
+          "edge_mae": 6.428057553956834,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36285,
+            0,
+            39600,
+            915
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4996006944444445,
+          "fg_mae": 2.8688696564385,
+          "bottle_mae": null,
+          "edge_mae": 10.565727699530518,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 103,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.3392404513888891,
+          "fg_mae": 2.3454917977543235,
+          "bottle_mae": 3.43089915548932,
+          "edge_mae": 5.613000430477831,
+          "frac_pixels_over30": 0.00024739583333333335,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            48282,
+            3789,
+            3355,
+            21374
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.9779991319444444,
+          "fg_mae": 1.1454204673247532,
+          "bottle_mae": 1.1111395471839756,
+          "edge_mae": 6.792857142857142,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            36785,
+            0,
+            39074,
+            941
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.5264800347222223,
+          "fg_mae": 2.7351167060057695,
+          "bottle_mae": null,
+          "edge_mae": 10.12793427230047,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 112,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 1.1194357638888888,
+          "fg_mae": 2.4185205957499845,
+          "bottle_mae": 3.361288604898829,
+          "edge_mae": 5.550267820354346,
+          "frac_pixels_over30": 0.00014322916666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            55914,
+            4839,
+            2504,
+            13543
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.8544097222222221,
+          "fg_mae": 1.131010867947,
+          "bottle_mae": 1.098759477389656,
+          "edge_mae": 5.654121863799283,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            35038,
+            1460,
+            39392,
+            910
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.5169444444444444,
+          "fg_mae": 2.9336480461578813,
+          "bottle_mae": null,
+          "edge_mae": 10.553990610328638,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 120,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.9542578125,
+          "fg_mae": 2.14058524173028,
+          "bottle_mae": 3.0006844626967832,
+          "edge_mae": 5.923282350084972,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            58577,
+            5647,
+            2435,
+            10141
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.8954036458333333,
+          "fg_mae": 1.0768458887490644,
+          "bottle_mae": 1.0386026936026935,
+          "edge_mae": 5.548984468339308,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            20034,
+            16239,
+            39600,
+            927
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4851996527777778,
+          "fg_mae": 2.9029635457644902,
+          "bottle_mae": null,
+          "edge_mae": 10.55399061032864,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 129,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.7981510416666666,
+          "fg_mae": 2.4494961807248496,
+          "bottle_mae": 2.9436512469065295,
+          "edge_mae": 5.961223763785129,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            62585,
+            6011,
+            3502,
+            4702
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.8052387152777777,
+          "fg_mae": 1.0434640282176555,
+          "bottle_mae": 1.0148929049531459,
+          "edge_mae": 5.788968824940048,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            15981,
+            20088,
+            39840,
+            891
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4523567708333333,
+          "fg_mae": 2.8549698400209813,
+          "bottle_mae": null,
+          "edge_mae": 10.334507042253522,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 138,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.7002777777777777,
+          "fg_mae": 3.1948706545104146,
+          "bottle_mae": 4.2648826837308516,
+          "edge_mae": 6.124355005159958,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            66223,
+            6080,
+            1719,
+            2778
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.7677473958333333,
+          "fg_mae": 1.056349440188568,
+          "bottle_mae": 1.0256693440428382,
+          "edge_mae": 5.579736211031174,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            15040,
+            21032,
+            39840,
+            888
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.48546440972222227,
+          "fg_mae": 2.956726986624705,
+          "bottle_mae": null,
+          "edge_mae": 10.565727699530518,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 139,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.7002777777777777,
+          "fg_mae": 3.1948706545104146,
+          "bottle_mae": 4.2648826837308516,
+          "edge_mae": 6.124355005159958,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            66223,
+            6080,
+            1719,
+            2778
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.7677473958333333,
+          "fg_mae": 1.056349440188568,
+          "bottle_mae": 1.0256693440428382,
+          "edge_mae": 5.579736211031174,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            15040,
+            21032,
+            39840,
+            888
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.48546440972222227,
+          "fg_mae": 2.956726986624705,
+          "bottle_mae": null,
+          "edge_mae": 10.565727699530518,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 142,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.6874609374999999,
+          "fg_mae": 3.058503096783822,
+          "bottle_mae": 4.11943793911007,
+          "edge_mae": 6.077881619937695,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            66253,
+            6080,
+            1708,
+            2759
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.7565321180555554,
+          "fg_mae": 1.043682812281524,
+          "bottle_mae": 1.006557239057239,
+          "edge_mae": 5.439068100358423,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            15053,
+            21220,
+            39600,
+            927
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4859418402777778,
+          "fg_mae": 2.8473642800944137,
+          "bottle_mae": null,
+          "edge_mae": 10.336854460093896,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 146,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.6843272569444444,
+          "fg_mae": 3.264734299516908,
+          "bottle_mae": 4.417399143565472,
+          "edge_mae": 6.411666666666667,
+          "frac_pixels_over30": 9.114583333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            66925,
+            6080,
+            1479,
+            2316
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.7756423611111112,
+          "fg_mae": 1.057293980224734,
+          "bottle_mae": 1.0202693602693602,
+          "edge_mae": 5.526881720430108,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            13735,
+            22543,
+            39600,
+            922
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.48059461805555553,
+          "fg_mae": 2.947810123262523,
+          "bottle_mae": null,
+          "edge_mae": 10.505868544600938,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 149,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.6877994791666667,
+          "fg_mae": 3.367264909328847,
+          "bottle_mae": 4.566408995080815,
+          "edge_mae": 6.17157712305026,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            67154,
+            6080,
+            1423,
+            2143
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.7601388888888888,
+          "fg_mae": 1.0502253808442732,
+          "bottle_mae": 1.0133670033670035,
+          "edge_mae": 5.630824372759856,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            14183,
+            22093,
+            39600,
+            924
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.46838107638888893,
+          "fg_mae": 2.948859166011015,
+          "bottle_mae": null,
+          "edge_mae": 10.416666666666668,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 152,
+      "joint_max_abs": 0.0,
+      "views": [
+        {
+          "view": "head_camera",
+          "mae": 0.6682899305555556,
+          "fg_mae": 3.326867210195858,
+          "bottle_mae": 4.4495906432748535,
+          "edge_mae": 6.590375586854459,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            67163,
+            6080,
+            1425,
+            2132
+          ]
+        },
+        {
+          "view": "left_camera",
+          "mae": 0.7703819444444444,
+          "fg_mae": 1.0534909354127595,
+          "bottle_mae": 1.0186531986531986,
+          "edge_mae": 5.565113500597371,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            14324,
+            21952,
+            39600,
+            924
+          ]
+        },
+        {
+          "view": "right_camera",
+          "mae": 0.4703081597222222,
+          "fg_mae": 2.9297141358510363,
+          "bottle_mae": null,
+          "edge_mae": 10.18544600938967,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "pixel_counts": [
+            0,
+            34659,
+            40870,
+            0,
+            1271
+          ]
+        }
+      ]
+    }
+  ],
+  "entity_groups": {
+    "1": [
+      6
+    ],
+    "2": [
+      5
+    ],
+    "3": [
+      68
+    ],
+    "4": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60
+    ]
+  },
+  "registration_observed": {},
+  "frame_indices": [
+    0,
+    25,
+    42,
+    48,
+    56,
+    71,
+    82,
+    93,
+    112,
+    129,
+    142,
+    152
+  ],
+  "instructions": [
+    "Secure the medium green bottle upright with the left arm",
+    "Lift the smooth green plastic bottle from the table upright",
+    "Secure the medium green bottle upright with the left arm",
+    "Secure the medium green bottle upright with the left arm",
+    "Lift the smooth green plastic bottle from the table upright",
+    "Secure the medium green bottle upright with the left arm",
+    "Lift the smooth green plastic bottle from the table upright",
+    "Secure the medium green bottle upright with the left arm",
+    "Lift the smooth green plastic bottle from the table upright",
+    "Lift the smooth green plastic bottle from the table upright",
+    "Secure the medium green bottle upright with the left arm",
+    "Lift the smooth green plastic bottle from the table upright"
+  ],
+  "clean_seen": [
+    "Carefully grab the bottle with rounded neck head-up",
+    "Carefully grab the bottle with white printed label head-up",
+    "Find the green bottle with indented base on the table and raise it using the left arm.",
+    "Find the medium-sized green bottle on the table and raise it using the left arm.",
+    "Grab the bottle with ridges near base and lift it upright",
+    "Grab the bottle with ridges near base from the table and hold it head-up.",
+    "Grab the bottle with rounded neck from the table with the left arm",
+    "Grab the bottle with rounded neck with the left arm in a head-up way",
+    "Grab the bottle with white printed label and lift it into a head-up position",
+    "Grab the green bottle with indented base and lift it with the left arm",
+    "Grab the green bottle with indented base with the left arm in a head-up way",
+    "Grab the handheld green bottle from the table and hold it head-up.",
+    "Grab the medium green bottle and lift it upward from the table.",
+    "Grab the medium green bottle with capped neck head-up using the left arm from the table.",
+    "Grab the medium-sized green bottle and lift it with the left arm",
+    "Grab the medium-sized green bottle head-up using the left arm from the table.",
+    "Grab the plastic bottle and lift it upright",
+    "Grab the plastic bottle and lift it upward from the table.",
+    "Grab the plastic bottle from the table with the left arm",
+    "Hold the bottle with rounded neck upright after lifting with the left arm",
+    "Hold the handheld green bottle head-up after lifting it.",
+    "Hold the medium green bottle upright from the table",
+    "Hold the plastic bottle upright after lifting with the left arm",
+    "Hold the plastic bottle upright from the table",
+    "Hold the smooth green plastic bottle head-up after lifting it.",
+    "Identify the bottle with narrow top and grab it with the left arm",
+    "Identify the medium-sized green bottle and grab it with the left arm",
+    "Lift the bottle the green bottle with indented base headup from the table",
+    "Lift the bottle the medium green bottle with capped neck headup from the table",
+    "Lift the bottle the medium green bottle with capped neck up from the table",
+    "Lift the bottle with narrow top from the table and secure upright",
+    "Lift the bottle with narrow top from the table upright",
+    "Lift the bottle with narrow top from the table with the left arm",
+    "Lift the bottle with narrow top head-up from the table",
+    "Lift the bottle with narrow top using the left arm and hold upright",
+    "Lift the bottle with rounded neck head-up from the table.",
+    "Lift the bottle with white printed label ensuring it remains upright.",
+    "Lift the bottle with white printed label off the table and hold it upright.",
+    "Lift the medium green bottle with capped neck off the table and hold it upright.",
+    "Lift the medium-sized green bottle from the table with the left arm",
+    "Lift the plastic bottle from the table and secure upright",
+    "Lift the smooth green bottle ensuring it remains upright.",
+    "Lift the smooth green bottle upright carefully using the left arm",
+    "Lift the smooth green plastic bottle from the table upright",
+    "Lift the smooth green plastic bottle head-up from the table",
+    "Lift the smooth green plastic bottle using the left arm and hold upright",
+    "Locate the bottle with white printed label and lift it upright with the left arm.",
+    "Locate the green bottle with indented base and lift it upright with the left arm.",
+    "Pick the bottle with narrow top upright from the table",
+    "Pick the bottle with ridges near base and keep it upright",
+    "Pick the bottle with ridges near base up with the left arm ensuring it stays head-up.",
+    "Pick the bottle with rounded neck upright from the table",
+    "Pick the bottle with white printed label upright from the table",
+    "Pick the medium green bottle with capped neck up with the left arm ensuring it stays head-up.",
+    "Pick the medium-sized green bottle head-up and hold it steady.",
+    "Pick the smooth green bottle and keep it upright",
+    "Pick the smooth green plastic bottle head-up and hold it steady.",
+    "Pick up the bottle with rounded neck from the table carefully.",
+    "Pick up the bottle with white printed label from the table using the left arm.",
+    "Pick up the handheld green bottle upright from the table",
+    "Pick up the medium green bottle from the table carefully.",
+    "Pick up the medium green bottle upright from the table",
+    "Pick up the plastic bottle from the table using the left arm.",
+    "Position the medium green bottle with capped neck head-up and lift it",
+    "Position the medium-sized green bottle head-up and lift it",
+    "Raise the bottle with ridges near base from the table using the correct arm, the left arm.",
+    "Raise the medium green bottle with capped neck in a head-up position",
+    "Raise the plastic bottle in a head-up position",
+    "Secure the medium green bottle upright with the left arm",
+    "Secure the medium-sized green bottle upright with the left arm",
+    "Take the medium-sized green bottle from the table and keep upright",
+    "Take the plastic bottle from the table and keep upright",
+    "Use the correct arm to pick up the bottle with ridges near base.",
+    "Use the correct arm to pick up the smooth green bottle.",
+    "Use the left arm to grab and lift the handheld green bottle head-up.",
+    "Use the left arm to grab and lift the medium-sized green bottle head-up.",
+    "Use the left arm to hold the bottle with white printed label from the table",
+    "Use the left arm to hold the smooth green bottle from the table",
+    "Use the left arm to lift the bottle with rounded neck head-up",
+    "Use the left arm to pick the bottle with rounded neck up and keep it head-up.",
+    "Use the left arm to pick the handheld green bottle up and keep it head-up.",
+    "Use the left arm to pick up the bottle with narrow top in the correct orientation",
+    "Use the left arm to pick up the bottle with rounded neck in the correct orientation",
+    "Use the left arm to pick up the bottle with white printed label from the table.",
+    "Use the left arm to pick up the handheld green bottle from the table.",
+    "Using the left arm, pick the medium green bottle with capped neck upright",
+    "Using the left arm, pick the medium-sized green bottle upright",
+    "Utilize the left arm to lift the medium green bottle with capped neck while keeping it head-up.",
+    "Utilize the left arm to lift the smooth green bottle while keeping it head-up."
+  ]
+}

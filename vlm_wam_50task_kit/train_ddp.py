@@ -1,0 +1,230 @@
+"""Train the alignment head on task-balanced, registered Clean frames with torchrun."""
+import argparse
+from collections import Counter
+import contextlib
+import fcntl
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import time
+
+import torch
+import torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel
+from torch.utils.data import DataLoader
+
+from kit_config import load_config
+from policy.heads import MultiTaskHead, foreground_loss
+from training.features import FrozenFeatures, asset_digests, digest_object, file_digest
+from training.stream import BalancedBatches, CleanStream, samples_as_list
+
+
+def options():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config")
+    parser.add_argument("--mode", choices=["M1+", "B0+"])
+    for key in ("global_batch", "expected_tasks", "exposures_per_task", "checkpoint_every", "refiner_channels", "seed"):
+        parser.add_argument("--" + key, type=int)
+    parser.add_argument("--ff_widths", nargs=2, type=int)
+    parser.add_argument("--steps", type=int, help="Override the exposure-derived total for a short run")
+    parser.add_argument("--stop_after_step", type=int, help="Save and stop early, preserving the full LR trajectory")
+    parser.add_argument("--run_name", help="Directory basename under output_dir/training; defaults to the mode")
+    parser.add_argument("--resume", nargs="?", const="latest", help="Restore latest or an explicit checkpoint")
+    parser.add_argument("--init_head", type=Path, help="Initialize head tensors only from a compatible locked checkpoint")
+    parser.add_argument("--feature_cache_dir", type=Path, help="Optional shared directory for content-addressed frozen features")
+    parser.add_argument("--external_bg_dir", type=Path, help="Optional natural textures for augmented Clean inputs")
+    parser.add_argument("--workers", type=int, default=2, help="CPU augmentation workers per rank; 0 runs synchronously")
+    args = parser.parse_args()
+    cfg = load_config(args.config)
+    hp = cfg["training"].copy()
+    for key in hp:
+        if getattr(args, key, None) is not None:
+            hp[key] = getattr(args, key)
+    return args, cfg, hp
+
+
+def learning_rate(step, steps, hp):
+    warm = min(max(round(hp["warmup_fraction"] * steps), 1), steps)
+    if step <= warm:
+        return hp["lr"] * step / warm
+    cosine = (1 + math.cos(math.pi * (step - warm) / (steps - warm))) / 2
+    return hp["final_lr"] + (hp["lr"] - hp["final_lr"]) * cosine
+
+
+def state_digest(head):
+    digest = hashlib.sha256()
+    for name, tensor in head.state_dict().items():
+        digest.update(name.encode())
+        digest.update(tensor.detach().cpu().contiguous().numpy().tobytes())
+    return digest.hexdigest()
+
+
+def write_json(path, value):
+    staging = path.with_suffix(".tmp")
+    staging.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    staging.replace(path)
+
+
+def save_checkpoint(out, step, head, optimizer, contract):
+    ckpts = out / "checkpoints"
+    ckpts.mkdir(exist_ok=True)
+    path = ckpts / f"step_{step:06}.pt"
+    staging = path.with_suffix(".tmp")
+    torch.save(dict(step=step, model=head.state_dict(), optimizer=optimizer.state_dict(), config=contract), staging)
+    staging.replace(path)
+    write_json(out / "latest.json", dict(step=step, file=path.relative_to(out).as_posix()))
+
+
+def shard_contract(paths, mode, background, rank):
+    shared = [None]
+    if rank == 0:
+        assets = asset_digests(paths, mode)
+        data = file_digest(paths["prepared_dir"] / "manifest.jsonl")
+        bg_digest = None
+        if background:
+            from data_tools.frames import texture_files
+            bg_digest = digest_object({p.relative_to(background).as_posix(): file_digest(p)
+                                       for p in texture_files(background)})
+        shared[0] = (assets, data, bg_digest)
+    dist.broadcast_object_list(shared, src=0)
+    return shared[0]
+
+
+def train(args, cfg, hp, rank, world, device, out):
+    paths = cfg["paths"]
+    background = args.external_bg_dir or paths["external_bg_dir"]
+    cache = args.feature_cache_dir or paths["feature_cache_dir"]
+    stream = CleanStream(paths["prepared_dir"], background)
+    tasks = stream.tasks
+    if not tasks or len(tasks) != hp["expected_tasks"]:
+        raise ValueError(f"Prepared training data contains {len(tasks)} tasks, expected {hp['expected_tasks']}: {tasks}")
+    batch = hp["global_batch"]
+    if batch <= 0 or batch % 4 or batch % world:
+        raise ValueError("global_batch must be a positive multiple of four and the world size")
+    budget = len(tasks) * hp["exposures_per_task"]
+    if args.steps is None and (budget % batch or hp["exposures_per_task"] % 4):
+        raise ValueError("The chosen exposure budget must support exact batches and a 25/75 split per task")
+    steps = args.steps if args.steps is not None else budget // batch
+    end = args.stop_after_step if args.stop_after_step is not None else steps
+    if not (1 <= end <= steps) or hp["checkpoint_every"] < 1 or args.workers < 0:
+        raise ValueError("Invalid training length, checkpoint interval or worker count")
+    if args.resume and args.init_head:
+        raise ValueError("Choose either resume or init_head")
+    assets, data_hash, bg_hash = shard_contract(paths, hp["mode"], background, rank)
+    contract = {k: v for k, v in hp.items() if k != "checkpoint_every"}
+    contract.update(tasks=tasks, steps=steps, manifest_sha256=data_hash,
+                    frozen_assets_sha256=assets, external_textures_sha256=bg_hash)
+    torch.manual_seed(hp["seed"])
+    head = MultiTaskHead(hp["mode"], hp["refiner_channels"], hp["ff_widths"]).to(device)
+    if args.init_head:
+        head.load_state_dict(torch.load(args.init_head, weights_only=True, map_location="cpu")["model"], strict=True)
+    ddp = DistributedDataParallel(head, device_ids=[device.index])
+    optimizer = torch.optim.AdamW(ddp.parameters(), lr=hp["lr"], weight_decay=hp["weight_decay"])
+    if {id(p) for g in optimizer.param_groups for p in g["params"]} != {id(p) for p in head.parameters()}:
+        raise RuntimeError("Optimizer must contain exactly the alignment head")
+    start = 0
+    if args.resume:
+        path = out / json.loads((out / "latest.json").read_text())["file"] if args.resume == "latest" else Path(args.resume)
+        checkpoint = torch.load(path, weights_only=True, map_location="cpu")
+        if checkpoint["config"] != contract:
+            raise ValueError("Checkpoint training contract differs from the current settings or data")
+        head.load_state_dict(checkpoint["model"], strict=True)
+        optimizer.load_state_dict(checkpoint["optimizer"])
+        start = checkpoint["step"]
+        if (out / "latest.json").exists():
+            latest = json.loads((out / "latest.json").read_text())
+            if latest["step"] > start:
+                raise ValueError("This run is newer than the requested checkpoint. Use a fresh --run_name to branch.")
+        if start >= end:
+            raise ValueError(f"Checkpoint step {start} is already at or beyond requested step {end}")
+        if any(int(optimizer.state[p]["step"]) != start for p in head.parameters()):
+            raise ValueError("Optimizer step disagrees with the saved model")
+        del checkpoint
+    elif (out / "latest.json").exists():
+        raise FileExistsError("This run already contains a checkpoint; set --resume or change --run_name")
+    sampler = BalancedBatches(stream.indices, batch, rank, world, hp["seed"], start, end)
+    loader = DataLoader(stream, batch_sampler=sampler, collate_fn=samples_as_list, num_workers=args.workers,
+                        multiprocessing_context="spawn" if args.workers else None)
+    before = state_digest(head)
+    session_counts = Counter()
+    sampled_gpu_peak = 0
+    torch.cuda.reset_peak_memory_stats(device)
+    began = time.monotonic()
+    with FrozenFeatures(paths, cfg["runtime"]["qwen_python"], hp["mode"], device, assets, cache) as frozen:
+        for step, samples in enumerate(loader, start + 1):
+            optimizer.zero_grad(set_to_none=True)
+            lr = learning_rate(step, steps, hp)
+            optimizer.param_groups[0]["lr"] = lr
+            inputs, target, foreground = frozen.batch(samples)
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                prediction = ddp(**inputs)
+            loss = foreground_loss(prediction, target, foreground)
+            loss.backward()
+            norm = torch.nn.utils.clip_grad_norm_(head.parameters(), hp["grad_clip"], error_if_nonfinite=True)
+            if any(p.grad is None for p in head.parameters()) or any(p.grad is not None for p in frozen.vae.parameters()):
+                raise RuntimeError("Expected gradients on all head tensors and zero Wan VAE gradients")
+            optimizer.step()
+            free, total = torch.cuda.mem_get_info(device)
+            sampled_gpu_peak = max(sampled_gpu_peak, total - free)
+            session_counts["exposures"] += len(samples)
+            session_counts["identity"] += sum(s["variant"] == 0 for s in samples)
+            metrics = torch.stack((loss.detach(), norm.detach())).float()
+            dist.all_reduce(metrics, op=dist.ReduceOp.SUM)
+            loss_value, norm_value = (metrics / world).tolist()
+            if rank == 0 and (step == start + 1 or step % 50 == 0 or step == end):
+                print(f"step {step}/{steps}  weighted_mse={loss_value:.6f}  grad_norm={norm_value:.5f}  lr={lr:.8f}", flush=True)
+            if step == end or step % hp["checkpoint_every"] == 0:
+                if rank == 0:
+                    save_checkpoint(out, step, head, optimizer, contract)
+                dist.barrier()
+        after = state_digest(head)
+        result = dict(rank=rank, **session_counts, **frozen.counts, qwen=frozen.qwen.metrics if frozen.qwen else None,
+                      vae_parameters=sum(p.numel() for p in frozen.vae.parameters()), vae_grad_tensors=0,
+                      head_trainable_parameters=sum(p.numel() for p in head.parameters() if p.requires_grad),
+                      parameters_with_grad=sum(p.grad is not None for p in head.parameters()),
+                      sampled_whole_gpu_used_peak_bytes=sampled_gpu_peak,
+                      trainer_peak_allocated_bytes=torch.cuda.max_memory_allocated(device), gpu=torch.cuda.get_device_name(device),
+                      head_sha256_before=before, head_sha256_after=after, elapsed_seconds=time.monotonic()-began)
+    reports = [None] * world
+    dist.all_gather_object(reports, result)
+    if rank == 0:
+        if len({r["head_sha256_after"] for r in reports}) != 1:
+            raise RuntimeError("DDP rank weights diverged")
+        exposures = sum(r["exposures"] for r in reports)
+        identities = sum(r["identity"] for r in reports)
+        if exposures != (end - start) * batch or identities * 4 != exposures:
+            raise RuntimeError("Distributed exposure count or identity ratio differs from the schedule")
+        summary = dict(start_step=start, end_step=end, planned_steps=steps, resumed=bool(args.resume), mode=hp["mode"],
+                       global_batch=batch, world_size=world, tasks=tasks, feature_cache_enabled=bool(cache),
+                       exposures=exposures, identity=identities, augmented=exposures-identities,
+                       optimizer_restored_at_step=start if args.resume else None,
+                       final_weighted_mse=loss_value, final_grad_norm=norm_value, ranks=reports)
+        write_json(out / f"session_{start:06}_{end:06}.json", summary)
+
+
+def main():
+    args, cfg, hp = options()
+    device = torch.device("cuda", int(os.environ["LOCAL_RANK"]))
+    torch.cuda.set_device(device)
+    dist.init_process_group("nccl", device_id=device)
+    try:
+        rank, world = dist.get_rank(), dist.get_world_size()
+        run = args.run_name or hp["mode"]
+        if Path(run).name != run or run in (".", ".."):
+            raise ValueError("run_name must be a directory basename")
+        out = cfg["paths"]["output_dir"] / "training" / run
+        with contextlib.ExitStack() as stack:
+            if rank == 0:
+                out.mkdir(parents=True, exist_ok=True)
+                lock = stack.enter_context((out / ".train.lock").open("a"))
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            dist.barrier()
+            train(args, cfg, hp, rank, world, device, out)
+    finally:
+        dist.destroy_process_group()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,42 @@
+{
+  "task": "open_laptop",
+  "episode": 9,
+  "frame": 0,
+  "split": "holdout",
+  "passed": true,
+  "cache_archive_sha256": "653d635cdce27d19dd68207839d3c8d47992b0b4d01a2b2bec489b627d621aff",
+  "cache_manifest_sha256": "6d7a0cbc460512f61ba63c66b50753a4c1acd4430a5246b007d97f2b97394896",
+  "device": "NVIDIA GeForce RTX 5090",
+  "observations": [
+    {
+      "variant": 0,
+      "old_row_index": 0,
+      "rgb_sha256": "949f97ae84ccde27cc0c6c624d3c7045de17ff43ec6b6fff1d7f16eb40ddbdf2",
+      "frozen_latent_shape": [
+        48,
+        1,
+        24,
+        20
+      ],
+      "wan_latent_sha256": "d89f80dcc4e1754c8bad62a941219d261b982c36ea50666d410617b1797056ba",
+      "mt_b0_output_sha256": "34e992accd4d0f5fd074ad642b1952fcb2e4b977e55ce9bf03e9aaac29f678b5",
+      "wan_equals_archived_bits": true,
+      "b0_equals_locked_model_bits": true
+    },
+    {
+      "variant": 1,
+      "old_row_index": 1,
+      "rgb_sha256": "ec9a167a14dfb617b3f8d8fdb51096bbb15124c281b885780b5280ebb5d0af13",
+      "frozen_latent_shape": [
+        48,
+        1,
+        24,
+        20
+      ],
+      "wan_latent_sha256": "a9a0931d1baf90908b052c7c78385a0d22726db2305354132586062c4290c512",
+      "mt_b0_output_sha256": "e49b6ce72d81460c71090ddb0febf310d98f4c94d71e355f921c68c86d0bfafa",
+      "wan_equals_archived_bits": true,
+      "b0_equals_locked_model_bits": true
+    }
+  ]
+}

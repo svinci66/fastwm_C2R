@@ -1,0 +1,37 @@
+# Relative paths are resolved from this file. Each path can also be set with
+# VLM_WAM_<UPPERCASE_KEY>, e.g. VLM_WAM_CLEAN_DATA_ROOT.
+paths:
+  fastwam_root: ../assets/FastWAM
+  robotwin_root: ../assets/RoboTwin
+  description_root: evaluation/official_language
+  clean_data_root: ../assets/clean
+  qwen_dir: ../assets/Qwen3-VL-4B-Instruct
+  fastwam_checkpoint: ../assets/robotwin_leaderboard_fastwam/step_136320.pt
+  dataset_stats: ../assets/robotwin_leaderboard_fastwam/dataset_stats.json
+  backbone_root: ../assets/backbones
+  # null derives the released Wan VAE file under backbone_root.
+  vae_path: null
+  prepared_dir: data_prepared
+  output_dir: ../runs
+  feature_cache_dir: null
+  external_bg_dir: null
+runtime:
+  # A command on PATH or the path to that environment's executable.
+  qwen_python: python
+  fastwam_python: python
+data:
+  object_whitelists: {}
+training:
+  mode: M1+
+  expected_tasks: 50
+  exposures_per_task: 5760
+  global_batch: 32
+  seed: 17
+  lr: 0.0002
+  final_lr: 0.00002
+  warmup_fraction: 0.05
+  weight_decay: 0.01
+  grad_clip: 1.0
+  checkpoint_every: 250
+  refiner_channels: 64
+  ff_widths: null

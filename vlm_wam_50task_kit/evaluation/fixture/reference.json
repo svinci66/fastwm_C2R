@@ -1,0 +1,27 @@
+{
+  "case": "holdout_e009_f000_v0",
+  "instruction": "Pick the medium dark brown bottle up with the left arm ensuring it stays head-up.",
+  "state": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "rgb_sha256": "b980d6ffe71c7e8c7ae5d5e21d6d12868c3bb8d26a1a21bfe47093d274cb9b53",
+  "actions_sha256": "c1a654a8460e25739e0315e665c7f7812e58cdf6c640764f7caee2b5aefef75d",
+  "historical_action_source": "robotwin_overnight_20261203/policy/sessions/1796273562446435286_65955.json",
+  "historical_action_source_file_sha256": "0dfa4afc7530c7b77e737242af2deaec8bc9d9f3f8c3bd7c8536c9ca5ec963d6",
+  "z_reference": "Original MultiTaskHead and locked step2880.pt evaluated on archived BF16 holdout q/shallow at original cache index 0",
+  "original_multi_head_py_sha256": "4d54441c8f2eff3ce4b4264410272fbbe846eb009961cd0c86b28f748ba608d7",
+  "z_sha256": "772f0bcbadc49290529fcc680c073ee85d51826bb74e1ef9b97e8cd633ff0c3d"
+}

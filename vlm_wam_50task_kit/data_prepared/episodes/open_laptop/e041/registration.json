@@ -1,0 +1,1312 @@
+{
+  "task": "open_laptop",
+  "episode": 41,
+  "seed": 47,
+  "length": 227,
+  "info": {
+    "{A}": "015_laptop/base4",
+    "{a}": "right"
+  },
+  "split": "train",
+  "source": "open_laptop/aloha-agilex_clean_50/data/episode41.hdf5",
+  "locked": true,
+  "passed": true,
+  "reasons": [],
+  "frames": [
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 0,
+      "file": "episodes/open_laptop/e041/f0000.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the black and silver portable laptop's lid upwards.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "6be8119b408ef972dd209ee0a56062bed4a8c87bffdce6489614418e05543c49",
+      "labels_sha256": "f1f47ff58eb84eef8a4e4a17d2d7fa82d7993ccee71c097b0d70c1575528e74a",
+      "file_sha256": "5613f82dae7ad14c71a2d50005fe0cc1891cfa1f40a1c3ace0f3d9eed6ae8f8b"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 21,
+      "file": "episodes/open_laptop/e041/f0021.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the black laptop open with the right arm.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "f94e419554169a729ad741cc80f1be7cc2fab842080a5dc50c959dedf806cab8",
+      "labels_sha256": "8823f84c3d1356cd58193e7d5e35d18e54871405ff01379d1b724adc422306ea",
+      "file_sha256": "8f0e3dfa0e821c1a67d15c2040856c4e5f1a9323d7986114bda34a4ccd7e034e"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 41,
+      "file": "episodes/open_laptop/e041/f0041.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the black laptop to open.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "89a688e6d51b8ac85364e4c6b9c2cc42eabe5b78af903d81845535d8e5c30fc4",
+      "labels_sha256": "b17d5b4e4fea79056cf4409e496b755283d20314e893dcd86c9f66dcf72988a9",
+      "file_sha256": "611d96fd0bca01d9f9a0bf3fa4e3baa325409b90bbdafbd796642b8ce096d76d"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 62,
+      "file": "episodes/open_laptop/e041/f0062.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the black laptop with smooth body lid completely.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "64fd4b31f5be5db9b41d066c23c8dcb34b3caaaeefc7d7f6134258d675030ca9",
+      "labels_sha256": "dc80ddc5204bd0e24fdcf321e6aebe324f332143ae3f1b72d1cef81ab1d5b162",
+      "file_sha256": "16b25854a357d2096202cb380dc5134465f078083350556633140f60086d5ab9"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 82,
+      "file": "episodes/open_laptop/e041/f0082.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the black laptop with smooth body to open it up",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "52ee0133e218ba5e4f785275843cba95127090167069abd3542b411e2ab9024a",
+      "labels_sha256": "0281a6ffba9b395aa674ffdb2eb58a4ff58c57434c32ddab7b22b1f70468187e",
+      "file_sha256": "1f7df9b304a1424231beafd2290daf3e79316462c91a8c7072beb0a2983b45b5"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 103,
+      "file": "episodes/open_laptop/e041/f0103.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the black laptop's lid using the right arm.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "e964b0385f513df981b63ae5bef80b1b5692bf24dba781494947166260eebc54",
+      "labels_sha256": "54b0640d7857527cbd0f0589607781848f01df72e32f6bdfec46b17cf284cf36",
+      "file_sha256": "a778b901fb7bff447df645ae0744a9d64860dfd884f10e34289dc88f09b8494c"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 123,
+      "file": "episodes/open_laptop/e041/f0123.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the clamshell laptop with flat screen's lid upwards.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "a86ddd52054daf962b204c7eae61c9d1d671675fc4b6e2f17cd59931bb2bb2fd",
+      "labels_sha256": "9a59868903890e09dd75401821a889e1589064f483d09264ab79cf0ffb097032",
+      "file_sha256": "4654cd831fcac10bad30c93e2e936c9b07d314b6bd57dbfb0c5716cb0094768e"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 144,
+      "file": "episodes/open_laptop/e041/f0144.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the laptop with shiny black surface to open.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "ffe75bd595c713275c67530408d2116aee79f5b778983c8acef53bee19221a0e",
+      "labels_sha256": "c55372c624b57e47dfaabd818a946d1332f65ea6b7732bf2706ca733abe3bbe8",
+      "file_sha256": "9b157be3937f69adb44f54a92da4a18d393433f5c11474719295ecb7592c4aa5"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 164,
+      "file": "episodes/open_laptop/e041/f0164.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the laptop with silver buttons on keyboard's lid using the right arm.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "72bf71c8273c1cfd3dbd816db88c3b211d672c8558f4a9285411b668a5e0e811",
+      "labels_sha256": "69b24ecd73e7ccadefb592c6d6e7a12f65104d54c42c5c82b5aecea44fd557d8",
+      "file_sha256": "e5ef6a8991739de84c90e4a232868e623b995684e8abc45cd9563f75fc324dc9"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 185,
+      "file": "episodes/open_laptop/e041/f0185.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the rectangular laptop with folding hinge to open it up",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "51d9598149f6a26d730450a95007c164b69f3b61714f11b4d3d789c62db629f8",
+      "labels_sha256": "60f1f77a12b1a9fc28811040b524caa9897268d89275a36fb8cf0aef491e0dea",
+      "file_sha256": "e31a8d6780b32faccad195f90fdcb54e14a757294d6ef532ce355f6e3ce18e32"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 205,
+      "file": "episodes/open_laptop/e041/f0205.npz",
+      "scene_seed": 241,
+      "instruction": "Lift the rectangular laptop with smooth texture open with the right arm.",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "4d58fad26fca7d23de795430da9e77c81b553a2ebca29bd2423108b42715ad44",
+      "labels_sha256": "87b8cd57059ccb2f02900931846b0d466581135df8b5206a6ceb62eb582a69e4",
+      "file_sha256": "bf361a96ec48f15673fc84c9766dedb96b3c7b00f43057ea7e36dd42ad8b5faf"
+    },
+    {
+      "task": "open_laptop",
+      "episode": 41,
+      "seed": 47,
+      "split": "train",
+      "frame": 226,
+      "file": "episodes/open_laptop/e041/f0226.npz",
+      "scene_seed": 241,
+      "instruction": "Open the black laptop with smooth body lifting with the right arm",
+      "target_xy": [
+        0.009847185526760262,
+        -0.0722089856593221
+      ],
+      "wrist_xy": [
+        [
+          -0.33245734538755234,
+          0.11769817664078225
+        ],
+        [
+          0.2762068140766621,
+          0.11766933782350464
+        ]
+      ],
+      "pixels_sha256": "f66d9d0fce28e5b050850d2161e265d8f6dfd5a5c4faa8ca8759292c8d65ce74",
+      "labels_sha256": "ed98b2d4f1929f9f834fc7173612de5ce4e2cda2640a11071cef90434467e696",
+      "file_sha256": "af713bfd0e15bfc02714faa2c9b85ea09e87e7f4d83036f303e34bb2e79ecfd1"
+    }
+  ],
+  "registration_metrics": [
+    {
+      "t": 0,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.6939626736111112,
+        "frac_pixels_over30": 5.208333333333334e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.5766985138004244,
+        "edge_mae": 8.928057553956835,
+        "target_mae": 1.971484908236008
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            63517,
+            6080,
+            6593,
+            610
+          ],
+          "mae": 0.6939626736111112,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.0695080753389794,
+          "edge_mae": 5.976592592592592,
+          "target_mae": 1.971484908236008
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34398,
+            41146,
+            0,
+            1256
+          ],
+          "mae": 0.3868012152777778,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.5764331210191083,
+          "edge_mae": 8.711031175059953,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34676,
+            40868,
+            0,
+            1256
+          ],
+          "mae": 0.4338151041666667,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.5766985138004244,
+          "edge_mae": 8.928057553956835,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 21,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.8745789930555554,
+        "frac_pixels_over30": 0.00014322916666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.7860342555994726,
+        "edge_mae": 8.925531914893616,
+        "target_mae": 1.9327064057839125
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            59064,
+            6080,
+            6593,
+            5063
+          ],
+          "mae": 0.8745789930555554,
+          "frac_pixels_over30": 0.00014322916666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.0856783344772363,
+          "edge_mae": 6.461044176706828,
+          "target_mae": 1.9327064057839125
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34387,
+            41148,
+            0,
+            1265
+          ],
+          "mae": 0.3792751736111111,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.7860342555994726,
+          "edge_mae": 8.925531914893616,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            39537,
+            21509,
+            14482,
+            1272
+          ],
+          "mae": 0.6472352430555556,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.4325673902924125,
+          "edge_mae": 5.831858407079646,
+          "target_mae": 1.3263821755742762
+        }
+      ]
+    },
+    {
+      "t": 41,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.8935243055555556,
+        "frac_pixels_over30": 7.8125e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.863576852579209,
+        "edge_mae": 9.321428571428571,
+        "target_mae": 2.0707443365695792
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            55660,
+            6080,
+            5150,
+            9910
+          ],
+          "mae": 0.8935243055555556,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.9539619300575475,
+          "edge_mae": 6.2120505344995145,
+          "target_mae": 2.0707443365695792
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34379,
+            41148,
+            0,
+            1273
+          ],
+          "mae": 0.3914887152777778,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.863576852579209,
+          "edge_mae": 9.321428571428571,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            37999,
+            12506,
+            25022,
+            1273
+          ],
+          "mae": 0.7425564236111112,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.305520694682132,
+          "edge_mae": 5.8357723577235765,
+          "target_mae": 1.2502198065702181
+        }
+      ]
+    },
+    {
+      "t": 62,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.8793663194444445,
+        "frac_pixels_over30": 6.510416666666667e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.9633986928104576,
+        "edge_mae": 10.049295774647888,
+        "target_mae": 1.9688437572120931
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            56547,
+            6080,
+            4333,
+            9840
+          ],
+          "mae": 0.8793663194444445,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.0705566923022647,
+          "edge_mae": 5.9775115594787716,
+          "target_mae": 1.9688437572120931
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34377,
+            41148,
+            0,
+            1275
+          ],
+          "mae": 0.3969878472222222,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.9633986928104576,
+          "edge_mae": 10.049295774647888,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            42725,
+            10990,
+            22163,
+            922
+          ],
+          "mae": 0.45789496527777773,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 0.601313984549852,
+          "edge_mae": 5.587239583333333,
+          "target_mae": 0.5577764743040202
+        }
+      ]
+    },
+    {
+      "t": 82,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.9090234375,
+        "frac_pixels_over30": 0.0001171875,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.110413396127682,
+        "edge_mae": 10.471830985915492,
+        "target_mae": 2.3600562587904363
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            56491,
+            6080,
+            4029,
+            10200
+          ],
+          "mae": 0.9090234375,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.177313936327219,
+          "edge_mae": 5.333539094650206,
+          "target_mae": 2.3600562587904363
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34378,
+            41148,
+            0,
+            1274
+          ],
+          "mae": 0.40265190972222226,
+          "frac_pixels_over30": 0.0001171875,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.110413396127682,
+          "edge_mae": 10.471830985915492,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            50727,
+            13687,
+            11457,
+            929
+          ],
+          "mae": 0.48432291666666666,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.0580224985198343,
+          "edge_mae": 5.622222222222222,
+          "target_mae": 1.0154199761426785
+        }
+      ]
+    },
+    {
+      "t": 103,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.9006380208333333,
+        "frac_pixels_over30": 0.00010416666666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.906520031421838,
+        "edge_mae": 9.873239436619718,
+        "target_mae": 2.388640132669983
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            56450,
+            6080,
+            4020,
+            10250
+          ],
+          "mae": 0.9006380208333333,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.1517869656622284,
+          "edge_mae": 5.673226732267322,
+          "target_mae": 2.388640132669983
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34379,
+            41148,
+            0,
+            1273
+          ],
+          "mae": 0.4042795138888889,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.906520031421838,
+          "edge_mae": 9.873239436619718,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            50845,
+            14587,
+            10430,
+            938
+          ],
+          "mae": 0.5051345486111112,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.2204726718273518,
+          "edge_mae": 6.147891392258809,
+          "target_mae": 1.1396612336209653
+        }
+      ]
+    },
+    {
+      "t": 123,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.9968446180555556,
+        "frac_pixels_over30": 0.00010416666666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.083464154892726,
+        "edge_mae": 10.377934272300468,
+        "target_mae": 2.6529209621993126
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            54503,
+            6080,
+            4656,
+            11561
+          ],
+          "mae": 0.9968446180555556,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.3082773221516515,
+          "edge_mae": 5.304648862512363,
+          "target_mae": 2.6529209621993126
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34378,
+            41148,
+            0,
+            1274
+          ],
+          "mae": 0.4099175347222222,
+          "frac_pixels_over30": 9.114583333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.083464154892726,
+          "edge_mae": 10.377934272300468,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            65356,
+            637,
+            9878,
+            929
+          ],
+          "mae": 0.4590104166666666,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.1112550507387189,
+          "edge_mae": 5.912250712250713,
+          "target_mae": 1.0251062968212188
+        }
+      ]
+    },
+    {
+      "t": 144,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.0080034722222222,
+        "frac_pixels_over30": 6.510416666666667e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.0590086546026747,
+        "edge_mae": 10.237089201877934,
+        "target_mae": 2.842278127183788
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            54377,
+            6080,
+            4770,
+            11573
+          ],
+          "mae": 1.0080034722222222,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.3212792428970612,
+          "edge_mae": 5.3214497920380275,
+          "target_mae": 2.842278127183788
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34381,
+            41148,
+            0,
+            1271
+          ],
+          "mae": 0.4126345486111111,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.0590086546026747,
+          "edge_mae": 10.237089201877934,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            65844,
+            722,
+            9209,
+            1025
+          ],
+          "mae": 0.47767361111111106,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.247312878639828,
+          "edge_mae": 6.378450106157113,
+          "target_mae": 1.1299815397980237
+        }
+      ]
+    },
+    {
+      "t": 164,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.2752083333333333,
+        "frac_pixels_over30": 9.114583333333334e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.034618410700236,
+        "edge_mae": 10.193661971830986,
+        "target_mae": 3.253670591655764
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            50241,
+            5900,
+            6879,
+            13780
+          ],
+          "mae": 1.2752083333333333,
+          "frac_pixels_over30": 9.114583333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.6664891814705456,
+          "edge_mae": 4.9979345408325395,
+          "target_mae": 3.253670591655764
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34381,
+            41148,
+            0,
+            1271
+          ],
+          "mae": 0.4115147569444445,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.034618410700236,
+          "edge_mae": 10.193661971830986,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            66376,
+            0,
+            9502,
+            922
+          ],
+          "mae": 0.515625,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.0641468406242005,
+          "edge_mae": 5.873563218390805,
+          "target_mae": 0.9738651511962393
+        }
+      ]
+    },
+    {
+      "t": 185,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.268459201388889,
+        "frac_pixels_over30": 9.114583333333334e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.061631261473905,
+        "edge_mae": 10.31338028169014,
+        "target_mae": 3.294783275795934
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            50180,
+            5884,
+            6952,
+            13784
+          ],
+          "mae": 1.268459201388889,
+          "frac_pixels_over30": 9.114583333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.673627186213992,
+          "edge_mae": 5.1824829120966465,
+          "target_mae": 3.294783275795934
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34381,
+            41148,
+            0,
+            1271
+          ],
+          "mae": 0.4055946180555556,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.061631261473905,
+          "edge_mae": 10.31338028169014,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            66837,
+            0,
+            9013,
+            950
+          ],
+          "mae": 0.5338628472222221,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.1654120244906152,
+          "edge_mae": 6.341194968553459,
+          "target_mae": 1.0600613928029883
+        }
+      ]
+    },
+    {
+      "t": 205,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.415264756944444,
+        "frac_pixels_over30": 0.00010416666666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.891686336218201,
+        "edge_mae": 9.70774647887324,
+        "target_mae": 3.69077142543619
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            50117,
+            2789,
+            9113,
+            14781
+          ],
+          "mae": 1.415264756944444,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.8495717195390755,
+          "edge_mae": 5.301159562306059,
+          "target_mae": 3.69077142543619
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34381,
+            41148,
+            0,
+            1271
+          ],
+          "mae": 0.4259852430555556,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.891686336218201,
+          "edge_mae": 9.70774647887324,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            67615,
+            0,
+            8025,
+            1160
+          ],
+          "mae": 0.6376953124999999,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.3268009435674106,
+          "edge_mae": 5.458576998050682,
+          "target_mae": 1.1795223260643823
+        }
+      ]
+    },
+    {
+      "t": 226,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.3968880208333334,
+        "frac_pixels_over30": 0.00010416666666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.896931549960661,
+        "edge_mae": 9.83098591549296,
+        "target_mae": 3.5988996975990086
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            50110,
+            2800,
+            9149,
+            14741
+          ],
+          "mae": 1.3968880208333334,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.8084135621598993,
+          "edge_mae": 5.239455112424094,
+          "target_mae": 3.5988996975990086
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34381,
+            41148,
+            0,
+            1271
+          ],
+          "mae": 0.4139322916666667,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.896931549960661,
+          "edge_mae": 9.83098591549296,
+          "target_mae": null
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            67823,
+            0,
+            7747,
+            1230
+          ],
+          "mae": 0.6386414930555554,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.3698340202740336,
+          "edge_mae": 5.6779981114258735,
+          "target_mae": 1.2518824491200893
+        }
+      ]
+    }
+  ],
+  "entity_groups": {
+    "1": [
+      6
+    ],
+    "2": [
+      5
+    ],
+    "3": [
+      68,
+      69,
+      70
+    ],
+    "4": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60
+    ]
+  },
+  "registration_observed": {
+    "mae": 1.415264756944444,
+    "fg_mae": 3.110413396127682,
+    "edge_mae": 10.471830985915492,
+    "target_mae": 3.69077142543619,
+    "K": 0,
+    "extrinsic": 0,
+    "frac_pixels_over30": 0.00014322916666666667,
+    "joint_max_abs": 0.0
+  },
+  "frame_indices": [
+    0,
+    21,
+    41,
+    62,
+    82,
+    103,
+    123,
+    144,
+    164,
+    185,
+    205,
+    226
+  ],
+  "instructions": [
+    "Lift the black and silver portable laptop's lid upwards.",
+    "Lift the black laptop open with the right arm.",
+    "Lift the black laptop to open.",
+    "Lift the black laptop with smooth body lid completely.",
+    "Lift the black laptop with smooth body to open it up",
+    "Lift the black laptop's lid using the right arm.",
+    "Lift the clamshell laptop with flat screen's lid upwards.",
+    "Lift the laptop with shiny black surface to open.",
+    "Lift the laptop with silver buttons on keyboard's lid using the right arm.",
+    "Lift the rectangular laptop with folding hinge to open it up",
+    "Lift the rectangular laptop with smooth texture open with the right arm.",
+    "Open the black laptop with smooth body lifting with the right arm"
+  ],
+  "clean_seen": [
+    "Carefully open the laptop featuring built-in keyboard using the right arm",
+    "Carefully open the laptop with rectangular display screen using the right arm",
+    "Fully open the the black and silver portable laptop.",
+    "Fully open the the laptop with silver keyboard.",
+    "Gently open the laptop with shiny black surface.",
+    "Gently open the laptop with silver buttons on keyboard upward.",
+    "Gently open the laptop with wide black lid upward.",
+    "Gently open the rectangular laptop with smooth texture.",
+    "Grip and lift the black and silver portable laptop's lid.",
+    "Grip and lift the laptop with shiny black surface's lid.",
+    "Hold the black and silver portable laptop steady, lift lid.",
+    "Hold the laptop with silver keyboard steady, lift lid.",
+    "Lift and open the black laptop.",
+    "Lift and open the laptop with silver keyboard.",
+    "Lift the black and silver portable laptop lid completely.",
+    "Lift the black and silver portable laptop's lid upwards.",
+    "Lift the black laptop open with the right arm.",
+    "Lift the black laptop to open.",
+    "Lift the black laptop with smooth body lid completely.",
+    "Lift the black laptop with smooth body to open it up",
+    "Lift the black laptop's lid using the right arm.",
+    "Lift the clamshell laptop with flat screen's lid upwards.",
+    "Lift the laptop with shiny black surface to open.",
+    "Lift the laptop with silver buttons on keyboard's lid using the right arm.",
+    "Lift the rectangular laptop with folding hinge to open it up",
+    "Lift the rectangular laptop with smooth texture open with the right arm.",
+    "Open the black laptop with smooth body lifting with the right arm",
+    "Open the clamshell laptop with flat screen entirely.",
+    "Open the laptop with rectangular display screen carefully with the right arm.",
+    "Open the laptop with rectangular display screen completely.",
+    "Open the laptop with shiny black surface completely.",
+    "Open the laptop with silver keyboard by lifting its lid.",
+    "Open the laptop with silver keyboard entirely.",
+    "Open the laptop with wide black lid carefully with the right arm.",
+    "Open the rectangular laptop with folding hinge lifting with the right arm",
+    "Pull open the black laptop with smooth body",
+    "Pull open the clamshell laptop with flat screen",
+    "Pull the laptop with shiny black surface open with the right arm.",
+    "Pull the laptop with silver buttons on keyboard open with the right arm.",
+    "Pull the lid of the laptop featuring built-in keyboard upward.",
+    "Pull the lid of the laptop with silver keyboard upward.",
+    "Pull the rectangular laptop with folding hinge's lid upward.",
+    "Pull the rectangular laptop with smooth texture's lid upward.",
+    "Pull up the lid of the black laptop",
+    "Pull up the lid of the laptop with silver buttons on keyboard",
+    "Push the laptop with wide black lid's lid upward using the right arm.",
+    "Push the rectangular laptop with smooth texture's lid upward using the right arm.",
+    "Raise and open the laptop with silver buttons on keyboard.",
+    "Raise and open the rectangular laptop with smooth texture.",
+    "Raise the black and silver portable laptop lid with the right arm.",
+    "Raise the black laptop with smooth body lid with the right arm.",
+    "Raise the laptop with rectangular display screen lid using the right arm.",
+    "Raise the laptop with silver buttons on keyboard lid using the right arm.",
+    "Raise the laptop with silver keyboard's top section.",
+    "Raise the laptop with wide black lid's top section.",
+    "Raise the lid of the laptop featuring built-in keyboard.",
+    "Raise the lid of the laptop with wide black lid.",
+    "Slide the clamshell laptop with flat screen open with the right arm.",
+    "Use the right arm to lift the laptop with wide black lid",
+    "Use the right arm to open the black and silver portable laptop.",
+    "Use the right arm to open the black laptop with smooth body.",
+    "Use the right arm to open the laptop featuring built-in keyboard.",
+    "Use the right arm to open the laptop with silver keyboard",
+    "Use the right arm to open the laptop with silver keyboard.",
+    "Use the right arm to open the rectangular laptop with smooth texture",
+    "Use the right arm to raise the laptop with wide black lid.",
+    "With the right arm, open the black laptop's lid.",
+    "With the right arm, open the clamshell laptop with flat screen's lid."
+  ]
+}

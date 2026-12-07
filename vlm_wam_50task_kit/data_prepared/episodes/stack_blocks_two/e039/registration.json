@@ -1,0 +1,1261 @@
+{
+  "task": "stack_blocks_two",
+  "episode": 39,
+  "seed": 39,
+  "length": 314,
+  "info": {
+    "{A}": "red block",
+    "{B}": "green block",
+    "{a}": "right",
+    "{b}": "left"
+  },
+  "split": "train",
+  "source": "stack_blocks_two/aloha-agilex_clean_50/data/episode39.hdf5",
+  "locked": true,
+  "passed": true,
+  "reasons": [],
+  "frames": [
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 0,
+      "file": "episodes/stack_blocks_two/e039/f0000.npz",
+      "scene_seed": 139,
+      "instruction": "Move red block and green block to the center, then stack green block above red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "2f541b515b8cabb9daee4989c78915bee3a8d1e43708b26c127c7544382df1b9",
+      "labels_sha256": "265cc5685f9e06cc71d2717170605c1d494670ef93f6e2bfc7358fc86895f1fc",
+      "file_sha256": "57e1680df712e28cf217a9daaea9257f90f1c3c7e46f59d565c7645edf41bb63"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 28,
+      "file": "episodes/stack_blocks_two/e039/f0028.npz",
+      "scene_seed": 139,
+      "instruction": "Move red block and green block to the center; stack green block on top of red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "67c80985fb2fea451e9524888d71e2ea3ec90a4f4880ad0611b255e425a68bc4",
+      "labels_sha256": "c65edffb0d469deff9703fe0c6032a7b6f447aa3219178b9a9d85619789e49f8",
+      "file_sha256": "2f750b08788eca45bbd6e3520d6c9b0a012062615d4e1b7bf5718f72a2544d80"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 57,
+      "file": "episodes/stack_blocks_two/e039/f0057.npz",
+      "scene_seed": 139,
+      "instruction": "Pick up red block and green block, set them at the center, then position green block above red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "75ffbd44cfb66399a63da3859207b1da4509775eab0973d665b778cb593fe68e",
+      "labels_sha256": "75157e0a99841a38ff39b85aca6d2a4600265a21bf030f583c58a0caac4a3ec5",
+      "file_sha256": "12846eaee10bfc005e07ded6acf40a8ae549cd8c89f9cb427d4721049dca4bef"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 85,
+      "file": "episodes/stack_blocks_two/e039/f0085.npz",
+      "scene_seed": 139,
+      "instruction": "Place red block and green block at the center and then put green block on red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "e031b06309de6408990bef143e06db93af9ccd1715a140f699b6753341c218c0",
+      "labels_sha256": "e854e179ed86ce58fbda5cbd88ebd320f50b956aee2bb002dd9d53ff13c89bfd",
+      "file_sha256": "2fb92972da13473ec2a4f49ddc8f3c502cc097dddc40b84c4e489f85f206b3ca"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 114,
+      "file": "episodes/stack_blocks_two/e039/f0114.npz",
+      "scene_seed": 139,
+      "instruction": "Place red block and green block centrally, then stack green block on red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "5f52e29012086123ece7d62276e3f5c18013b982a976c050ea4e7c22478fafa1",
+      "labels_sha256": "d0441875dab3c6a80eefa7cd3cac0844541d0e3cfa93a8d19ed62ff2e1f92ae3",
+      "file_sha256": "8ff5ed4d96d1bbdb4693311e3d3f8e4bbb80cfa559806c145dfa33d3adbff95e"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 142,
+      "file": "episodes/stack_blocks_two/e039/f0142.npz",
+      "scene_seed": 139,
+      "instruction": "Place red block and green block in the center, then stack green block above red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "d16a70ddeda9dd117fd425eef933e007c692d366067524e0921c912beb955b4e",
+      "labels_sha256": "5ce39b2f2807896007fd9abef8dac4c11ee65cd2944e096343acc0d79907cf9f",
+      "file_sha256": "0bb194d32a1def653f1fc03036d8ae4f1205921bd71eef1ed9a5b889136d212c"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 171,
+      "file": "episodes/stack_blocks_two/e039/f0171.npz",
+      "scene_seed": 139,
+      "instruction": "Place red block in the center, then move green block there and stack green block on red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "573730e47b5b153f45136ac8f9f5c4453447ad20cf4f249c379b4faf93c3438c",
+      "labels_sha256": "aef95e181bc2e66c7877885e0ecb9b1fd6d363bc04f90dfb800d845651932d63",
+      "file_sha256": "e289928d6e8724f4b497cfc2f9733d7a9f648073e709e555c999082cffd069d4"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 199,
+      "file": "episodes/stack_blocks_two/e039/f0199.npz",
+      "scene_seed": 139,
+      "instruction": "Position red block and green block at the center, then stack green block on red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "01051cdd703d99638915883c35dfc5b5cb1c784ed6f9da7c88d4174d76ad13b5",
+      "labels_sha256": "c98f511ec952340caa61d3bf6648fb85b2433a0e8074e4279cff2447c749b228",
+      "file_sha256": "1da1b6689b2df91cef9c3456d9235b5c4e91f2e075c5ed326d66b9b0aa5ec9b6"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 228,
+      "file": "episodes/stack_blocks_two/e039/f0228.npz",
+      "scene_seed": 139,
+      "instruction": "Relocate red block and green block to the center, then layer green block over red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "f50b558ec1820713357620c5073fa34353f2196ee7c867d575768171d83508cf",
+      "labels_sha256": "ea3685823b3aec053be175f4299465410a2a1b5126149647e3b8a4fcdfe0489c",
+      "file_sha256": "079d6c9764fc4b47cffedfe38a99d012f128031605958f3a7766e8416d1049f2"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 256,
+      "file": "episodes/stack_blocks_two/e039/f0256.npz",
+      "scene_seed": 139,
+      "instruction": "Relocate red block and green block to the table's midpoint, and stack green block on top of red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "975d01f8322e57247b5d1226fb9be1a0e30c20222a46f771eee1c5401bd1037a",
+      "labels_sha256": "e9fab6bfcb81712710b1cca86b3031af6c9682ad3fd31236b85d2a8867a15a4a",
+      "file_sha256": "51b83cab4a6a1c22aeb98fafe602427771f77d6a6ca7578ff33f95f622878683"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 285,
+      "file": "episodes/stack_blocks_two/e039/f0285.npz",
+      "scene_seed": 139,
+      "instruction": "Set red block and green block at the table's center, then stack green block on red block.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "8493e00016ac2ad81bf30b1411450c9faaa87348fbff3db37400b3bc56989c8e",
+      "labels_sha256": "ddb76efeea7cd8b01b3ed9cb6c658b892f56e870cdcd1f4eb421299f95018620",
+      "file_sha256": "07e07c64cc5838216fbbd66c3e05b395f1a70440e246b139f64287862014f697"
+    },
+    {
+      "task": "stack_blocks_two",
+      "episode": 39,
+      "seed": 39,
+      "split": "train",
+      "frame": 313,
+      "file": "episodes/stack_blocks_two/e039/f0313.npz",
+      "scene_seed": 139,
+      "instruction": "Set red block at the center, then stack green block over red block after placing it alongside.",
+      "target_xy": [
+        -0.16793255754341654,
+        0.02637947352893877
+      ],
+      "wrist_xy": [
+        [
+          -0.33369649523509615,
+          0.11968105986896221
+        ],
+        [
+          0.28364609338777425,
+          0.12584609843693934
+        ]
+      ],
+      "pixels_sha256": "a900f268fab2e6ef58adcc5eedbed453829709236bb85294198aca8b72c53ffd",
+      "labels_sha256": "b281a05c4e75c75a5ff44a97473849c61ac7c68a51f16158f0a06fdff95e6945",
+      "file_sha256": "d3499e72d13a698ef4a357b230163088a60754efb9f611706f98b3a51d9210cf"
+    }
+  ],
+  "registration_metrics": [
+    {
+      "t": 0,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.6422786458333334,
+        "frac_pixels_over30": 5.208333333333334e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.6386184515530826,
+        "edge_mae": 7.728927203065133,
+        "target_mae": 3.831501831501831
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            68075,
+            6080,
+            2035,
+            610
+          ],
+          "mae": 0.6422786458333334,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.6026465028355386,
+          "edge_mae": 5.471764705882353,
+          "target_mae": 2.4661752661752665
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34216,
+            41146,
+            182,
+            1256
+          ],
+          "mae": 0.4699348958333334,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.6386184515530826,
+          "edge_mae": 7.728927203065133,
+          "target_mae": 3.831501831501831
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            33333,
+            40868,
+            1343,
+            1256
+          ],
+          "mae": 0.5723350694444443,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.093625753494934,
+          "edge_mae": 7.283246977547495,
+          "target_mae": 1.6095805410771902
+        }
+      ]
+    },
+    {
+      "t": 28,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.8185850694444443,
+        "frac_pixels_over30": 6.510416666666667e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.999769956291695,
+        "edge_mae": 7.980952380952381,
+        "target_mae": 3.9652014652014658
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            66032,
+            5871,
+            1970,
+            2927
+          ],
+          "mae": 0.8135026041666668,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.845960111632973,
+          "edge_mae": 6.347031963470319,
+          "target_mae": 2.6302876480541455
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34203,
+            41148,
+            182,
+            1267
+          ],
+          "mae": 0.49485677083333335,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.999769956291695,
+          "edge_mae": 7.980952380952381,
+          "target_mae": 3.9652014652014658
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            59070,
+            0,
+            16457,
+            1273
+          ],
+          "mae": 0.8185850694444443,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 0.9910509494265839,
+          "edge_mae": 5.193706981317601,
+          "target_mae": 0.8771140953191144
+        }
+      ]
+    },
+    {
+      "t": 57,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.8254600694444446,
+        "frac_pixels_over30": 0.00010416666666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.987417067032715,
+        "edge_mae": 9.178095238095237,
+        "target_mae": 3.7893772893772892
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            64430,
+            5494,
+            1702,
+            5174
+          ],
+          "mae": 0.8254600694444446,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.5490110529377543,
+          "edge_mae": 5.914734480179506,
+          "target_mae": 2.473756365060713
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34195,
+            41148,
+            182,
+            1275
+          ],
+          "mae": 0.46829861111111115,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.987417067032715,
+          "edge_mae": 9.178095238095237,
+          "target_mae": 3.7893772893772892
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            63705,
+            0,
+            11960,
+            1135
+          ],
+          "mae": 0.7511111111111112,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 0.9252640957108311,
+          "edge_mae": 5.797385620915033,
+          "target_mae": 0.8142140468227425
+        }
+      ]
+    },
+    {
+      "t": 85,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.8007508680555557,
+        "frac_pixels_over30": 0.00014322916666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.1029344337459883,
+        "edge_mae": 8.714689265536725,
+        "target_mae": 4.06043956043956
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            65519,
+            5656,
+            1722,
+            3903
+          ],
+          "mae": 0.8007508680555557,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.5028740740740743,
+          "edge_mae": 5.972561803857647,
+          "target_mae": 2.7688734030197444
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34198,
+            41148,
+            182,
+            1272
+          ],
+          "mae": 0.49553819444444447,
+          "frac_pixels_over30": 0.00014322916666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.1029344337459883,
+          "edge_mae": 8.714689265536725,
+          "target_mae": 4.06043956043956
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            62941,
+            0,
+            12924,
+            935
+          ],
+          "mae": 0.5956206597222222,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 0.7481299757077229,
+          "edge_mae": 4.785087719298247,
+          "target_mae": 0.6437119570824307
+        }
+      ]
+    },
+    {
+      "t": 114,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.1871961805555555,
+        "frac_pixels_over30": 0.00015625,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.1437728937728937,
+        "edge_mae": 8.941619585687382,
+        "target_mae": 4.197802197802198
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            52420,
+            6080,
+            1968,
+            16332
+          ],
+          "mae": 1.1871961805555555,
+          "frac_pixels_over30": 0.00015625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.376302367941712,
+          "edge_mae": 5.680894308943089,
+          "target_mae": 2.671409214092141
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34196,
+            41148,
+            182,
+            1274
+          ],
+          "mae": 0.49952256944444445,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.1437728937728937,
+          "edge_mae": 8.941619585687382,
+          "target_mae": 4.197802197802198
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            62998,
+            0,
+            12865,
+            937
+          ],
+          "mae": 0.7350260416666665,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 0.8610104815727189,
+          "edge_mae": 4.773408239700374,
+          "target_mae": 0.7428423370902967
+        }
+      ]
+    },
+    {
+      "t": 142,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.1566970486111112,
+        "frac_pixels_over30": 0.00010416666666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 3.0986464785501258,
+        "edge_mae": 8.801318267419964,
+        "target_mae": 4.012820512820513
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            53629,
+            6080,
+            1893,
+            15198
+          ],
+          "mae": 1.1566970486111112,
+          "frac_pixels_over30": 0.00010416666666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.362432469330837,
+          "edge_mae": 5.3924349881796685,
+          "target_mae": 2.557492516288079
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            34199,
+            41148,
+            182,
+            1271
+          ],
+          "mae": 0.505564236111111,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 3.0986464785501258,
+          "edge_mae": 8.801318267419964,
+          "target_mae": 4.012820512820513
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            60241,
+            0,
+            15344,
+            1215
+          ],
+          "mae": 0.8002690972222222,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 0.8562312539001952,
+          "edge_mae": 5.853951890034365,
+          "target_mae": 0.721020159888773
+        }
+      ]
+    },
+    {
+      "t": 171,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.8148914930555554,
+        "frac_pixels_over30": 9.114583333333334e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.140960722594772,
+        "edge_mae": 7.458280922431865,
+        "target_mae": 2.2905611834700115
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            63919,
+            5574,
+            2073,
+            5234
+          ],
+          "mae": 0.8148914930555554,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.140960722594772,
+          "edge_mae": 5.391770628146202,
+          "target_mae": 2.2905611834700115
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            71093,
+            99,
+            4336,
+            1272
+          ],
+          "mae": 0.4794010416666666,
+          "frac_pixels_over30": 9.114583333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.9369353304802663,
+          "edge_mae": 7.458280922431865,
+          "target_mae": 1.6237699876998768
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            72357,
+            0,
+            3167,
+            1276
+          ],
+          "mae": 0.5405859375,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.6974266636656914,
+          "edge_mae": 5.27363184079602,
+          "target_mae": 1.5145774129039047
+        }
+      ]
+    },
+    {
+      "t": 199,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.9639149305555554,
+        "frac_pixels_over30": 0.00015625,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.824150857662161,
+        "edge_mae": 9.446428571428571,
+        "target_mae": 2.483091787439614
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            63555,
+            4442,
+            1932,
+            6871
+          ],
+          "mae": 0.9639149305555554,
+          "frac_pixels_over30": 0.00015625,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.824150857662161,
+          "edge_mae": 6.930684874818953,
+          "target_mae": 2.483091787439614
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            55235,
+            0,
+            20292,
+            1273
+          ],
+          "mae": 0.9014887152777777,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.1374913053559008,
+          "edge_mae": 8.601263470828687,
+          "target_mae": 1.0444838688481501
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34812,
+            40713,
+            0,
+            1275
+          ],
+          "mae": 0.5323090277777777,
+          "frac_pixels_over30": 6.510416666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.783267973856209,
+          "edge_mae": 9.446428571428571,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 228,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 0.927951388888889,
+        "frac_pixels_over30": 9.114583333333334e-05,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.7908822044290558,
+        "edge_mae": 9.273262661955242,
+        "target_mae": 2.507775119617225
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            62217,
+            5341,
+            1672,
+            7570
+          ],
+          "mae": 0.927951388888889,
+          "frac_pixels_over30": 9.114583333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.7908822044290558,
+          "edge_mae": 5.9413846494138465,
+          "target_mae": 2.507775119617225
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            62672,
+            0,
+            13195,
+            933
+          ],
+          "mae": 0.7921701388888888,
+          "frac_pixels_over30": 0.0,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.0743676859192148,
+          "edge_mae": 8.44110275689223,
+          "target_mae": 0.9866363521535935
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34674,
+            40853,
+            0,
+            1273
+          ],
+          "mae": 0.5092274305555556,
+          "frac_pixels_over30": 2.604166666666667e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.664571877454831,
+          "edge_mae": 9.273262661955242,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 256,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.1044618055555555,
+        "frac_pixels_over30": 0.0003125,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.759811616954474,
+        "edge_mae": 10.274647887323944,
+        "target_mae": 2.257703081232493
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            57772,
+            2872,
+            2142,
+            14014
+          ],
+          "mae": 1.1044618055555555,
+          "frac_pixels_over30": 0.0003125,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.5564702484113226,
+          "edge_mae": 5.452407203234106,
+          "target_mae": 2.257703081232493
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            62021,
+            0,
+            13834,
+            945
+          ],
+          "mae": 0.7602994791666666,
+          "frac_pixels_over30": 3.90625e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.14982971333198,
+          "edge_mae": 9.968864468864469,
+          "target_mae": 1.0512264469182206
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34674,
+            40852,
+            0,
+            1274
+          ],
+          "mae": 0.5520052083333333,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.759811616954474,
+          "edge_mae": 10.274647887323944,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 285,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.1662543402777776,
+        "frac_pixels_over30": 0.00018229166666666667,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.7176870748299327,
+        "edge_mae": 9.963615023474178,
+        "target_mae": 2.630242032111191
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            46975,
+            6080,
+            1391,
+            22354
+          ],
+          "mae": 1.1662543402777776,
+          "frac_pixels_over30": 0.00018229166666666667,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.9816101635432022,
+          "edge_mae": 4.46572855197458,
+          "target_mae": 2.630242032111191
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            57381,
+            0,
+            18484,
+            935
+          ],
+          "mae": 0.7949131944444444,
+          "frac_pixels_over30": 1.3020833333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.0653998661105104,
+          "edge_mae": 5.524261603375527,
+          "target_mae": 1.0051576137921086
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34674,
+            40852,
+            0,
+            1274
+          ],
+          "mae": 0.5241276041666666,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.7176870748299327,
+          "edge_mae": 9.963615023474178,
+          "target_mae": null
+        }
+      ]
+    },
+    {
+      "t": 313,
+      "max_by_view": {
+        "joint_max_abs": 0.0,
+        "mae": 1.3050000000000002,
+        "frac_pixels_over30": 0.000234375,
+        "K": 0,
+        "extrinsic": 0,
+        "fg_mae": 2.630821559392988,
+        "edge_mae": 9.616197183098592,
+        "target_mae": 2.654054054054054
+      },
+      "views": [
+        {
+          "camera": "head_camera",
+          "counts": [
+            0,
+            49248,
+            2760,
+            1665,
+            23127
+          ],
+          "mae": 1.3050000000000002,
+          "frac_pixels_over30": 0.000234375,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.1875605033881893,
+          "edge_mae": 5.367991435835675,
+          "target_mae": 2.654054054054054
+        },
+        {
+          "camera": "left_camera",
+          "counts": [
+            0,
+            53241,
+            0,
+            22296,
+            1263
+          ],
+          "mae": 0.9380208333333335,
+          "frac_pixels_over30": 5.208333333333334e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 1.2331310044285977,
+          "edge_mae": 7.590163934426229,
+          "target_mae": 1.159206434637005
+        },
+        {
+          "camera": "right_camera",
+          "counts": [
+            0,
+            34674,
+            40852,
+            0,
+            1274
+          ],
+          "mae": 0.5485416666666668,
+          "frac_pixels_over30": 7.8125e-05,
+          "K": 0.0,
+          "extrinsic": 0.0,
+          "fg_mae": 2.630821559392988,
+          "edge_mae": 9.616197183098592,
+          "target_mae": null
+        }
+      ]
+    }
+  ],
+  "entity_groups": {
+    "1": [
+      6
+    ],
+    "2": [
+      5
+    ],
+    "3": [
+      68,
+      69
+    ],
+    "4": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60
+    ]
+  },
+  "registration_observed": {
+    "mae": 1.3050000000000002,
+    "fg_mae": 3.1437728937728937,
+    "edge_mae": 10.274647887323944,
+    "target_mae": 4.197802197802198,
+    "K": 0,
+    "extrinsic": 0,
+    "frac_pixels_over30": 0.0003125,
+    "joint_max_abs": 0.0
+  },
+  "frame_indices": [
+    0,
+    28,
+    57,
+    85,
+    114,
+    142,
+    171,
+    199,
+    228,
+    256,
+    285,
+    313
+  ],
+  "instructions": [
+    "Move red block and green block to the center, then stack green block above red block.",
+    "Move red block and green block to the center; stack green block on top of red block.",
+    "Pick up red block and green block, set them at the center, then position green block above red block.",
+    "Place red block and green block at the center and then put green block on red block.",
+    "Place red block and green block centrally, then stack green block on red block.",
+    "Place red block and green block in the center, then stack green block above red block.",
+    "Place red block in the center, then move green block there and stack green block on red block.",
+    "Position red block and green block at the center, then stack green block on red block.",
+    "Relocate red block and green block to the center, then layer green block over red block.",
+    "Relocate red block and green block to the table's midpoint, and stack green block on top of red block.",
+    "Set red block and green block at the table's center, then stack green block on red block.",
+    "Set red block at the center, then stack green block over red block after placing it alongside."
+  ],
+  "clean_seen": [
+    "Center red block and green block on the table and stack green block on top of red block.",
+    "Move red block and green block to the center, then stack green block above red block.",
+    "Move red block and green block to the center; stack green block on top of red block.",
+    "Pick up red block and green block, set them at the center, then position green block above red block.",
+    "Place red block and green block at the center and then put green block on red block.",
+    "Place red block and green block centrally, then stack green block on red block.",
+    "Place red block and green block in the center, then stack green block above red block.",
+    "Place red block in the center, then move green block there and stack green block on red block.",
+    "Position red block and green block at the center, then stack green block on red block.",
+    "Relocate red block and green block to the center, then layer green block over red block.",
+    "Relocate red block and green block to the table's midpoint, and stack green block on top of red block.",
+    "Set red block and green block at the table's center, then stack green block on red block.",
+    "Set red block at the center, then stack green block over red block after placing it alongside.",
+    "Shift red block and green block to the center and stack green block on red block.",
+    "Shift red block and green block to the center, then position green block on red block.",
+    "Shift red block and green block to the middle, then stack green block over red block."
+  ]
+}

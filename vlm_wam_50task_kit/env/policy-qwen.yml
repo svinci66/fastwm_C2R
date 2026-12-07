@@ -1,0 +1,19 @@
+# Linux x86_64. Local reference stacks use these Python and CUDA wheel versions.
+name: vlm-wam-qwen
+channels: [conda-forge]
+dependencies:
+  - python=3.10.20
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.7.1+cu128
+      - torchvision==0.22.1+cu128
+      - triton==3.3.1
+      - transformers==4.57.3
+      - accelerate==1.14.0
+      - tokenizers==0.22.2
+      - huggingface-hub==0.36.2
+      - safetensors==0.8.0
+      - numpy==2.2.6
+      - Pillow==12.3.0
+      - PyYAML==6.0.3

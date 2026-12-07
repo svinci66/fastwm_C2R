@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+*.pid
+.DS_Store
+site.yaml
+download_status.json

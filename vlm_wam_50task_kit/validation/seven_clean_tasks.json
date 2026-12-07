@@ -1,0 +1,58 @@
+{
+  "adjust_bottle": {
+    "episodes": 50,
+    "seen": 5000,
+    "accepted_distinct_within_episode": 4627,
+    "min_eligible_per_episode": 87,
+    "train": 45,
+    "holdout": 5
+  },
+  "blocks_ranking_size": {
+    "episodes": 50,
+    "seen": 5000,
+    "accepted_distinct_within_episode": 2100,
+    "min_eligible_per_episode": 42,
+    "train": 45,
+    "holdout": 5
+  },
+  "hanging_mug": {
+    "episodes": 50,
+    "seen": 5000,
+    "accepted_distinct_within_episode": 4975,
+    "min_eligible_per_episode": 97,
+    "train": 45,
+    "holdout": 5
+  },
+  "open_laptop": {
+    "episodes": 50,
+    "seen": 5000,
+    "accepted_distinct_within_episode": 4695,
+    "min_eligible_per_episode": 89,
+    "train": 45,
+    "holdout": 5
+  },
+  "open_microwave": {
+    "episodes": 50,
+    "seen": 5000,
+    "accepted_distinct_within_episode": 4576,
+    "min_eligible_per_episode": 86,
+    "train": 45,
+    "holdout": 5
+  },
+  "place_can_basket": {
+    "episodes": 50,
+    "seen": 5000,
+    "accepted_distinct_within_episode": 4886,
+    "min_eligible_per_episode": 96,
+    "train": 45,
+    "holdout": 5
+  },
+  "stack_blocks_two": {
+    "episodes": 50,
+    "seen": 5000,
+    "accepted_distinct_within_episode": 2200,
+    "min_eligible_per_episode": 44,
+    "train": 45,
+    "holdout": 5
+  }
+}

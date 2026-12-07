@@ -1,0 +1,19 @@
+{
+  "task": "open_laptop",
+  "episode": 0,
+  "passed": true,
+  "reasons": [],
+  "compared": 12,
+  "expected": 12,
+  "masks_bitwise_equal": true,
+  "observed": {
+    "mae": 1.080403645833333,
+    "fg_mae": 3.032782585890375,
+    "edge_mae": 10.450704225352112,
+    "target_mae": 3.128520225294419,
+    "K": 0.0,
+    "extrinsic": 0.0,
+    "frac_pixels_over30": 0.00024739583333333335,
+    "joint_max_abs": 0.0
+  }
+}

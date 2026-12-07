@@ -1,0 +1,20 @@
+[
+  {
+    "model": "MT-B0+",
+    "parameters": 1900096,
+    "seed_17_initial_state_dict_tensors_equal": 43,
+    "strict_archived_weight_load": true
+  },
+  {
+    "model": "MT-M1+",
+    "parameters": 1900096,
+    "seed_17_initial_state_dict_tensors_equal": 45,
+    "strict_archived_weight_load": true
+  },
+  {
+    "model": "M1+",
+    "parameters": 1124088,
+    "seed_17_initial_state_dict_tensors_equal": 46,
+    "strict_archived_weight_load": true
+  }
+]

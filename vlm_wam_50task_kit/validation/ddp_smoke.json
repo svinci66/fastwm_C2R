@@ -1,0 +1,154 @@
+{
+  "augmented": 30,
+  "augmented_vae_forwards": 0,
+  "checkpoint_continuity_exact": true,
+  "clean_vae_forwards": 40,
+  "exposures": 40,
+  "global_batch": 4,
+  "identity": 10,
+  "initialized_head_sha256": "9cbb939f5042237c594ba3dba1c5785e5bd0e459b155f314dadda2dfd24cd703",
+  "online_qwen_forwards": 40,
+  "passed": true,
+  "schedule_checks": [
+    {
+      "augmented_per_task": 4320,
+      "batch": 32,
+      "eight_rank_partition_checked_at_steps": [
+        72,
+        73
+      ],
+      "exposures": 288000,
+      "identity_per_task": 1440,
+      "steps": 9000,
+      "tasks": 50
+    },
+    {
+      "augmented_per_task": 4320,
+      "batch": 64,
+      "eight_rank_partition_checked_at_steps": [
+        72,
+        73
+      ],
+      "exposures": 288000,
+      "identity_per_task": 1440,
+      "steps": 4500,
+      "tasks": 50
+    }
+  ],
+  "sessions": [
+    {
+      "augmented": 15,
+      "checkpoint": "checkpoints/step_000005.pt",
+      "checkpoint_sha256": "44f55c8a2ed50e33adf53e01b5632263ebfe8e7a45bd52232df25ae80938e65b",
+      "end_step": 5,
+      "exposures": 20,
+      "feature_cache_enabled": false,
+      "final_grad_norm": 2.5490310192108154,
+      "final_weighted_mse": 0.9115931987762451,
+      "global_batch": 4,
+      "identity": 5,
+      "mode": "M1+",
+      "optimizer_restored_at_step": null,
+      "planned_steps": 10,
+      "ranks": [
+        {
+          "cache_hits": 0,
+          "elapsed_seconds": 9.361600802003522,
+          "exposures": 20,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "head_sha256_after": "732fdf6614e9ce192fe99e348eb93812de449dbfb6b332024a3665a319d425cf",
+          "head_sha256_before": "9cbb939f5042237c594ba3dba1c5785e5bd0e459b155f314dadda2dfd24cd703",
+          "head_trainable_parameters": 1900096,
+          "identity": 5,
+          "parameters_with_grad": 38,
+          "qwen": {
+            "forwards": 20,
+            "grad_tensors": 0,
+            "parameters": 4437815808,
+            "peak_allocated_bytes": 8944546304,
+            "ready": true,
+            "torch": "2.7.1+cu128",
+            "trainable_parameters": 0,
+            "transformers": "4.57.3"
+          },
+          "rank": 0,
+          "sampled_whole_gpu_used_peak_bytes": 13162119168,
+          "trainer_peak_allocated_bytes": 1659763200,
+          "vae_aug_forwards": 0,
+          "vae_clean_forwards": 20,
+          "vae_grad_tensors": 0,
+          "vae_parameters": 704688668
+        }
+      ],
+      "resumed": false,
+      "start_step": 0,
+      "tasks": [
+        "adjust_bottle",
+        "open_laptop",
+        "place_can_basket",
+        "stack_blocks_two"
+      ],
+      "world_size": 1
+    },
+    {
+      "augmented": 15,
+      "checkpoint": "checkpoints/step_000010.pt",
+      "checkpoint_sha256": "530c43fe5182d7d83d34ab9205722b51ab4eb790a82b2fb0948c4e011209dddb",
+      "end_step": 10,
+      "exposures": 20,
+      "feature_cache_enabled": false,
+      "final_grad_norm": 1.843875765800476,
+      "final_weighted_mse": 0.7528277039527893,
+      "global_batch": 4,
+      "identity": 5,
+      "mode": "M1+",
+      "optimizer_restored_at_step": 5,
+      "planned_steps": 10,
+      "ranks": [
+        {
+          "cache_hits": 0,
+          "elapsed_seconds": 9.383108842986985,
+          "exposures": 20,
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "head_sha256_after": "26b3fe42be2e3b7f4366360df959a09b59cfdee2f95152299a3e1e7d153b9472",
+          "head_sha256_before": "732fdf6614e9ce192fe99e348eb93812de449dbfb6b332024a3665a319d425cf",
+          "head_trainable_parameters": 1900096,
+          "identity": 5,
+          "parameters_with_grad": 38,
+          "qwen": {
+            "forwards": 20,
+            "grad_tensors": 0,
+            "parameters": 4437815808,
+            "peak_allocated_bytes": 8944666112,
+            "ready": true,
+            "torch": "2.7.1+cu128",
+            "trainable_parameters": 0,
+            "transformers": "4.57.3"
+          },
+          "rank": 0,
+          "sampled_whole_gpu_used_peak_bytes": 13116178432,
+          "trainer_peak_allocated_bytes": 1658692096,
+          "vae_aug_forwards": 0,
+          "vae_clean_forwards": 20,
+          "vae_grad_tensors": 0,
+          "vae_parameters": 704688668
+        }
+      ],
+      "resumed": true,
+      "start_step": 5,
+      "tasks": [
+        "adjust_bottle",
+        "open_laptop",
+        "place_can_basket",
+        "stack_blocks_two"
+      ],
+      "world_size": 1
+    }
+  ],
+  "steps": 10,
+  "torchrun_nproc_per_node": 1,
+  "verified_optimizer_steps": [
+    5,
+    10
+  ]
+}

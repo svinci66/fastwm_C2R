@@ -1,0 +1,23 @@
+{
+  "M1+": {
+    "file": "M1+.pt",
+    "sha256": "137bfef9fc0813e7ecdef7b134a9032ebb918251875a08dd6d07cb7ec72dcb2b",
+    "parameters": 1124088,
+    "step": 1440,
+    "source_lock_sha256": "3af641bd7f6206f6107a9adebe0490aac58778b507ed4e9f62a2ae04050acaf7"
+  },
+  "MT-M1+": {
+    "file": "MT-M1+.pt",
+    "sha256": "99d4464cc8291dcbf1afbfd0de283c782fe74f6df0cdc2da68ba2291971b09a1",
+    "parameters": 1900096,
+    "step": 2880,
+    "source_lock_sha256": "6e703f05dd1c08adfaffb06b9b37a4f6882a02c23ac673cfaca22f7bcd1b08d6"
+  },
+  "MT-B0+": {
+    "file": "MT-B0+.pt",
+    "sha256": "3f020654556d540c334005cbecbfa32fa0c992144380d61982d65434fa7b8eab",
+    "parameters": 1900096,
+    "step": 2880,
+    "source_lock_sha256": "6e703f05dd1c08adfaffb06b9b37a4f6882a02c23ac673cfaca22f7bcd1b08d6"
+  }
+}

@@ -1,0 +1,787 @@
+{
+  "qwen": {
+    "bytes": 8887293597,
+    "sha256": "739d9785d0eaf116805abd990cd26a53dee049ff1aab7d9a5d453129830d4811",
+    "files": [
+      {
+        "name": ".gitattributes",
+        "bytes": 2311,
+        "sha256": "069004832ee7321257fc128150456a55418ebb1d71ad19cfc554f0c0e353120b"
+      },
+      {
+        "name": "README.md",
+        "bytes": 7133,
+        "sha256": "a884e5e78f7d6f7bfe237f909dbc41a126542e259dc79d8ab33cc8980580ff79"
+      },
+      {
+        "name": "chat_template.json",
+        "bytes": 5502,
+        "sha256": "6f8a6a55027e3da5160105556cda5dd69f6423f1c32645f6730d32de7773d0c4"
+      },
+      {
+        "name": "config.json",
+        "bytes": 1505,
+        "sha256": "edac7703329133edfc53e46ac0081835144c99d7eebf28b71c732694d435224d"
+      },
+      {
+        "name": "configuration.json",
+        "bytes": 73,
+        "sha256": "f888421726665e8a84b738eed42a64875aed79de8be7daade851ac8bf4c0cef9"
+      },
+      {
+        "name": "generation_config.json",
+        "bytes": 269,
+        "sha256": "8469742d1fce0de951c8909b26a2c0c0d8490837ce476efb114da9e0cefc4d44"
+      },
+      {
+        "name": "merges.txt",
+        "bytes": 1671839,
+        "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+      },
+      {
+        "name": "model-00001-of-00002.safetensors",
+        "bytes": 4967229296,
+        "sha256": "30a01a0556622645a3cce87b655bbbbbc1f170c196099f1b666c93202c3339a9"
+      },
+      {
+        "name": "model-00002-of-00002.safetensors",
+        "bytes": 3908490048,
+        "sha256": "046296a2a387efb43b0c997d5833c789604d168834f6e0d3064bf7bb13d002a6"
+      },
+      {
+        "name": "model.safetensors.index.json",
+        "bytes": 64742,
+        "sha256": "58a7841d7bff2548dd91577d216274a83cf1b500bc6a534b809d6c1b1707cf2b"
+      },
+      {
+        "name": "preprocessor_config.json",
+        "bytes": 390,
+        "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 7032403,
+        "sha256": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7"
+      },
+      {
+        "name": "tokenizer_config.json",
+        "bytes": 10868,
+        "sha256": "c2da771801886ad9ae98181793ffd3dfb7f1af30f6f7c6a4e15d7dbba52e2399"
+      },
+      {
+        "name": "video_preprocessor_config.json",
+        "bytes": 385,
+        "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13"
+      },
+      {
+        "name": "vocab.json",
+        "bytes": 2776833,
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ]
+  },
+  "leaderboard": {
+    "bytes": 21695134562,
+    "sha256": "aed6d113bba7b2093c59056f4cbc466972deab9955d27f777ec751795202c4e6",
+    "files": [
+      {
+        "name": "RoboTwin-cotrain-aloha_agilex-joint-0.tar.gz",
+        "bytes": 9653224747,
+        "sha256": "18a9a92e9590fd8e8e4f4000ebd4885fa6cbb56dc2ea2e18579178886122ec73"
+      },
+      {
+        "name": "config.yaml",
+        "bytes": 7731,
+        "sha256": "624def8ac93a4f8aca98c4bdf161185818117114b514405d807c64c1fea73ec1"
+      },
+      {
+        "name": "dataset_stats.json",
+        "bytes": 88715,
+        "sha256": "7a02c46cfc8c5e746c0afbe41fca73f723eda34cbc083f8ca54f76d8f7468095"
+      },
+      {
+        "name": "step_136320.pt",
+        "bytes": 12041813369,
+        "sha256": "f2377831e5a39a715543df0e3bfd73b748e8264c4cb78b3e787659f14f77e1bc"
+      }
+    ]
+  },
+  "backbones": {
+    "bytes": 12792700665,
+    "sha256": "7ae2df05bd520c292d14375f737f5aac8951f11475a1ef1f168e1fb3d18e441e",
+    "files": [
+      {
+        "name": "DiffSynth-Studio/Wan-Series-Converted-Safetensors/Wan2.2_VAE.safetensors",
+        "bytes": 1409401152,
+        "sha256": "0e913a2ca571c75fcb63385a8edadcca73454af5842596cb1ad11e4142590996"
+      },
+      {
+        "name": "DiffSynth-Studio/Wan-Series-Converted-Safetensors/models_t5_umt5-xxl-enc-bf16.safetensors",
+        "bytes": 11361845432,
+        "sha256": "d92de679881d38af9c89eff7bb1b6d6c9d96cb2b69831e4027e9ecabdd38eb23"
+      },
+      {
+        "name": "Wan-AI/Wan2.1-T2V-1.3B/google/umt5-xxl/special_tokens_map.json",
+        "bytes": 6623,
+        "sha256": "7b8a9f5040adb67b5805abdfd42c1f8d0f3d0e711f10726580eb3789cd0ad61d"
+      },
+      {
+        "name": "Wan-AI/Wan2.1-T2V-1.3B/google/umt5-xxl/spiece.model",
+        "bytes": 4548313,
+        "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+      },
+      {
+        "name": "Wan-AI/Wan2.1-T2V-1.3B/google/umt5-xxl/tokenizer.json",
+        "bytes": 16837417,
+        "sha256": "6e197b4d3dbd71da14b4eb255f4fa91c9c1f2068b20a2de2472967ca3d22602b"
+      },
+      {
+        "name": "Wan-AI/Wan2.1-T2V-1.3B/google/umt5-xxl/tokenizer_config.json",
+        "bytes": 61728,
+        "sha256": "ed9a3a8b0faa71a70a32847e0435fe036e6e112d4df4edb7bb48a921e344dc05"
+      }
+    ]
+  },
+  "fastwam_source": {
+    "bytes": 577967,
+    "sha256": "627ec4ce492570fd94c87e36d419f793f2668d8db7f0230fefc7707d58948175",
+    "files": [
+      {
+        "name": "configs/data/libero_2cam.yaml",
+        "bytes": 2419,
+        "sha256": "4d40ad0cd31337e0ccd04232c548a1a292bf3a0672644db781af4155bedb9b7d"
+      },
+      {
+        "name": "configs/data/robotwin.yaml",
+        "bytes": 4110,
+        "sha256": "f1ba509fac21fc59d5a210d6f68bcf94640729ce00dce695b7ca6df24c7b5aa7"
+      },
+      {
+        "name": "configs/model/fastwam.yaml",
+        "bytes": 1503,
+        "sha256": "ab3c2ffde9933e7576c747fecce82bd7d28c9c6478c1b53fcac02b3012be416c"
+      },
+      {
+        "name": "configs/model/fastwam_idm.yaml",
+        "bytes": 1507,
+        "sha256": "e84d8299bf386564aec988afe8218fcebb1435d5fef8074b13fb5dd46afd142c"
+      },
+      {
+        "name": "configs/model/fastwam_joint.yaml",
+        "bytes": 1509,
+        "sha256": "86686a36f3e29f7ec6218c37a84272e3f89b185fb3c17bbd8069a122f9d4e1f9"
+      },
+      {
+        "name": "configs/sim_libero.yaml",
+        "bytes": 1076,
+        "sha256": "c5b60228495987739fd222d620e9a643d9d527d44e2e63c0832c403041931df3"
+      },
+      {
+        "name": "configs/sim_robotwin.yaml",
+        "bytes": 975,
+        "sha256": "b96b579a8f243c935f1e17f8f3d6e9b7cb6bf2f2a6823272f626ecc33d68056f"
+      },
+      {
+        "name": "configs/task/libero_idm_2cam224_1e-4.yaml",
+        "bytes": 409,
+        "sha256": "5df6cf62843806b0d9d2fb48b873945865bbfa74d135c58032651d54d6992c4e"
+      },
+      {
+        "name": "configs/task/libero_joint_2cam224_1e-4.yaml",
+        "bytes": 411,
+        "sha256": "1c46f34058c9c5363bab6814a0b86eb13be3a0077e944db7d39cf151da07636e"
+      },
+      {
+        "name": "configs/task/libero_uncond_2cam224_1e-4.yaml",
+        "bytes": 405,
+        "sha256": "27bdc30545aa06bca81137690a241d469d5a67a433881976bd79da3d4171d1a0"
+      },
+      {
+        "name": "configs/task/robotwin_idm_3cam_384_1e-4.yaml",
+        "bytes": 405,
+        "sha256": "2e67c9f301105752962af825e57e5b46ef5e6ba4290e397e5efc7abb88652619"
+      },
+      {
+        "name": "configs/task/robotwin_joint_3cam_384_1e-4.yaml",
+        "bytes": 407,
+        "sha256": "daf4cb5246728ba60ae6903fbfd9d5e029d7172f30916b8143f81783450fa874"
+      },
+      {
+        "name": "configs/task/robotwin_uncond_3cam_384_1e-4.yaml",
+        "bytes": 401,
+        "sha256": "2f78a207415b452b05e0238f3e00eb9942d7960413076b5b3cdcf1ce09caef9f"
+      },
+      {
+        "name": "configs/train.yaml",
+        "bytes": 697,
+        "sha256": "42a60765bfdd842af01aacdde6066ce63be00698377fe7729110b795be684016"
+      },
+      {
+        "name": "experiments/robotwin/fastwam_policy/__init__.py",
+        "bytes": 30,
+        "sha256": "f95d847740d78e88e41b5387dc5c6a9b858548a8898b2cd1f0bf00a78737e3eb"
+      },
+      {
+        "name": "experiments/robotwin/fastwam_policy/deploy_policy.py",
+        "bytes": 15379,
+        "sha256": "57a34b527b6bc446a6f9e2e4a1b7098a449b7fc09275b20ee7e446e6ef0656ac"
+      },
+      {
+        "name": "experiments/robotwin/fastwam_policy/deploy_policy.yml",
+        "bytes": 524,
+        "sha256": "6b551ed68cf76599cac3783cca436a3d0f784e4db86e9c013fc9a9b5f287bd17"
+      },
+      {
+        "name": "src/fastwam/__init__.py",
+        "bytes": 23,
+        "sha256": "c4149c5ff0f9abd1517360daf761e692feb8570eb7a0caa2dfde52d4412c3e23"
+      },
+      {
+        "name": "src/fastwam/datasets/__init__.py",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "src/fastwam/datasets/dataset_utils.py",
+        "bytes": 3735,
+        "sha256": "3bc17590049c7cb54061acf8d731b07892e7f530c5d7eeac2613fa77a285a392"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/base_lerobot_dataset.py",
+        "bytes": 18557,
+        "sha256": "9a0690381f0ce0058bb0d526ea4fd4982939a4dbe293dabfc83d5abc086f0512"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/constants.py",
+        "bytes": 1915,
+        "sha256": "11ac9260341e1560c5eb0dd7acb79ed63c74180b8ab4113c27622ff213db417f"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/lerobot/datasets/compute_stats.py",
+        "bytes": 7067,
+        "sha256": "7d7daab219332b5abdfd5ec67ccaf3502e8eb583a17a4e482c3f3d4f7a691e89"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/lerobot/datasets/utils.py",
+        "bytes": 33439,
+        "sha256": "40f1b94e6ceb50765fb8dfa3d498887c2a0fc2eb49f09770c5f36190e7110c98"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/lerobot/datasets/video_utils.py",
+        "bytes": 19421,
+        "sha256": "cb647a1e955c3279e39ce8d7af7a37ea7432bbd71534c183f9ceebc8557dd89f"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/lerobot/lerobot_dataset.py",
+        "bytes": 55587,
+        "sha256": "6abe9eccf17077eee478805b574c25980cedf7a4f673a3dee1cb7184db9126f8"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/processors/base_processor.py",
+        "bytes": 10811,
+        "sha256": "1f47bc85fee11e3d16714b2f1e3a2dc874f4609a1706a788617156d34b48b58e"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/processors/fastwam_processor.py",
+        "bytes": 13316,
+        "sha256": "d71bd147c6594ee9d1a50c04d22fa69ccb914d601c4ad816233496f5b583fda5"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/robot_video_dataset.py",
+        "bytes": 12358,
+        "sha256": "a30583e16418c2fd848e1588f42a28889fdc7b3b9dbaeccffbedbfe7fca0b081"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/transforms/action_state_merger.py",
+        "bytes": 2522,
+        "sha256": "669d6991415fc5eca44b32b129d15fee1e06e2f17d59d90350c252598033b427"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/transforms/image.py",
+        "bytes": 725,
+        "sha256": "4d7ab61d0844918525244db653831f0f632730046b2714a6163ff57c441a16fa"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/transforms/misc.py",
+        "bytes": 422,
+        "sha256": "8b505bd9e3a54ab2db7efcd64f0929d2e0303f5db1123de1074fd01fa9887e2b"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/transforms/relative_action.py",
+        "bytes": 4032,
+        "sha256": "e555e0558e948c4eea3d1119e274fa5d923af30862eec4380fb8528f4a319c47"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/transforms/rotation.py",
+        "bytes": 5603,
+        "sha256": "0de34b252d60b956cda07c0c19baebbd3c8a28916face700c6664c5815e11e91"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/utils/normalizer.py",
+        "bytes": 11274,
+        "sha256": "5ac89a646cd6395e98feaa832f8fdf7c7e00857080af3d9c15710e243c43ad43"
+      },
+      {
+        "name": "src/fastwam/datasets/lerobot/utils/rotation.py",
+        "bytes": 21110,
+        "sha256": "6169162f98faf02a3fe5201e2b8a1069fe299840d036ee7cad8af5fa8f561542"
+      },
+      {
+        "name": "src/fastwam/models/__init__.py",
+        "bytes": 35,
+        "sha256": "ae4c5733f4bbf7caf31df2ae6f789516f6a10cd84a321f7d0375a7034253ac6d"
+      },
+      {
+        "name": "src/fastwam/models/wan22/__init__.py",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "src/fastwam/models/wan22/action_dit.py",
+        "bytes": 13347,
+        "sha256": "1301d9224149de43bb701f620a5d41858ecc63c6b19a573ec32edd45a3bdb0a2"
+      },
+      {
+        "name": "src/fastwam/models/wan22/fastwam.py",
+        "bytes": 48807,
+        "sha256": "36a61b652944a89dfd59dbba94ce206a664e40ed27868ca6d7bdbf0642e3bd0a"
+      },
+      {
+        "name": "src/fastwam/models/wan22/fastwam_idm.py",
+        "bytes": 20427,
+        "sha256": "aae332d17645a6744aafd85edde8e8d7dacbb8b110de3988015ca330146c3c65"
+      },
+      {
+        "name": "src/fastwam/models/wan22/fastwam_joint.py",
+        "bytes": 10088,
+        "sha256": "35bf9bceba78b5c49b6655e5e103fce3566595fce31974a5da54a35ddc3a2ffb"
+      },
+      {
+        "name": "src/fastwam/models/wan22/helpers/__init__.py",
+        "bytes": 415,
+        "sha256": "f26116de229557a37a4812dc4ee75971f5f9e8b80240786ea4d0e5b0ff703cbf"
+      },
+      {
+        "name": "src/fastwam/models/wan22/helpers/gradient.py",
+        "bytes": 565,
+        "sha256": "ba5d8f7272eb029dc6cd2849ca99b70f6ad5abb838d21c818beb0590620dc793"
+      },
+      {
+        "name": "src/fastwam/models/wan22/helpers/io.py",
+        "bytes": 7751,
+        "sha256": "1c6c1bc8a975b47092912833194fce25e2e3ac886fbab72d73af3ff5a00b3c62"
+      },
+      {
+        "name": "src/fastwam/models/wan22/helpers/loader.py",
+        "bytes": 8279,
+        "sha256": "792f66bd0609c1365256aa24d43301340f81260c1651d89b04d2ae8224a08726"
+      },
+      {
+        "name": "src/fastwam/models/wan22/helpers/state_dict_converters.py",
+        "bytes": 5226,
+        "sha256": "81d213373e5056a8d8bf31768b9b04164138ea78d0b306e316334841499f4bf9"
+      },
+      {
+        "name": "src/fastwam/models/wan22/mot.py",
+        "bytes": 22134,
+        "sha256": "9f3f09cd73bf6e4547955336cb8a9055c5345f9dbabf06361ebf139b8d8accb5"
+      },
+      {
+        "name": "src/fastwam/models/wan22/schedulers/scheduler_continuous.py",
+        "bytes": 4068,
+        "sha256": "2ececce284f7b9fe876965fbf5e11ca7b69caaf693979266b0f63062a589f181"
+      },
+      {
+        "name": "src/fastwam/models/wan22/wan22.py",
+        "bytes": 16945,
+        "sha256": "b72998999b4b2c5096773092339b8ca81e9e7d96f398b81c57d3d22d14972ac4"
+      },
+      {
+        "name": "src/fastwam/models/wan22/wan_video_dit.py",
+        "bytes": 30915,
+        "sha256": "d098ad77665feeefa81634f31f5bb1d5771c4556d1a67859135f0ed35f9eb6c2"
+      },
+      {
+        "name": "src/fastwam/models/wan22/wan_video_text_encoder.py",
+        "bytes": 11459,
+        "sha256": "aedf7f131556a39b99a273deec3a85d67f41b5367cef41f310f33a807ae60a87"
+      },
+      {
+        "name": "src/fastwam/models/wan22/wan_video_vae.py",
+        "bytes": 50058,
+        "sha256": "31b3fb9f844a76f5db5af4854e14802aae640b85b61d0de03a4b53b52515abb7"
+      },
+      {
+        "name": "src/fastwam/runtime.py",
+        "bytes": 18262,
+        "sha256": "e19cd2abf94f3af9f65a231158406b3d61887136a603bd3a954335d3623319b0"
+      },
+      {
+        "name": "src/fastwam/trainer.py",
+        "bytes": 35849,
+        "sha256": "551a81bb01adcbbe9c1bc753d397b3e53df1b9d80cc28041cef56c3a1f32607c"
+      },
+      {
+        "name": "src/fastwam/utils/__init__.py",
+        "bytes": 96,
+        "sha256": "2893c05b99b17162941c70a41859c2808f8ae390be367a26cac7d5ab93ee197b"
+      },
+      {
+        "name": "src/fastwam/utils/config_resolvers.py",
+        "bytes": 2526,
+        "sha256": "01c48cbd42b86e636b70ccc3e193a81147162ba890777102b2c61086fa415340"
+      },
+      {
+        "name": "src/fastwam/utils/fs.py",
+        "bytes": 76,
+        "sha256": "69e6df236b43360428a613686c8f37c531c0d16a3a2c5b06a725c46b49d657c5"
+      },
+      {
+        "name": "src/fastwam/utils/logging_config.py",
+        "bytes": 4679,
+        "sha256": "cadc4f6ad487c3f37171a6defad36d23d9ab8bf262f73a461cd9ee9b03b757e7"
+      },
+      {
+        "name": "src/fastwam/utils/misc.py",
+        "bytes": 1223,
+        "sha256": "05aa51247936a8d3faac27f90b78b65ff83a688259bed55d114b6a617ced532d"
+      },
+      {
+        "name": "src/fastwam/utils/pytorch_utils.py",
+        "bytes": 5049,
+        "sha256": "ffc483e7fb435cd654326750eaffdbfc9243837c3140dcc74e45b24abb751a33"
+      },
+      {
+        "name": "src/fastwam/utils/samplers.py",
+        "bytes": 1339,
+        "sha256": "4d3bd9b2d498f4ad8f2cf9765d60c4bf5368fa6fa2a7d42d0db6210f66899652"
+      },
+      {
+        "name": "src/fastwam/utils/video_io.py",
+        "bytes": 819,
+        "sha256": "9e9898b021a44e87aa1b4e6d13e3755a9869a2e27a7eb53c72a6802808d5bd80"
+      },
+      {
+        "name": "src/fastwam/utils/video_metrics.py",
+        "bytes": 3446,
+        "sha256": "aaa37e458cc9e4bb79a17923b5ff5900c97b4309f7abd50db44cf76e9143ffd6"
+      }
+    ]
+  },
+  "simulator": {
+    "bytes": 299781,
+    "sha256": "65230c37bd7c63a240a276b480432ecbd45c7492eb404fd87fea5adfbca141c4",
+    "files": [
+      {
+        "name": "assets/embodiments/aloha-agilex/curobo_left_tmp.yml",
+        "bytes": 2383,
+        "sha256": "5860346baf83c74da3dfacbc548f3165fe6caba5797fd28da158a618576556c8"
+      },
+      {
+        "name": "assets/embodiments/aloha-agilex/curobo_right_tmp.yml",
+        "bytes": 2391,
+        "sha256": "bebc418e0bb02cc70a4cb124b9cda6c4c12ce27c5bdbf1b4153654d781fb62f8"
+      },
+      {
+        "name": "envs/_GLOBAL_CONFIGS.py",
+        "bytes": 1557,
+        "sha256": "f3640d4d132531e1c4a72f1f27dd6312c95aadcb72ab43c638458cf994b5a4d4"
+      },
+      {
+        "name": "envs/__init__.py",
+        "bytes": 52,
+        "sha256": "7c4063c61bfe1789dcc933c43923889a3f9e576ddb4f59a3599745df27e3adfc"
+      },
+      {
+        "name": "envs/_base_task.py",
+        "bytes": 69501,
+        "sha256": "40c20235fdcf158ed81441502aa204ef9819b48e109627d179f0b8d2fb06b56b"
+      },
+      {
+        "name": "envs/adjust_bottle.py",
+        "bytes": 2451,
+        "sha256": "4f76b35e718a4c5a364dae564d35d68268755818d9062e3ed4ff393d158d0548"
+      },
+      {
+        "name": "envs/beat_block_hammer.py",
+        "bytes": 3012,
+        "sha256": "90269f15f9ce274fb5bcad703c47b0b552ff5a2f0a3ff62d12dbe9a553018014"
+      },
+      {
+        "name": "envs/blocks_ranking_rgb.py",
+        "bytes": 5916,
+        "sha256": "0e632df38d9024e7952c0df7a1f59e3d011b537724e6e6588455dee4d4e6074b"
+      },
+      {
+        "name": "envs/blocks_ranking_size.py",
+        "bytes": 6026,
+        "sha256": "18ddb8ca5465f450ef03db292bcfc22e8e795fcb397f104fc24213a5fa063696"
+      },
+      {
+        "name": "envs/click_alarmclock.py",
+        "bytes": 3437,
+        "sha256": "f69a1ad4f1b483ab0dd82d8bad872e12047ed8d898f1fa4058de9e382ddeef49"
+      },
+      {
+        "name": "envs/click_bell.py",
+        "bytes": 3040,
+        "sha256": "a0b7673e6ef842738999acbccaaa3d01f86d62a147bb8387cb92163218db48ac"
+      },
+      {
+        "name": "envs/dump_bin_bigbin.py",
+        "bytes": 5784,
+        "sha256": "3bd57fe9172d59731db1ccf1bc9605dfe3ef08a0f7224edc720ea4812c214611"
+      },
+      {
+        "name": "envs/grab_roller.py",
+        "bytes": 1993,
+        "sha256": "f0e1864199605acf59cf8982dded05129d873bb3934f200e47abafd918d41c89"
+      },
+      {
+        "name": "envs/handover_block.py",
+        "bytes": 3818,
+        "sha256": "5439712296d7e143d41f8e78b4ab86cd4fad7fb98f40f5f5abb067a462d17650"
+      },
+      {
+        "name": "envs/handover_mic.py",
+        "bytes": 4224,
+        "sha256": "41ed0f2561cc8f1ae2449ba405decd4f5d7e3b80243b60921598657551891b17"
+      },
+      {
+        "name": "envs/hanging_mug.py",
+        "bytes": 3591,
+        "sha256": "8793ed6be6a80b18a10690767a1910c3c49a7a9e4887ecbdd48a191ca3e03034"
+      },
+      {
+        "name": "envs/lift_pot.py",
+        "bytes": 2354,
+        "sha256": "347e06f3f9f82b1bc35882671bbbdea50b6e3c77fff0f7fb4449b024875402eb"
+      },
+      {
+        "name": "envs/move_can_pot.py",
+        "bytes": 4043,
+        "sha256": "ea838bb2502199610eea6cc058a4ba5fc7abb01c3d8ee0705c44854ddca20186"
+      },
+      {
+        "name": "envs/move_pillbottle_pad.py",
+        "bytes": 3545,
+        "sha256": "a5db7c65db15c2273d1f9e99fab8fc00533a27b740a45161c9402d43b8aa6824"
+      },
+      {
+        "name": "envs/move_playingcard_away.py",
+        "bytes": 2290,
+        "sha256": "edf557d5a29ab724860651e24398e03c400a71e4c82bdbf2cedd3958fbfb6cc2"
+      },
+      {
+        "name": "envs/move_stapler_pad.py",
+        "bytes": 4057,
+        "sha256": "c2b7aa7bf4e896afc392a8cf1ac107b6982088a459c716de005a3412fcdedd6d"
+      },
+      {
+        "name": "envs/open_laptop.py",
+        "bytes": 2367,
+        "sha256": "b826d4f36513dba6df3c17b65f1251bf3dbe2994857ba672f4d06c5900c0cac0"
+      },
+      {
+        "name": "envs/open_microwave.py",
+        "bytes": 3472,
+        "sha256": "ad679b7753fc50487ba8034570e3b94aa7bfc84756048b94580fa3d2516a1bd0"
+      },
+      {
+        "name": "envs/pick_diverse_bottles.py",
+        "bytes": 3672,
+        "sha256": "95ebb80fa96eafd0b7ff5518251c2a7aa42f22ef9b7cfdda4e80eac511f06151"
+      },
+      {
+        "name": "envs/pick_dual_bottles.py",
+        "bytes": 3599,
+        "sha256": "422f23510f3662405dcb5518d1ebe8a0270935849a4b02a2585615ff7bffc4ef"
+      },
+      {
+        "name": "envs/place_a2b_left.py",
+        "bytes": 5751,
+        "sha256": "8603f48febcb5b5b534dc7d973ac4651264ebb9c6fb60f199d4d2adc9e14d7cd"
+      },
+      {
+        "name": "envs/place_a2b_right.py",
+        "bytes": 5890,
+        "sha256": "1225e32207912e15855deff8aa9d4fd2cf425b4c5eeaeaf1eb795daaba4ac6ae"
+      },
+      {
+        "name": "envs/place_bread_basket.py",
+        "bytes": 7731,
+        "sha256": "50c433166301a7f0ac8615d041cc51aa673746b5b7d6fcc0b6f29790c560c053"
+      },
+      {
+        "name": "envs/place_bread_skillet.py",
+        "bytes": 4197,
+        "sha256": "b1fa08d7f23d8bcd933ea7d64904fea17f67dbe58101c66e42c6addbfdbbcd73"
+      },
+      {
+        "name": "envs/place_burger_fries.py",
+        "bytes": 4540,
+        "sha256": "19e8a3428e677839e7e51ae6488752acc940a7d2bc8ee54587c354b422ba6d2c"
+      },
+      {
+        "name": "envs/place_can_basket.py",
+        "bytes": 6339,
+        "sha256": "9f24e5ac98146babe93c68cb46baaf1d7bf21e38dbfc7c0b29e7020ae764e7f0"
+      },
+      {
+        "name": "envs/place_cans_plasticbox.py",
+        "bytes": 4579,
+        "sha256": "5d004110de53d95c7a6fc7721f9136d96b9792a61b97686f7b5489ff7ec48a5f"
+      },
+      {
+        "name": "envs/place_container_plate.py",
+        "bytes": 3490,
+        "sha256": "7a288f27f61e96fe905d5cfb80eb0a4fd8e490c829f2f02149951266012a3aee"
+      },
+      {
+        "name": "envs/place_dual_shoes.py",
+        "bytes": 5664,
+        "sha256": "f35c4a133e1de567b274cbd15f158f585eb05e32aeb05be88839d249d0d7ab9e"
+      },
+      {
+        "name": "envs/place_empty_cup.py",
+        "bytes": 3386,
+        "sha256": "424bbd61f990ebfffb283eb152d17103c2a990edd20f68229203a96a2fd4d581"
+      },
+      {
+        "name": "envs/place_fan.py",
+        "bytes": 4163,
+        "sha256": "7e8be55f1f26ce6128c254b50464edc438a96f272581ccb19827521bc679c237"
+      },
+      {
+        "name": "envs/place_mouse_pad.py",
+        "bytes": 4291,
+        "sha256": "369bf399d0fd6a2687abb7d80b8feb6101c8b5405d33f9de63bbbdaaea7b73d0"
+      },
+      {
+        "name": "envs/place_object_basket.py",
+        "bytes": 6249,
+        "sha256": "e809bd3eabac48cb34589f164291b04b9e2fbf6cc1ebd8c4024c0af8e265ed48"
+      },
+      {
+        "name": "envs/place_object_scale.py",
+        "bytes": 4807,
+        "sha256": "555f04a2a2fa0a41ad8dfccd771579d1cc2686fc65ad6c7ef297c98f4c9ba310"
+      },
+      {
+        "name": "envs/place_object_stand.py",
+        "bytes": 4938,
+        "sha256": "0b4db3a679230ff3732b9bfdfcfaba3437bd5f942043de9921240118849e3fe8"
+      },
+      {
+        "name": "envs/place_phone_stand.py",
+        "bytes": 3434,
+        "sha256": "719cf84ebf997b8d15d0ef9f997d439da62d64067a292b6008433da3536a0216"
+      },
+      {
+        "name": "envs/place_shoe.py",
+        "bytes": 3550,
+        "sha256": "9e9b29eaca488f41617127070add87f33900c37db0d286a4c4b08e2138cbfc6f"
+      },
+      {
+        "name": "envs/press_stapler.py",
+        "bytes": 2163,
+        "sha256": "69274cf09aa1d4ba51469621461683b5225b8f98cf7837f821e848196ce51f9c"
+      },
+      {
+        "name": "envs/put_bottles_dustbin.py",
+        "bytes": 5950,
+        "sha256": "1c03a4b227daa7d285fa366944f1f75773e32dc6a7b73ab693217a13fcd42795"
+      },
+      {
+        "name": "envs/put_object_cabinet.py",
+        "bytes": 4490,
+        "sha256": "1de25dd513b4ad29e158440eefb28fb050be95d557c7df1b87578168ff35a7b2"
+      },
+      {
+        "name": "envs/rotate_qrcode.py",
+        "bytes": 2726,
+        "sha256": "382165e22a2a52a73958ff69c662e57a4d1f0bc8cb7cecf3e9dd1f5ba11defa9"
+      },
+      {
+        "name": "envs/scan_object.py",
+        "bytes": 4218,
+        "sha256": "860dfe2cc86d180096089bc87502c7904f7ce2efb64fb32620c1720ca0178c2b"
+      },
+      {
+        "name": "envs/shake_bottle.py",
+        "bytes": 3152,
+        "sha256": "2e37395b302eb37ecac39b2a676ea119c4bf7a1dcc9e6df75cd683a5cf37b026"
+      },
+      {
+        "name": "envs/shake_bottle_horizontally.py",
+        "bytes": 3797,
+        "sha256": "def5f373a3a289c946bb32c6d01145672432dbe1d2b71a10992e5280d5f8dead"
+      },
+      {
+        "name": "envs/stack_blocks_three.py",
+        "bytes": 5007,
+        "sha256": "b19f1f1c5a3a2c7c7312a4e1b2e577ccd269ebb0c444c287fecbc16ff5b47fb9"
+      },
+      {
+        "name": "envs/stack_blocks_two.py",
+        "bytes": 4492,
+        "sha256": "4e92a679cb5be4ef87a1b842432c930560a2c9b539a4cbcee0161e2b2112f526"
+      },
+      {
+        "name": "envs/stack_bowls_three.py",
+        "bytes": 4660,
+        "sha256": "95848e9c2987e64fef2cfd928128d7a19967ba600c57dc7a6b7f1c9ea5b358e6"
+      },
+      {
+        "name": "envs/stack_bowls_two.py",
+        "bytes": 4457,
+        "sha256": "3e3217c277d84a0838739d55a0061a9acb3315240b5a99c6607d9637ea719637"
+      },
+      {
+        "name": "envs/stamp_seal.py",
+        "bytes": 4456,
+        "sha256": "28a159e27aa76459355fa1f81e962815c62ee6435727039d73664b7eb6731b82"
+      },
+      {
+        "name": "envs/turn_switch.py",
+        "bytes": 1433,
+        "sha256": "035e108a861f94f61369ba2221431e123b7ac231e8de683d8bf38090bf021f9a"
+      },
+      {
+        "name": "script/eval_policy.py",
+        "bytes": 13230,
+        "sha256": "4ef0353ae05457fdcdf3b354b7f9198c526b0166181440aacb8ea17179c4bf01"
+      },
+      {
+        "name": "task_config/_camera_config.yml",
+        "bytes": 154,
+        "sha256": "dc80a40552e0fad25d58cf0141302ceba66d22409b5091bed235ad2f10cbce7f"
+      },
+      {
+        "name": "task_config/_config_template.yml",
+        "bytes": 708,
+        "sha256": "4fd45b0a1013fa09dddf8c954c2740f80786b027c1d42aae5bf47875209e7bbf"
+      },
+      {
+        "name": "task_config/_embodiment_config.yml",
+        "bytes": 285,
+        "sha256": "b0a198ff27bf6bf6b73162d2d1adafc7e73fcdf53f39943e67e40fee15bd83fa"
+      },
+      {
+        "name": "task_config/_eval_step_limit.yml",
+        "bytes": 1077,
+        "sha256": "41c62bd26184977bae45aee555edd0cc21de5cddf560c2595921fc23a1e3b551"
+      },
+      {
+        "name": "task_config/demo_clean.yml",
+        "bytes": 873,
+        "sha256": "8ee5d0d07daecf7599b8d89b44776b700c7c60da24cd6317e176e6798d8cb11e"
+      },
+      {
+        "name": "task_config/demo_randomized.yml",
+        "bytes": 879,
+        "sha256": "a5a371f17188f602ff611154efce5299836a01a5e16d4b0f9b4bdbf6c714eb89"
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "task": "adjust_bottle",
+    "episode": 0,
+    "frame": 0,
+    "variant": 0,
+    "sha256": "922dce2413cb4d51862b14cc1e60b27d6af3faee9c8009df0e2357824a3a99da",
+    "locked_sha256": "922dce2413cb4d51862b14cc1e60b27d6af3faee9c8009df0e2357824a3a99da",
+    "equal": true
+  },
+  {
+    "task": "adjust_bottle",
+    "episode": 0,
+    "frame": 0,
+    "variant": 1,
+    "sha256": "8619e10898d9ad891688b44c5332f9ef9ed9e5b0de5650d1f4ce20bd461e5323",
+    "locked_sha256": "8619e10898d9ad891688b44c5332f9ef9ed9e5b0de5650d1f4ce20bd461e5323",
+    "equal": true
+  },
+  {
+    "task": "adjust_bottle",
+    "episode": 0,
+    "frame": 0,
+    "variant": 2,
+    "sha256": "54c6be54549739dd4f61c0ca7721c2b648ed5be931f3e250d84e17ce83d9aa54",
+    "locked_sha256": "54c6be54549739dd4f61c0ca7721c2b648ed5be931f3e250d84e17ce83d9aa54",
+    "equal": true
+  },
+  {
+    "task": "adjust_bottle",
+    "episode": 0,
+    "frame": 0,
+    "variant": 3,
+    "sha256": "605384a80ccb5d9525a6cf416eceaa5f2809fcfb007b0ba9f56cefb46838381d",
+    "locked_sha256": "605384a80ccb5d9525a6cf416eceaa5f2809fcfb007b0ba9f56cefb46838381d",
+    "equal": true
+  },
+  {
+    "task": "open_laptop",
+    "episode": 0,
+    "frame": 0,
+    "variant": 0,
+    "sha256": "b4f0b0fb2a27d800eb189d459d4fccc0afe904d67631463a813f32689aa51d05",
+    "locked_sha256": "b4f0b0fb2a27d800eb189d459d4fccc0afe904d67631463a813f32689aa51d05",
+    "equal": true
+  },
+  {
+    "task": "open_laptop",
+    "episode": 0,
+    "frame": 0,
+    "variant": 1,
+    "sha256": "be2910da580baa7f702e070a930799a5d67ff9b40847ab0cfc26058a449fd81e",
+    "locked_sha256": "be2910da580baa7f702e070a930799a5d67ff9b40847ab0cfc26058a449fd81e",
+    "equal": true
+  },
+  {
+    "task": "open_laptop",
+    "episode": 0,
+    "frame": 0,
+    "variant": 2,
+    "sha256": "e5edaf9d3d8c98eec09050b8794c31d747494bfa3db53df353aac74ced07d86b",
+    "locked_sha256": "e5edaf9d3d8c98eec09050b8794c31d747494bfa3db53df353aac74ced07d86b",
+    "equal": true
+  },
+  {
+    "task": "open_laptop",
+    "episode": 0,
+    "frame": 0,
+    "variant": 3,
+    "sha256": "28b6c5ceec9219e2b0b83c10a681c55d4b9fcdb32c3d09f28ce64c73544d262d",
+    "locked_sha256": "28b6c5ceec9219e2b0b83c10a681c55d4b9fcdb32c3d09f28ce64c73544d262d",
+    "equal": true
+  },
+  {
+    "task": "place_can_basket",
+    "episode": 0,
+    "frame": 0,
+    "variant": 0,
+    "sha256": "1de38cc15b9c0020e13f0ad3eb73aa680431dc45af6f6e2a002af7f63b9e963e",
+    "locked_sha256": "1de38cc15b9c0020e13f0ad3eb73aa680431dc45af6f6e2a002af7f63b9e963e",
+    "equal": true
+  },
+  {
+    "task": "place_can_basket",
+    "episode": 0,
+    "frame": 0,
+    "variant": 1,
+    "sha256": "80e612839fa999afd635ee344ebb6a349d92e0ceae9a08225c1c5ffedb1ba534",
+    "locked_sha256": "80e612839fa999afd635ee344ebb6a349d92e0ceae9a08225c1c5ffedb1ba534",
+    "equal": true
+  },
+  {
+    "task": "place_can_basket",
+    "episode": 0,
+    "frame": 0,
+    "variant": 2,
+    "sha256": "437a5eca421a14f5ffa461c017dc9b9470994767ebf896f0834324de07b7257b",
+    "locked_sha256": "437a5eca421a14f5ffa461c017dc9b9470994767ebf896f0834324de07b7257b",
+    "equal": true
+  },
+  {
+    "task": "place_can_basket",
+    "episode": 0,
+    "frame": 0,
+    "variant": 3,
+    "sha256": "a50587285e08e716c2a0817a450e9de8bc37a549683e18bca32dff0dbb3fd91a",
+    "locked_sha256": "a50587285e08e716c2a0817a450e9de8bc37a549683e18bca32dff0dbb3fd91a",
+    "equal": true
+  },
+  {
+    "task": "stack_blocks_two",
+    "episode": 0,
+    "frame": 0,
+    "variant": 0,
+    "sha256": "936cb1aa534bd58f10d0ec5889e398c4a271315bf7fa37e87e158180f542962c",
+    "locked_sha256": "936cb1aa534bd58f10d0ec5889e398c4a271315bf7fa37e87e158180f542962c",
+    "equal": true
+  },
+  {
+    "task": "stack_blocks_two",
+    "episode": 0,
+    "frame": 0,
+    "variant": 1,
+    "sha256": "2e3bf15d50252f4f521e9829eb9d3fee8c9c86cfacdaabb13d8d3d0afc3788a1",
+    "locked_sha256": "2e3bf15d50252f4f521e9829eb9d3fee8c9c86cfacdaabb13d8d3d0afc3788a1",
+    "equal": true
+  },
+  {
+    "task": "stack_blocks_two",
+    "episode": 0,
+    "frame": 0,
+    "variant": 2,
+    "sha256": "0ca76a2e4aa061c8611fc91519081119b27f40907726454eb1a90e4109d09b87",
+    "locked_sha256": "0ca76a2e4aa061c8611fc91519081119b27f40907726454eb1a90e4109d09b87",
+    "equal": true
+  },
+  {
+    "task": "stack_blocks_two",
+    "episode": 0,
+    "frame": 0,
+    "variant": 3,
+    "sha256": "940847a36283c916f2da85c87c63825258f2c5584ad0fe46922f9de0a8990321",
+    "locked_sha256": "940847a36283c916f2da85c87c63825258f2c5584ad0fe46922f9de0a8990321",
+    "equal": true
+  }
+]
