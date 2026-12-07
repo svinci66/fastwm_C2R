@@ -44,6 +44,9 @@ class FrozenFeatures(ExitStack):
         super().__init__()
         self.mode, self.device = mode, device
         self.cache = cache_dir
+        self.mem_clean = os.environ.get("VLM_WAM_MEM_CLEAN_CACHE", "0") == "1"
+        self.qwen_batch = max(1, int(os.environ.get("VLM_WAM_QWEN_BATCH", "1")))
+        self._clean_ram = {}
         self.counts = dict(vae_clean_forwards=0, vae_aug_forwards=0, cache_hits=0)
         self.qwen = None
         self.vae = load_vae(paths["fastwam_root"], paths["vae_path"], device)
@@ -84,10 +87,57 @@ class FrozenFeatures(ExitStack):
         return tensors
 
     def latent(self, image, *, augmented=False):
-        def compute():
-            self.counts["vae_aug_forwards" if augmented else "vae_clean_forwards"] += 1
-            return (encode_wan(self.vae, image, self.device),)
-        return self.cached("wan", image, None, compute)[0]
+        if not augmented and self.mem_clean:
+            mkey = hashlib.blake2b(np.ascontiguousarray(image), digest_size=16).digest()
+            hit = self._clean_ram.get(mkey)
+            if hit is not None:
+                self.counts["cache_hits"] += 1
+                return hit.to(self.device, non_blocking=True)
+            z = self.cached("wan", image, None, lambda: self._encode_wan_counted(image, False))[0]
+            self._clean_ram[mkey] = z.detach().cpu()
+            return z
+        return self.cached("wan", image, None, lambda: self._encode_wan_counted(image, augmented))[0]
+
+    def _encode_wan_counted(self, image, augmented):
+        self.counts["vae_aug_forwards" if augmented else "vae_clean_forwards"] += 1
+        return (encode_wan(self.vae, image, self.device),)
+
+    def _qwen_batch_cached(self, pairs):
+        if self.qwen_batch <= 1:
+            return [self.cached("qwen", v, p, lambda v=v, p=p: self.qwen(v, p)) for v, p in pairs]
+        results = [None] * len(pairs)
+        misses = []
+        for idx, (views, prompt) in enumerate(pairs):
+            if self.cache is not None:
+                key = digest_object((self.identity, "qwen", hashlib.sha256(np.ascontiguousarray(views)).hexdigest(), prompt))
+                dest = Path(self.cache) / key[:2] / (key + ".npz")
+                if dest.is_file():
+                    with np.load(dest, allow_pickle=False) as data:
+                        values = [data[str(i)] for i in range(len(FEATURE_SHAPES))]
+                    for bits, shape in zip(values, FEATURE_SHAPES, strict=True):
+                        if bits.dtype != np.uint16 or bits.shape != shape:
+                            raise ValueError(f"Invalid cached tensor: {dest.name}")
+                    self.counts["cache_hits"] += 1
+                    results[idx] = tuple(torch.from_numpy(v).view(torch.bfloat16).to(self.device) for v in values)
+                    continue
+                misses.append((idx, views, prompt, dest))
+            else:
+                misses.append((idx, views, prompt, None))
+        for start in range(0, len(misses), self.qwen_batch):
+            chunk = misses[start:start + self.qwen_batch]
+            outs = self.qwen.call_batch([(v, p) for _, v, p, _ in chunk])
+            for (idx, _, _, dest), tensors in zip(chunk, outs, strict=True):
+                if dest is not None:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    with tempfile.NamedTemporaryFile(dir=dest.parent, suffix=".tmp", delete=False) as tmp:
+                        try:
+                            np.savez(tmp, **{str(i): t.contiguous().view(torch.uint16).cpu().numpy() for i, t in enumerate(tensors)})
+                            tmp.flush()
+                            os.replace(tmp.name, dest)
+                        finally:
+                            Path(tmp.name).unlink(missing_ok=True)
+                results[idx] = tensors
+        return results
 
     def batch(self, samples):
         targets, masks, inputs, details = [], [], [], []
@@ -96,12 +146,13 @@ class FrozenFeatures(ExitStack):
                 target = self.latent(sample["clean"])
                 targets.append(target)
                 masks.append(torch.from_numpy(sample["foreground"]))
-                views, prompt = sample["views"], sample["instruction"]
-                if self.qwen is not None:
-                    q, shallow = self.cached("qwen", views, prompt, lambda: self.qwen(views, prompt))
+            if self.qwen is not None:
+                pairs = [(s["views"], s["instruction"]) for s in samples]
+                for q, shallow in self._qwen_batch_cached(pairs):
                     inputs.append(q)
                     details.append(shallow)
-                else:
-                    inputs.append(self.latent(views, augmented=True) if sample["variant"] else target)
+            else:
+                for sample, target in zip(samples, targets, strict=True):
+                    inputs.append(self.latent(sample["views"], augmented=True) if sample["variant"] else target)
             frozen = {"q": torch.stack(inputs), "shallow": torch.stack(details)} if details else {"z": torch.stack(inputs)}
             return frozen, torch.stack(targets), torch.stack(masks).to(self.device)

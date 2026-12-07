@@ -64,6 +64,25 @@ class QwenProcess:
         return tuple(torch.from_numpy(_array(self.child.stdout, shape, np.uint16))
                      .view(torch.bfloat16).to(self.device) for shape in FEATURE_SHAPES)
 
+    def call_batch(self, items):
+        if len(items) == 1:
+            return [self(*items[0])]
+        instructions = []
+        for views, instruction in items:
+            if views.shape != RGB_SHAPE or views.dtype != np.uint8 or not instruction.strip():
+                raise ValueError("Qwen expects three 240×320 RGB views and a nonempty instruction")
+            instructions.append(instruction)
+        _write_line(self.child.stdin, {"batch": instructions})
+        for views, _ in items:
+            self.child.stdin.write(memoryview(np.ascontiguousarray(views)).cast("B"))
+        self.child.stdin.flush()
+        self.metrics.update(_line(self.child.stdout))
+        results = []
+        for _ in items:
+            results.append(tuple(torch.from_numpy(_array(self.child.stdout, shape, np.uint16))
+                                 .view(torch.bfloat16).to(self.device) for shape in FEATURE_SHAPES))
+        return results
+
     def __exit__(self, exc_type, exc, tb):
         if self.child is None:
             return
@@ -102,20 +121,31 @@ def _serve(model_dir, device):
                                  trainable_parameters=trainable, torch=str(torch.__version__),
                                  transformers=transformers.__version__, forwards=0))
         output.flush()
+        total = 0
         with torch.inference_mode():
-            for count, header in enumerate(sys.stdin.buffer, start=1):
-                views = _array(sys.stdin.buffer, RGB_SHAPE, np.uint8)
-                features = qwen(views, json.loads(header)["instruction"])
+            for header in sys.stdin.buffer:
+                msg = json.loads(header)
+                if "batch" in msg:
+                    instrs = msg["batch"]
+                    items = [(_array(sys.stdin.buffer, RGB_SHAPE, np.uint8), ins) for ins in instrs]
+                    batch_out = qwen.call_batch(items)
+                    total += len(items)
+                else:
+                    views = _array(sys.stdin.buffer, RGB_SHAPE, np.uint8)
+                    batch_out = [qwen(views, msg["instruction"])]
+                    total += 1
                 if any(p.grad is not None for p in params):
                     raise RuntimeError("Frozen Qwen has a gradient")
-                for feature, shape in zip(features, FEATURE_SHAPES, strict=True):
-                    if tuple(feature.shape) != shape or feature.dtype != torch.bfloat16 or feature.requires_grad:
-                        raise RuntimeError("Invalid frozen Qwen output")
-                _write_line(output, dict(forwards=count, grad_tensors=0,
+                for features in batch_out:
+                    for feature, shape in zip(features, FEATURE_SHAPES, strict=True):
+                        if tuple(feature.shape) != shape or feature.dtype != torch.bfloat16 or feature.requires_grad:
+                            raise RuntimeError("Invalid frozen Qwen output")
+                _write_line(output, dict(forwards=total, grad_tensors=0,
                                          peak_allocated_bytes=torch.cuda.max_memory_allocated(device)))
-                for feature in features:
-                    bits = feature.contiguous().view(torch.uint16).cpu().numpy()
-                    output.write(memoryview(bits).cast("B"))
+                for features in batch_out:
+                    for feature in features:
+                        bits = feature.contiguous().view(torch.uint16).cpu().numpy()
+                        output.write(memoryview(bits).cast("B"))
                 output.flush()
     finally:
         if hasattr(qwen, "close"):

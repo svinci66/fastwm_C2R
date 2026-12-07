@@ -28,16 +28,19 @@ class FrozenQwen:
             raise RuntimeError("Duplicate Qwen visual forward")
         self.pending = output.detach()
 
-    @torch.inference_mode()
-    def __call__(self, views, instruction):
+    def _messages(self, views, instruction):
         validate_rgb(views)
         content = [{"type": "text", "text": "Task: " + instruction}]
         for camera, view in zip(("Head", "Left wrist", "Right wrist"), views):
             content.extend([{"type": "text", "text": f"\n{camera} camera:\n"},
                             {"type": "image", "image": Image.fromarray(view)}])
         content.append({"type": "text", "text": "\nObserve the target and both robot arms."})
+        return [{"role": "user", "content": content}]
+
+    @torch.inference_mode()
+    def __call__(self, views, instruction):
         inputs = self.processor.apply_chat_template(
-            [{"role": "user", "content": content}], tokenize=True, add_generation_prompt=True,
+            self._messages(views, instruction), tokenize=True, add_generation_prompt=True,
             return_dict=True, return_tensors="pt", do_convert_rgb=False)
         ids = inputs.input_ids[0]
         indices = (ids == self.model.config.image_token_id).nonzero(as_tuple=True)[0]
@@ -51,6 +54,47 @@ class FrozenQwen:
             packed = self.pending.reshape(3, 8, 10, 2, 2, 1024)
             shallow = packed.permute(0, 1, 3, 2, 4, 5).reshape(3, 16, 20, 1024)
             return top[0].index_select(0, keep), shallow
+        finally:
+            self.pending = None
+
+    @torch.inference_mode()
+    def call_batch(self, items):
+        if len(items) == 1:
+            return [self(*items[0])]
+        tok = self.processor.tokenizer
+        if tok.pad_token is None:
+            tok.pad_token = tok.eos_token
+        prev_side = tok.padding_side
+        tok.padding_side = "left"
+        try:
+            convs = [self._messages(v, instr) for v, instr in items]
+            inputs = self.processor.apply_chat_template(
+                convs, tokenize=True, add_generation_prompt=True, padding=True,
+                return_dict=True, return_tensors="pt", do_convert_rgb=False)
+        finally:
+            tok.padding_side = prev_side
+        bsz = len(items)
+        if inputs.image_grid_thw.tolist() != [[1, 16, 20]] * (3 * bsz):
+            raise ValueError("Unexpected batched Qwen visual token layout")
+        keeps = []
+        for b in range(bsz):
+            ids = inputs.input_ids[b]
+            mask = inputs.attention_mask[b]
+            real = mask.nonzero(as_tuple=True)[0]
+            if len(real) == 0:
+                raise ValueError("Empty attention mask in batched Qwen input")
+            last_idx = int(real[-1])
+            indices = ((ids == self.model.config.image_token_id) & (mask == 1)).nonzero(as_tuple=True)[0]
+            if len(indices) != 240:
+                raise ValueError(f"Expected 240 visual tokens for item {b}, got {len(indices)}")
+            keeps.append(torch.cat((indices, ids.new_tensor([last_idx]))).to(self.device))
+        try:
+            top = self.model.model(**inputs.to(self.device), use_cache=False, return_dict=True).last_hidden_state
+            if self.pending is None or self.pending.shape != (bsz * 960, 1024):
+                raise ValueError(f"Unexpected batched Qwen block 6 output: {None if self.pending is None else tuple(self.pending.shape)}")
+            packed = self.pending.reshape(bsz, 3, 8, 10, 2, 2, 1024)
+            shallow = packed.permute(0, 1, 2, 4, 3, 5, 6).reshape(bsz, 3, 16, 20, 1024)
+            return [(top[b].index_select(0, keeps[b]), shallow[b]) for b in range(bsz)]
         finally:
             self.pending = None
 
