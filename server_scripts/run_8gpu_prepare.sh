@@ -78,7 +78,8 @@ else
   failed=0
   for i in "${!pids[@]}"; do
     if ! wait "${pids[$i]}"; then
-      echo "[ERROR] Worker ${labels[$i]} failed! Check $LOG_DIR/${labels[$i]}.log" >&2
+      echo "[ERROR] Worker ${labels[$i]} failed! Tail of $LOG_DIR/${labels[$i]}.log:" >&2
+      tail -n 25 "$LOG_DIR/${labels[$i]}.log" >&2 || true
       failed=1
     else
       echo "[DONE]  Worker ${labels[$i]} finished cleanly."

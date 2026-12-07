@@ -42,6 +42,7 @@ esac
 echo "===================================================================="
 echo "VLM-WAM 50-Task Pipeline | PRESET=$PRESET | RUN_NAME=$RUN_NAME"
 echo "GPUs detected: $(nvidia-smi -L | wc -l) | GLOBAL_BATCH=$GLOBAL_BATCH"
+echo "NVIDIA_DRIVER_CAPABILITIES=${NVIDIA_DRIVER_CAPABILITIES:-unset} | nvidia_icd=$(ls /etc/vulkan/icd.d/nvidia_icd.json 2>/dev/null || echo MISSING)"
 echo "===================================================================="
 
 echo -e "\n>>> [Stage 1/5] Offline Container Bootstrap & Site Refresh"
