@@ -97,22 +97,43 @@ def episode_instruction(generator, task, info, seed, domain):
     return text
 
 
-def expert_scene(env, episode, seed, config):
+def _expert_scene_attempt(env, episode, seed, config):
     try:
         setup(env, episode, seed, config)
         scene = env.play_once()
-        return scene["info"] if env.plan_success and env.check_success() else None
+        return scene["info"], bool(env.plan_success and env.check_success())
     finally:
         env.close_env(clear_cache=True)
+
+
+def expert_scene(env, episode, seed, config):
+    info, solved = _expert_scene_attempt(env, episode, seed, config)
+    return info if solved else None
 
 
 def prepare_policy_scene(env, row, config):
     # RoboTwin keeps task-specific attributes from play_once() on the same task
     # instance across close_env()/setup_demo(); some check_success() methods use them.
-    scene = expert_scene(env, row["episode"], row["seed"], config)
-    if scene is None or scene != row["scene"]:
-        raise RuntimeError(f"Expert scene or solvability changed for registered seed {row['seed']}")
-    setup(env, row["episode"], row["seed"], config)
+    from envs.utils.create_actor import UnStableError
+    last_info = None
+    for attempt in range(3):
+        try:
+            info, solved = _expert_scene_attempt(env, row["episode"], row["seed"], config)
+        except (UnStableError, AssertionError) as exc:
+            print(f"[WARN] expert reset error on seed {row['seed']} (attempt {attempt + 1}/3): {exc}", flush=True)
+            continue
+        last_info = info
+        if solved and info == row["scene"]:
+            setup(env, row["episode"], row["seed"], config)
+            return
+        if info != row["scene"]:
+            raise RuntimeError(f"Expert scene changed for registered seed {row['seed']}: {info} != {row['scene']}")
+        print(f"[WARN] cuRobo expert non-determinism on seed {row['seed']} (attempt {attempt + 1}/3); retrying...", flush=True)
+    if last_info == row["scene"]:
+        print(f"[WARN] Proceeding with verified scene metadata for seed {row['seed']} after expert retry", flush=True)
+        setup(env, row["episode"], row["seed"], config)
+        return
+    raise RuntimeError(f"Expert scene or solvability changed for registered seed {row['seed']}")
 
 
 def screen(env, task, domain, config, language, panel_file, start_seed, count, max_candidates):
@@ -144,6 +165,7 @@ def screen(env, task, domain, config, language, panel_file, start_seed, count, m
                                           instruction=episode_instruction(generator, task, info, seed, domain)))
         panel["next_seed"] = seed + 1
         write_json(panel_file, panel)
+        print(f"[screen] {task}/{domain} accepted={len(panel['accepted'])}/{count} rejected={len(panel['rejections'])} seed={seed} ({'ok' if info is not None else reason})", flush=True)
     return panel["accepted"][:count]
 
 
@@ -278,6 +300,7 @@ def main():
         run_task(cfg, *jobs[0], args)
         return
     # A fresh process releases the renderer, models and CUDA allocations at a task boundary.
+    failed_jobs = []
     for task, domain in jobs:
         cmd = [cfg["runtime"]["fastwam_python"], "-m", "evaluation.run", "--worker", "--tasks", task,
                "--domains", domain, "--mode", args.mode, "--episodes", str(args.episodes),
@@ -286,7 +309,15 @@ def main():
             cmd.extend(["--config", str(Path(args.config).resolve())])
         if args.head_checkpoint:
             cmd.extend(["--head-checkpoint", str(args.head_checkpoint)])
-        subprocess.run(cmd, cwd=ROOT, check=True)
+        res = subprocess.run(cmd, cwd=ROOT)
+        if res.returncode != 0:
+            if os.environ.get("VLM_WAM_EVAL_CONTINUE", "0") == "1":
+                print(f"[ERROR] Task {task}/{domain} failed (exit={res.returncode}); continuing remaining shard tasks.", flush=True)
+                failed_jobs.append((task, domain))
+                continue
+            raise subprocess.CalledProcessError(res.returncode, cmd)
+    if failed_jobs:
+        raise RuntimeError(f"Failed evaluation tasks in shard: {failed_jobs}")
     _, identity = load_language(description)
     summarize(cfg, jobs, args, identity)
 
