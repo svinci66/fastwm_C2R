@@ -232,10 +232,12 @@ def run_task(cfg, task, domain, args):
                         env.set_instruction(instruction=row["instruction"])
                         policy.policy.reset()
                         chunks = 0
-                        while not env.eval_success and env.take_action_cnt < env.step_lim:
+                        scale = float(os.environ.get("VLM_WAM_STEP_LIMIT_SCALE", "1.0"))
+                        step_lim = max(24, int(round(env.step_lim * scale))) if scale != 1.0 else int(env.step_lim)
+                        while not env.eval_success and env.take_action_cnt < step_lim:
                             step = int(env.take_action_cnt)
-                            obs = env.get_obs()
                             if step % 24 == 0:
+                                obs = env.get_obs()
                                 views = np.stack([obs["observation"][k]["rgb"] for k in CAMERAS])
                                 _, actions = policy.query(views, obs["joint_action"]["vector"], row["instruction"])
                                 chunks += 1
@@ -244,7 +246,7 @@ def run_task(cfg, task, domain, args):
                             raise RuntimeError("Native terminal predicate disagrees with the rollout verdict")
                         result = dict(task=task, domain=domain, mode=args.mode, head_sha256=head_digest, protocol=PROTOCOL,
                                       seed=row["seed"], instruction=row["instruction"], success=bool(env.eval_success),
-                                      controls=int(env.take_action_cnt), chunks=chunks, step_limit=int(env.step_lim))
+                                      controls=int(env.take_action_cnt), chunks=chunks, step_limit=int(step_lim))
                     finally:
                         env.close_env(clear_cache=True)
                     write_json(dest / f"{row['seed']}.json", result)

@@ -96,14 +96,18 @@ class FrozenPolicy:
             raise RuntimeError("Frozen policy inference requires a CUDA device")
         torch.cuda.set_device(self.device)
         try:
-            self.policy = load_fastwam(self.cfg["paths"], self.device)
-            from experiments.robotwin.fastwam_policy.deploy_policy import DEFAULT_PROMPT
-            cached = {p: self.policy.model.encode_prompt(p) for p in
-                      sorted({DEFAULT_PROMPT.format(task=s) for s in self.instructions})}
-            self.policy.model.encode_prompt = cached.__getitem__
-            self.policy.model.text_encoder = None
-            gc.collect()
-            torch.cuda.empty_cache()
+            import fcntl
+            gpu_tag = os.environ.get("CUDA_VISIBLE_DEVICES", str(self.device)).replace(",", "_").replace(":", "_")
+            with (Path("/tmp") / f".vlm_wam_t5_load_{gpu_tag}.lock").open("a") as lock:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+                self.policy = load_fastwam(self.cfg["paths"], self.device)
+                from experiments.robotwin.fastwam_policy.deploy_policy import DEFAULT_PROMPT
+                cached = {p: self.policy.model.encode_prompt(p) for p in
+                          sorted({DEFAULT_PROMPT.format(task=s) for s in self.instructions})}
+                self.policy.model.encode_prompt = cached.__getitem__
+                self.policy.model.text_encoder = None
+                gc.collect()
+                torch.cuda.empty_cache()
             self.head = load_head(self.mode, self.device, self.checkpoint)
             if self.mode.endswith("M1+"):
                 self.qwen = self.stack.enter_context(QwenProcess(self.cfg["runtime"]["qwen_python"],
