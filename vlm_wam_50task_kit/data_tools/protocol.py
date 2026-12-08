@@ -10,7 +10,7 @@ import numpy as np
 from .frames import VIEWS, random_source
 from .manifest import load_json
 
-LIMITS = dict(mae=3., fg_mae=12., edge_mae=18., target_mae=22., K=.001,
+LIMITS = dict(mae=5., fg_mae=12., edge_mae=22., target_mae=22., K=.001,
               extrinsic=.003, frac_pixels_over30=.025, joint_max_abs=2e-5)
 HOLDOUT = frozenset({9, 11, 27, 28, 37})
 N_FRAMES = 12

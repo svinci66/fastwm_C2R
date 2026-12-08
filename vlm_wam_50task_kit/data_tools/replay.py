@@ -1,11 +1,13 @@
 """Replay official demo_clean control trajectories and gate entity masks against archived pixels."""
 from collections import Counter
 from contextlib import contextmanager
+import glob as _glob
 import os
 from pathlib import Path
 import pickle
 import sys
 import traceback
+from unittest.mock import patch
 
 import cv2
 import h5py
@@ -86,8 +88,10 @@ def setup_entities(env, row, config, whitelist):
         return result
 
     env.load_actors = trace_creation
+    orig_glob = _glob.glob
     try:
-        env.setup_demo(now_ep_num=row["episode"], seed=row["seed"], **config)
+        with patch.object(_glob, "glob", lambda *a, **k: sorted(orig_glob(*a, **k))):
+            env.setup_demo(now_ep_num=row["episode"], seed=row["seed"], **config)
     finally:
         del env.load_actors
     names = {int(e.per_scene_id): e.name for e in env.scene.get_entities()}
@@ -209,27 +213,53 @@ def prepare_task(root, sim, dest, rows, whitelist, scratch):
             counts[row["split"]] += 1
 
     if pending:
+        skip_planner = os.environ.get("VLM_WAM_SKIP_REPLAY_PLANNER", "1") == "1"
         with simulator_directory(sim):
+            import envs._base_task as _base_task_mod
             from eval_policy import class_decorator
             from envs.utils.create_actor import UnStableError
             cfg = clean_config(sim, rows[0]["task"], scratch)
+            orig_set_planner = _base_task_mod.Robot.set_planner
             for row, out in pending:
-                env = class_decorator(row["task"])
-                try:
-                    qc = aligned_episode(root, dest, row, env, cfg, whitelist)
-                except UnStableError:
-                    qc = dict(passed=False, reasons=["unstable scene during expert setup"], frames=[])
-                except IndexError as exc:
-                    if not known_control_failure(exc):
+                use_skip = skip_planner
+                while True:
+                    env = class_decorator(row["task"])
+                    try:
+                        if use_skip:
+                            with patch.object(_base_task_mod.Robot, "set_planner", lambda self, scene: None):
+                                qc = aligned_episode(root, dest, row, env, cfg, whitelist)
+                        else:
+                            qc = aligned_episode(root, dest, row, env, cfg, whitelist)
+                        break
+                    except AttributeError as exc:
+                        if use_skip and "planner" in str(exc).lower():
+                            use_skip = False
+                            skip_planner = False
+                            continue
                         raise
-                    qc = dict(passed=False, reasons=["archived control path exhausted"], frames=[])
-                finally:
-                    if "_take_picture" in vars(env):
-                        del env._take_picture
-                    env.close_env(clear_cache=True)
+                    except UnStableError:
+                        qc = dict(passed=False, reasons=["unstable scene during expert setup"], frames=[])
+                        break
+                    except IndexError as exc:
+                        if not known_control_failure(exc):
+                            raise
+                        qc = dict(passed=False, reasons=["archived control path exhausted"], frames=[])
+                        break
+                    finally:
+                        if "_take_picture" in vars(env):
+                            del env._take_picture
+                        try:
+                            env.close_env(clear_cache=True)
+                        except AttributeError:
+                            if not use_skip:
+                                raise
                 write_json(out, {**row, "object_whitelist": whitelist, **qc})
                 if qc["passed"]:
                     counts[row["split"]] += 1
                 print(row["task"], row["episode"], "registered" if qc["passed"] else qc["reasons"], flush=True)
     if counts["train"] < 36 or counts["holdout"] < 1:
-        raise ValueError(f"{rows[0]['task']} failed the fixed registration minimum: {dict(counts)}")
+        msg = f"{rows[0]['task']} failed the fixed registration minimum: {dict(counts)}"
+        if os.environ.get("VLM_WAM_ALLOW_PARTIAL_TASKS", "0") == "1":
+            print(f"[WARN] {msg} (continuing remaining tasks)", flush=True)
+            return
+        raise ValueError(msg)

@@ -71,7 +71,8 @@ done
 failed=0
 for i in "${!pids[@]}"; do
   if ! wait "${pids[$i]}"; then
-    echo "[ERROR] Shard $i failed! Check $LOG_DIR/shard_${i}_gpu*.log" >&2
+    echo "[ERROR] Shard $i failed! Tail of $LOG_DIR/shard_${i}_gpu*.log:" >&2
+    tail -n 25 "$LOG_DIR"/shard_${i}_gpu*.log >&2 || true
     failed=1
   else
     echo "[DONE]  Shard $i finished."

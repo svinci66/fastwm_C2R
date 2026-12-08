@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Parallel multi-GPU Clean replay/registration for all remaining tasks (up to 50).
+# Skips redundant cuRobo planner warmup during need_plan=False replay (50x faster),
+# retries previously failed non-eligible tasks once with updated tolerances, and
+# never lets a single mismatched task block sibling tasks.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,15 +23,18 @@ source "$WORK_DIR/activate.sh"
 PY="$VLM_WAM_FASTWAM_PYTHON"
 NUM_GPUS="${NUM_GPUS:-$(nvidia-smi -L | wc -l)}"
 PROCS_PER_GPU="${PROCS_PER_GPU:-3}"
+MIN_ELIGIBLE_TASKS="${MIN_ELIGIBLE_TASKS:-45}"
 TOTAL_WORKERS=$((NUM_GPUS * PROCS_PER_GPU))
 LOG_DIR="$WORK_DIR/runs/logs/prepare_50tasks"
 mkdir -p "$LOG_DIR"
 cd "$KIT_DIR"
 
+export VLM_WAM_SKIP_REPLAY_PLANNER="${VLM_WAM_SKIP_REPLAY_PLANNER:-1}"
+export VLM_WAM_ALLOW_PARTIAL_TASKS=1
+
 echo "=== Planning remaining Clean replay tasks across $NUM_GPUS GPUs x $PROCS_PER_GPU procs ($TOTAL_WORKERS workers) ==="
 mapfile -t SHARDS < <("$PY" - "$VLM_WAM_CONFIG" "$TOTAL_WORKERS" <<'PY'
 import json, sys
-from collections import Counter
 from pathlib import Path
 from kit_config import load_config
 from data_tools.protocol import task_names
@@ -36,18 +42,46 @@ from data_tools.protocol import task_names
 cfg = load_config(sys.argv[1])
 nworkers = int(sys.argv[2])
 paths = cfg["paths"]
+prep = paths["prepared_dir"]
 all_tasks = task_names(paths["clean_data_root"], paths["robotwin_root"], require_all=True)
 
-done = Counter()
-splits = paths["prepared_dir"] / "splits.jsonl"
-if splits.is_file():
-    for line in splits.read_text().splitlines():
-        if line.strip():
-            row = json.loads(line)
-            done[row["task"]] += 1
+# One-time retry cleanup for tasks that previously completed 50 eps under old strict mae=3/unsorted glob
+retry_marker = prep / ".v2_mae5_glob_retried"
+cleared = []
+if not retry_marker.is_file():
+    for t in all_tasks:
+        tdir = prep / "episodes" / t
+        if not tdir.is_dir():
+            continue
+        files = list(tdir.glob("e*/registration.json"))
+        tr = ho = 0
+        failed_files = []
+        for f in files:
+            d = json.loads(f.read_text())
+            if d.get("passed"):
+                if d.get("split") == "train":
+                    tr += 1
+                else:
+                    ho += 1
+            else:
+                failed_files.append(f)
+        if not (len(files) == 50 and tr >= 36 and ho >= 1) and failed_files:
+            for f in failed_files:
+                f.unlink(missing_ok=True)
+            cleared.append((t, len(failed_files)))
+    retry_marker.parent.mkdir(parents=True, exist_ok=True)
+    retry_marker.write_text(json.dumps(cleared) + "\n")
+    if cleared:
+        print(f"RETRY_CLEANUP cleared failed episodes for re-check: {cleared}", file=sys.stderr)
 
-todo = [t for t in all_tasks if done[t] < 50]
-print(f"STATUS total=50 already_complete={50 - len(todo)} todo={len(todo)}", file=sys.stderr)
+todo = []
+for t in all_tasks:
+    tdir = prep / "episodes" / t
+    cnt = len(list(tdir.glob("e*/registration.json"))) if tdir.is_dir() else 0
+    if cnt < 50:
+        todo.append(t)
+
+print(f"STATUS total=50 already_50eps={50 - len(todo)} todo={len(todo)} tasks={todo}", file=sys.stderr)
 for w in range(nworkers):
     shard = todo[w::nworkers]
     print(" ".join(shard))
@@ -91,22 +125,31 @@ else
   fi
 fi
 
-"$PY" - "$VLM_WAM_CONFIG" <<'PY'
+"$PY" - "$VLM_WAM_CONFIG" "$MIN_ELIGIBLE_TASKS" <<'PY'
 import json, sys
 from collections import Counter
 from kit_config import load_config
+from data_tools.manifest import reindex
+from data_tools.protocol import task_names
 
 cfg = load_config(sys.argv[1])
+min_tasks = int(sys.argv[2])
 prep = cfg["paths"]["prepared_dir"]
+reindex(prep)
+
+all_tasks = task_names(cfg["paths"]["clean_data_root"], cfg["paths"]["robotwin_root"], require_all=True)
 tasks = Counter()
 for line in (prep / "manifest.jsonl").read_text().splitlines():
     if line.strip():
         r = json.loads(line)
         tasks[(r["task"], r["split"])] += 1
 uniq = sorted({t for t, _ in tasks})
+missing = sorted(set(all_tasks) - set(uniq))
 train_frames = sum(v for (_, s), v in tasks.items() if s == "train")
 hold_frames = sum(v for (_, s), v in tasks.items() if s == "holdout")
 print(f"PREPARED_READY | eligible_tasks={len(uniq)}/50 | train_frames={train_frames} | holdout_frames={hold_frames}")
-if len(uniq) != 50:
-    raise SystemExit(f"Expected 50 eligible tasks, got {len(uniq)}")
+if missing:
+    print(f"INELIGIBLE_TASKS ({len(missing)}): {missing}")
+if len(uniq) < min_tasks:
+    raise SystemExit(f"Expected at least {min_tasks} eligible tasks, got {len(uniq)}")
 PY

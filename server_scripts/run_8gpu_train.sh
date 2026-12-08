@@ -30,24 +30,35 @@ export VLM_WAM_QWEN_BATCH="${VLM_WAM_QWEN_BATCH:-8}"
 export VLM_WAM_MEM_CLEAN_CACHE="${VLM_WAM_MEM_CLEAN_CACHE:-1}"
 GBATCH="${GLOBAL_BATCH:-64}"
 WORKERS="${DATA_WORKERS:-4}"
+if [[ -z "${EXPECTED_TASKS:-}" ]]; then
+  EXPECTED_TASKS="$("$VLM_WAM_FASTWAM_PYTHON" - "$WORK_DIR/runs/prepared/manifest.jsonl" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+tasks = {json.loads(l)["task"] for l in p.read_text().splitlines() if l.strip()}
+print(len(tasks))
+PY
+)"
+fi
+echo "Resolved EXPECTED_TASKS=$EXPECTED_TASKS"
 
 case "$PRESET" in
   baseline)
-    ARGS=(--mode M1+ --expected_tasks 50 --global_batch "$GBATCH" --workers "$WORKERS" --run_name mt_m1_50t_base)
+    ARGS=(--mode M1+ --expected_tasks "$EXPECTED_TASKS" --global_batch "$GBATCH" --workers "$WORKERS" --run_name mt_m1_50t_base)
     ;;
   bg)
     : "${EXTERNAL_BG_DIR:?Set EXTERNAL_BG_DIR to a natural texture/image directory (e.g., DTD or COCO)}"
-    ARGS=(--mode M1+ --expected_tasks 50 --global_batch "$GBATCH" --workers "$WORKERS" --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_bg)
+    ARGS=(--mode M1+ --expected_tasks "$EXPECTED_TASKS" --global_batch "$GBATCH" --workers "$WORKERS" --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_bg)
     ;;
   wide)
-    ARGS=(--mode M1+ --expected_tasks 50 --global_batch "$GBATCH" --workers "$WORKERS" --refiner_channels 96 --ff_widths 1536 1536 --run_name mt_m1_50t_wide)
+    ARGS=(--mode M1+ --expected_tasks "$EXPECTED_TASKS" --global_batch "$GBATCH" --workers "$WORKERS" --refiner_channels 96 --ff_widths 1536 1536 --run_name mt_m1_50t_wide)
     ;;
   wide_bg)
     : "${EXTERNAL_BG_DIR:?Set EXTERNAL_BG_DIR to a natural texture/image directory (e.g., DTD or COCO)}"
-    ARGS=(--mode M1+ --expected_tasks 50 --global_batch "$GBATCH" --workers "$WORKERS" --refiner_channels 96 --ff_widths 1536 1536 --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_wide_bg)
+    ARGS=(--mode M1+ --expected_tasks "$EXPECTED_TASKS" --global_batch "$GBATCH" --workers "$WORKERS" --refiner_channels 96 --ff_widths 1536 1536 --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_wide_bg)
     ;;
   ablation_b0)
-    ARGS=(--mode B0+ --expected_tasks 50 --global_batch "$GBATCH" --workers "$WORKERS" --run_name mt_b0_50t_base)
+    ARGS=(--mode B0+ --expected_tasks "$EXPECTED_TASKS" --global_batch "$GBATCH" --workers "$WORKERS" --run_name mt_b0_50t_base)
     ;;
   *)
     echo "Unknown preset: $PRESET (choose: baseline | bg | wide | wide_bg | ablation_b0)" >&2

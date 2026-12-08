@@ -69,11 +69,20 @@ if [[ "$EVAL_MODE" == "MT-M1+" && "$VLM_WAM_QWEN_BATCH" -gt 1 ]]; then
   fi
 fi
 
-FINAL_STEP=$((50 * 5760 / GLOBAL_BATCH))
+ELIGIBLE_TASKS="$("$VLM_WAM_FASTWAM_PYTHON" - "$WORK_DIR/runs/prepared/manifest.jsonl" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+tasks = {json.loads(l)["task"] for l in p.read_text().splitlines() if l.strip()}
+print(len(tasks))
+PY
+)"
+export EXPECTED_TASKS="$ELIGIBLE_TASKS"
+FINAL_STEP=$((ELIGIBLE_TASKS * 5760 / GLOBAL_BATCH))
 CKPT_DIR="$WORK_DIR/runs/training/$RUN_NAME"
 FINAL_CKPT="$(printf "%s/checkpoints/step_%06d.pt" "$CKPT_DIR" "$FINAL_STEP")"
 
-echo -e "\n>>> [Stage 4/5] Multi-GPU 50-Task DDP Training (target: $FINAL_CKPT)"
+echo -e "\n>>> [Stage 4/5] Multi-GPU ${ELIGIBLE_TASKS}-Task DDP Training (target: $FINAL_CKPT)"
 if [[ -f "$FINAL_CKPT" ]]; then
   echo "Final checkpoint already exists ($FINAL_CKPT); skipping training."
 else
