@@ -213,46 +213,24 @@ def prepare_task(root, sim, dest, rows, whitelist, scratch):
             counts[row["split"]] += 1
 
     if pending:
-        skip_planner = os.environ.get("VLM_WAM_SKIP_REPLAY_PLANNER", "1") == "1"
         with simulator_directory(sim):
-            import envs._base_task as _base_task_mod
             from eval_policy import class_decorator
             from envs.utils.create_actor import UnStableError
             cfg = clean_config(sim, rows[0]["task"], scratch)
-            orig_set_planner = _base_task_mod.Robot.set_planner
+            env = class_decorator(rows[0]["task"])
             for row, out in pending:
-                use_skip = skip_planner
-                while True:
-                    env = class_decorator(row["task"])
-                    try:
-                        if use_skip:
-                            with patch.object(_base_task_mod.Robot, "set_planner", lambda self, scene: None):
-                                qc = aligned_episode(root, dest, row, env, cfg, whitelist)
-                        else:
-                            qc = aligned_episode(root, dest, row, env, cfg, whitelist)
-                        break
-                    except AttributeError as exc:
-                        if use_skip and "planner" in str(exc).lower():
-                            use_skip = False
-                            skip_planner = False
-                            continue
+                try:
+                    qc = aligned_episode(root, dest, row, env, cfg, whitelist)
+                except UnStableError:
+                    qc = dict(passed=False, reasons=["unstable scene during expert setup"], frames=[])
+                except IndexError as exc:
+                    if not known_control_failure(exc):
                         raise
-                    except UnStableError:
-                        qc = dict(passed=False, reasons=["unstable scene during expert setup"], frames=[])
-                        break
-                    except IndexError as exc:
-                        if not known_control_failure(exc):
-                            raise
-                        qc = dict(passed=False, reasons=["archived control path exhausted"], frames=[])
-                        break
-                    finally:
-                        if "_take_picture" in vars(env):
-                            del env._take_picture
-                        try:
-                            env.close_env(clear_cache=True)
-                        except AttributeError:
-                            if not use_skip:
-                                raise
+                    qc = dict(passed=False, reasons=["archived control path exhausted"], frames=[])
+                finally:
+                    if "_take_picture" in vars(env):
+                        del env._take_picture
+                    env.close_env(clear_cache=True)
                 write_json(out, {**row, "object_whitelist": whitelist, **qc})
                 if qc["passed"]:
                     counts[row["split"]] += 1
