@@ -111,28 +111,47 @@ def expert_scene(env, episode, seed, config):
     return info if solved else None
 
 
+def _same_objects(info, expected):
+    if info == expected:
+        return True
+    if not isinstance(info, dict) or not isinstance(expected, dict):
+        return False
+    obj_a = {k: v for k, v in info.items() if k not in ("{a}", "{b}")}
+    obj_b = {k: v for k, v in expected.items() if k not in ("{a}", "{b}")}
+    return bool(obj_a) and obj_a == obj_b
+
+
 def prepare_policy_scene(env, row, config):
     # RoboTwin keeps task-specific attributes from play_once() on the same task
     # instance across close_env()/setup_demo(); some check_success() methods use them.
     from envs.utils.create_actor import UnStableError
     last_info = None
-    for attempt in range(3):
+    last_unstable = None
+    for attempt in range(5):
         try:
             info, solved = _expert_scene_attempt(env, row["episode"], row["seed"], config)
-        except (UnStableError, AssertionError) as exc:
-            print(f"[WARN] expert reset error on seed {row['seed']} (attempt {attempt + 1}/3): {exc}", flush=True)
+        except UnStableError as exc:
+            last_unstable = exc
+            print(f"[WARN] expert reset error on seed {row['seed']} (attempt {attempt + 1}/5): {exc}", flush=True)
+            continue
+        except (AssertionError, IndexError, KeyError, TypeError) as exc:
+            print(f"[WARN] expert reset error on seed {row['seed']} (attempt {attempt + 1}/5): {exc}", flush=True)
             continue
         last_info = info
-        if solved and info == row["scene"]:
+        if solved and _same_objects(info, row["scene"]):
+            if info != row["scene"]:
+                print(f"[WARN] expert arm tag differed on seed {row['seed']} (objects identical): {info} vs {row['scene']}", flush=True)
             setup(env, row["episode"], row["seed"], config)
             return
-        if info != row["scene"]:
+        if not _same_objects(info, row["scene"]):
             raise RuntimeError(f"Expert scene changed for registered seed {row['seed']}: {info} != {row['scene']}")
-        print(f"[WARN] cuRobo expert non-determinism on seed {row['seed']} (attempt {attempt + 1}/3); retrying...", flush=True)
-    if last_info == row["scene"]:
+        print(f"[WARN] cuRobo expert non-determinism on seed {row['seed']} (attempt {attempt + 1}/5); retrying...", flush=True)
+    if last_info is not None and _same_objects(last_info, row["scene"]):
         print(f"[WARN] Proceeding with verified scene metadata for seed {row['seed']} after expert retry", flush=True)
         setup(env, row["episode"], row["seed"], config)
         return
+    if last_unstable is not None:
+        raise last_unstable
     raise RuntimeError(f"Expert scene or solvability changed for registered seed {row['seed']}")
 
 
@@ -152,8 +171,8 @@ def screen(env, task, domain, config, language, panel_file, start_seed, count, m
         info, reason = None, "expert_failed"
         try:
             info = expert_scene(env, index, seed, config)
-        except UnStableError as exc:
-            reason = str(exc)
+        except (UnStableError, IndexError, KeyError, TypeError) as exc:
+            reason = f"{type(exc).__name__}: {exc}"
         except AssertionError as exc:
             if str(exc) != "target_pose cannot be None for move action.":
                 raise
@@ -214,20 +233,32 @@ def run_task(cfg, task, domain, args):
     output = result_folder(cfg, task, domain, args.start_seed, language[1]["files_sha256"])
     panel_file = output / "panel.json"
     output.mkdir(parents=True, exist_ok=True)
-    # The two heads share a single accepted seed/instruction panel, even on overlapping jobs.
-    with (output / ".panel.lock").open("a") as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        panel = screen(env, task, domain, config, language, panel_file, args.start_seed, args.episodes, args.max_candidates)
+    from envs.utils.create_actor import UnStableError
     head_digest = file_sha256(args.head_checkpoint or (HEADS / (args.mode + ".pt")))
     dest = output / f"{args.mode}_{head_digest[:16]}"
     dest.mkdir(exist_ok=True)
     with (dest / ".run.lock").open("a") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        todo = [r for r in panel if not (dest / f"{r['seed']}.json").is_file()]
-        if todo:
+        for _round in range(5):
+            with (output / ".panel.lock").open("a") as plock:
+                fcntl.flock(plock.fileno(), fcntl.LOCK_EX)
+                panel = screen(env, task, domain, config, language, panel_file, args.start_seed, args.episodes, args.max_candidates)
+            todo = [r for r in panel if not (dest / f"{r['seed']}.json").is_file()]
+            if not todo:
+                break
+            flaky_seeds = set()
             with FrozenPolicy(cfg, args.mode, [r["instruction"] for r in todo], args.head_checkpoint) as policy:
                 for row in todo:
-                    prepare_policy_scene(env, row, config)
+                    try:
+                        prepare_policy_scene(env, row, config)
+                    except UnStableError as exc:
+                        try:
+                            env.close_env(clear_cache=True)
+                        except Exception:
+                            pass
+                        print(f"[WARN] Replacing unreplayable unstable seed {row['seed']} in {task}: {exc}", flush=True)
+                        flaky_seeds.add(row["seed"])
+                        continue
                     try:
                         env.set_instruction(instruction=row["instruction"])
                         policy.policy.reset()
@@ -252,6 +283,15 @@ def run_task(cfg, task, domain, args):
                     write_json(dest / f"{row['seed']}.json", result)
                     print(json.dumps(result), flush=True)
                     gc.collect()
+            if not flaky_seeds:
+                break
+            with (output / ".panel.lock").open("a") as plock:
+                fcntl.flock(plock.fileno(), fcntl.LOCK_EX)
+                pdata = json.loads(panel_file.read_text())
+                pdata["accepted"] = [r for r in pdata["accepted"] if r["seed"] not in flaky_seeds]
+                for s in sorted(flaky_seeds):
+                    pdata["rejections"].append(dict(seed=s, reason="unstable_on_replay"))
+                write_json(panel_file, pdata)
         results = [json.loads((dest / f"{r['seed']}.json").read_text()) for r in panel]
         for result, row in zip(results, panel):
             if (result["head_sha256"], result["seed"], result["instruction"]) != (head_digest, row["seed"], row["instruction"]):
@@ -302,8 +342,18 @@ def main():
         run_task(cfg, *jobs[0], args)
         return
     # A fresh process releases the renderer, models and CUDA allocations at a task boundary.
+    from policy.inference import HEADS, file_sha256
+    _, identity = load_language(description)
+    head_sha = file_sha256(args.head_checkpoint or (HEADS / (args.mode + ".pt")))
     failed_jobs = []
     for task, domain in jobs:
+        folder = result_folder(cfg, task, domain, args.start_seed, identity["files_sha256"])
+        summary_path = folder / f"{args.mode}_{head_sha[:16]}" / f"summary_{args.episodes}.json"
+        if summary_path.is_file():
+            existing = json.loads(summary_path.read_text())
+            if (existing.get("task"), existing.get("domain"), existing.get("head_sha256"), existing.get("episodes")) == (task, domain, head_sha, args.episodes):
+                print(f"[SKIP] {task}/{domain} already complete ({existing['success']}/{existing['episodes']})", flush=True)
+                continue
         cmd = [cfg["runtime"]["fastwam_python"], "-m", "evaluation.run", "--worker", "--tasks", task,
                "--domains", domain, "--mode", args.mode, "--episodes", str(args.episodes),
                "--start-seed", str(args.start_seed), "--max-candidates", str(args.max_candidates)]
