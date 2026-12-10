@@ -121,20 +121,21 @@ def _same_objects(info, expected):
     return bool(obj_a) and obj_a == obj_b
 
 
+class FlakyExpertSeed(RuntimeError):
+    """Raised when an accepted seed fails RoboTwin's expert reset reproducibly across retries."""
+
+
 def prepare_policy_scene(env, row, config):
     # RoboTwin keeps task-specific attributes from play_once() on the same task
     # instance across close_env()/setup_demo(); some check_success() methods use them.
     from envs.utils.create_actor import UnStableError
     last_info = None
-    last_unstable = None
+    last_flaky = None
     for attempt in range(5):
         try:
             info, solved = _expert_scene_attempt(env, row["episode"], row["seed"], config)
-        except UnStableError as exc:
-            last_unstable = exc
-            print(f"[WARN] expert reset error on seed {row['seed']} (attempt {attempt + 1}/5): {exc}", flush=True)
-            continue
-        except (AssertionError, IndexError, KeyError, TypeError) as exc:
+        except (UnStableError, AssertionError, IndexError, KeyError, TypeError) as exc:
+            last_flaky = exc
             print(f"[WARN] expert reset error on seed {row['seed']} (attempt {attempt + 1}/5): {exc}", flush=True)
             continue
         last_info = info
@@ -150,8 +151,8 @@ def prepare_policy_scene(env, row, config):
         print(f"[WARN] Proceeding with verified scene metadata for seed {row['seed']} after expert retry", flush=True)
         setup(env, row["episode"], row["seed"], config)
         return
-    if last_unstable is not None:
-        raise last_unstable
+    if last_flaky is not None:
+        raise FlakyExpertSeed(f"{type(last_flaky).__name__}: {last_flaky}")
     raise RuntimeError(f"Expert scene or solvability changed for registered seed {row['seed']}")
 
 
@@ -251,12 +252,12 @@ def run_task(cfg, task, domain, args):
                 for row in todo:
                     try:
                         prepare_policy_scene(env, row, config)
-                    except UnStableError as exc:
+                    except (UnStableError, FlakyExpertSeed) as exc:
                         try:
                             env.close_env(clear_cache=True)
                         except Exception:
                             pass
-                        print(f"[WARN] Replacing unreplayable unstable seed {row['seed']} in {task}: {exc}", flush=True)
+                        print(f"[WARN] Replacing unreplayable flaky seed {row['seed']} in {task}: {exc}", flush=True)
                         flaky_seeds.add(row["seed"])
                         continue
                     try:
