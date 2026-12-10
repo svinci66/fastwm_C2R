@@ -28,6 +28,7 @@ export MKL_NUM_THREADS="${MKL_NUM_THREADS:-2}"
 export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-2}"
 export NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-2}"
 export VLM_WAM_EVAL_CONTINUE="${VLM_WAM_EVAL_CONTINUE:-1}"
+export VLM_WAM_STEP_LIMIT_SCALE="${VLM_WAM_STEP_LIMIT_SCALE:-0.65}"
 TOTAL_SHARDS=$((NUM_GPUS * PROCS_PER_GPU))
 TAG="${EVAL_TAG:-eval_$(date +%Y%m%d_%H%M%S)}"
 LOG_DIR="$WORK_DIR/runs/logs/$TAG"
@@ -55,7 +56,7 @@ while (($#)); do
 done
 
 cd "$KIT_DIR"
-echo "=== Launching $TOTAL_SHARDS-shard evaluation ($NUM_GPUS GPUs x $PROCS_PER_GPU procs, stagger=${STAGGER_SECONDS}s) ==="
+echo "=== Launching $TOTAL_SHARDS-shard evaluation ($NUM_GPUS GPUs x $PROCS_PER_GPU procs, stagger=${STAGGER_SECONDS}s, step_limit_scale=${VLM_WAM_STEP_LIMIT_SCALE}) ==="
 echo "Logs: $LOG_DIR | Args: ${ARGS[*]}"
 
 pids=()
