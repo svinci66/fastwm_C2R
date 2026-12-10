@@ -25,9 +25,14 @@ def options():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config")
     parser.add_argument("--mode", choices=["M1+", "B0+"])
-    for key in ("global_batch", "expected_tasks", "exposures_per_task", "checkpoint_every", "refiner_channels", "seed"):
+    for key in ("global_batch", "expected_tasks", "exposures_per_task", "checkpoint_every", "refiner_channels", "seed",
+                "model_width", "num_blocks", "refiner_layers", "shallow_dim"):
         parser.add_argument("--" + key, type=int)
-    parser.add_argument("--ff_widths", nargs=2, type=int)
+    for key in ("lr", "final_lr", "warmup_fraction", "weight_decay", "grad_clip"):
+        parser.add_argument("--" + key, type=float)
+    parser.add_argument("--ff_widths", nargs="+", type=int)
+    parser.add_argument("--shallow_gate", action="store_true", help="Enable instruction-gated multi-scale shallow fusion (V2)")
+    parser.add_argument("--aug_profile", choices=["v1", "v2"], default="v1", help="Online Clean augmentation strength")
     parser.add_argument("--steps", type=int, help="Override the exposure-derived total for a short run")
     parser.add_argument("--stop_after_step", type=int, help="Save and stop early, preserving the full LR trajectory")
     parser.add_argument("--run_name", help="Directory basename under output_dir/training; defaults to the mode")
@@ -42,6 +47,14 @@ def options():
     for key in hp:
         if getattr(args, key, None) is not None:
             hp[key] = getattr(args, key)
+    # Record V2-only architecture/augmentation fields in hp only when non-default to keep V1 resume contracts exact.
+    v2_defaults = dict(model_width=192, num_blocks=2, refiner_layers=2, shallow_dim=192, shallow_gate=False, aug_profile="v1")
+    for key, default in v2_defaults.items():
+        val = getattr(args, key, None)
+        if val is not None and val != default:
+            hp[key] = val
+    if hp.get("shallow_gate") and "shallow_dim" not in hp:
+        hp["shallow_dim"] = 192
     return args, cfg, hp
 
 
@@ -96,7 +109,8 @@ def train(args, cfg, hp, rank, world, device, out):
     paths = cfg["paths"]
     background = args.external_bg_dir or paths["external_bg_dir"]
     cache = args.feature_cache_dir or paths["feature_cache_dir"]
-    stream = CleanStream(paths["prepared_dir"], background)
+    aug_profile = hp.get("aug_profile", "v1")
+    stream = CleanStream(paths["prepared_dir"], background, aug_profile=aug_profile)
     tasks = stream.tasks
     if not tasks or len(tasks) != hp["expected_tasks"]:
         raise ValueError(f"Prepared training data contains {len(tasks)} tasks, expected {hp['expected_tasks']}: {tasks}")
@@ -117,7 +131,16 @@ def train(args, cfg, hp, rank, world, device, out):
     contract.update(tasks=tasks, steps=steps, manifest_sha256=data_hash,
                     frozen_assets_sha256=assets, external_textures_sha256=bg_hash)
     torch.manual_seed(hp["seed"])
-    head = MultiTaskHead(hp["mode"], hp["refiner_channels"], hp["ff_widths"]).to(device)
+    head = MultiTaskHead(
+        hp["mode"],
+        hp["refiner_channels"],
+        hp["ff_widths"],
+        model_width=hp.get("model_width", 192),
+        num_blocks=hp.get("num_blocks", 2),
+        refiner_layers=hp.get("refiner_layers", 2),
+        shallow_gate=hp.get("shallow_gate", False),
+        shallow_dim=hp.get("shallow_dim", 192),
+    ).to(device)
     if args.init_head:
         head.load_state_dict(torch.load(args.init_head, weights_only=True, map_location="cpu")["model"], strict=True)
     ddp = DistributedDataParallel(head, device_ids=[device.index])
@@ -144,7 +167,8 @@ def train(args, cfg, hp, rank, world, device, out):
         del checkpoint
     elif (out / "latest.json").exists():
         raise FileExistsError("This run already contains a checkpoint; set --resume or change --run_name")
-    sampler = BalancedBatches(stream.indices, batch, rank, world, hp["seed"], start, end)
+    sampler = BalancedBatches(stream.indices, batch, rank, world, hp["seed"], start, end,
+                              dynamic_aug=(aug_profile == "v2"))
     loader = DataLoader(stream, batch_sampler=sampler, collate_fn=samples_as_list, num_workers=args.workers,
                         multiprocessing_context="spawn" if args.workers else None)
     before = state_digest(head)

@@ -57,11 +57,16 @@ case "$PRESET" in
     : "${EXTERNAL_BG_DIR:?Set EXTERNAL_BG_DIR to a natural texture/image directory (e.g., DTD or COCO)}"
     ARGS=(--mode M1+ --expected_tasks "$EXPECTED_TASKS" --global_batch "$GBATCH" --workers "$WORKERS" --refiner_channels 96 --ff_widths 1536 1536 --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_wide_bg)
     ;;
+  v2)
+    : "${EXTERNAL_BG_DIR:?Set EXTERNAL_BG_DIR to a natural texture/image directory (e.g., external_bg)}"
+    EXP_TASK="${EXPOSURES_PER_TASK:-11520}"
+    ARGS=(--mode M1+ --expected_tasks "$EXPECTED_TASKS" --exposures_per_task "$EXP_TASK" --global_batch "$GBATCH" --workers "$WORKERS" --model_width 384 --num_blocks 4 --ff_widths 1536 --refiner_channels 128 --refiner_layers 3 --shallow_gate --shallow_dim 192 --aug_profile v2 --lr 0.0003 --final_lr 0.000015 --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_v2)
+    ;;
   ablation_b0)
     ARGS=(--mode B0+ --expected_tasks "$EXPECTED_TASKS" --global_batch "$GBATCH" --workers "$WORKERS" --run_name mt_b0_50t_base)
     ;;
   *)
-    echo "Unknown preset: $PRESET (choose: baseline | bg | wide | wide_bg | ablation_b0)" >&2
+    echo "Unknown preset: $PRESET (choose: baseline | bg | wide | wide_bg | v2 | ablation_b0)" >&2
     exit 2
     ;;
 esac

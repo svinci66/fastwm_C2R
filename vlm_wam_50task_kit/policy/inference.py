@@ -44,8 +44,17 @@ def load_head(mode, device, checkpoint=None):
     config = payload.get("config", {})
     if config.get("mode", arch) != arch:
         raise ValueError(f"Checkpoint mode is incompatible with {mode}")
-    head = MultiTaskHead(arch, config.get("refiner_channels", 32 if single else 64),
-                         config.get("ff_widths"), single_task=single)
+    head = MultiTaskHead(
+        arch,
+        config.get("refiner_channels", 32 if single else 64),
+        config.get("ff_widths"),
+        single_task=single,
+        model_width=config.get("model_width", 192),
+        num_blocks=config.get("num_blocks", 2),
+        refiner_layers=config.get("refiner_layers", 2),
+        shallow_gate=config.get("shallow_gate", False),
+        shallow_dim=config.get("shallow_dim", 192),
+    )
     head.load_state_dict(payload["model"], strict=True)
     if entry and (sum(p.numel() for p in head.parameters()) != entry["parameters"]
                   or payload["step"] != entry["step"]):

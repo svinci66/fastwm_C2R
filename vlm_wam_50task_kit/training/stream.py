@@ -9,9 +9,10 @@ from data_tools.frames import load_sample, records
 
 
 class CleanStream:
-    def __init__(self, root, background=None):
+    def __init__(self, root, background=None, aug_profile="v1"):
         self.root = Path(root)
         self.background = background
+        self.aug_profile = aug_profile
         self.rows = records(self.root, split="train")
         grouped = defaultdict(list)
         for i, row in enumerate(self.rows):
@@ -22,15 +23,19 @@ class CleanStream:
         self.indices = [grouped[task] for task in self.tasks]
 
     def __getitem__(self, item):
-        index, variant = item
-        sample = load_sample(self.root, self.rows[index], variant, self.background)
+        if len(item) == 3:
+            index, variant, aug_epoch = item
+        else:
+            index, variant = item
+            aug_epoch = 0
+        sample = load_sample(self.root, self.rows[index], variant, self.background, self.aug_profile, aug_epoch)
         sample["variant"] = variant
         return sample
 
 
 class BalancedBatches:
     """Shuffle each per-task pool without replacement and shard the same global batch on all ranks."""
-    def __init__(self, indices, batch, rank, world, seed, start, end):
+    def __init__(self, indices, batch, rank, world, seed, start, end, dynamic_aug=False):
         if not indices or batch % 4 or batch % world:
             raise ValueError("Global batch must divide evenly across ranks and contain 25% identities")
         self.indices = indices
@@ -41,6 +46,7 @@ class BalancedBatches:
         self.seed = seed
         self.start = start
         self.end = end
+        self.dynamic_aug = bool(dynamic_aug)
         self.task_order = np.random.default_rng(seed).permutation(self.count)
 
     @lru_cache(maxsize=256)
@@ -60,8 +66,10 @@ class BalancedBatches:
         position = int(self.permutation(task, kind, epoch, size)[offset])
         if kind:
             row, variant = divmod(position, 3)
+            if self.dynamic_aug:
+                return pool[row], variant + 1, int(epoch)
             return pool[row], variant + 1
-        return pool[position], 0
+        return (pool[position], 0, 0) if self.dynamic_aug else (pool[position], 0)
 
     def __len__(self):
         return self.end - self.start

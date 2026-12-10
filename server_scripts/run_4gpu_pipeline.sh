@@ -31,13 +31,15 @@ export VLM_WAM_MEM_CLEAN_CACHE="${VLM_WAM_MEM_CLEAN_CACHE:-1}"
 export DATA_WORKERS="${DATA_WORKERS:-4}"
 
 case "$PRESET" in
-  baseline)    RUN_NAME="mt_m1_50t_base";    EVAL_MODE="MT-M1+" ;;
-  bg)          RUN_NAME="mt_m1_50t_bg";      EVAL_MODE="MT-M1+" ;;
-  wide)        RUN_NAME="mt_m1_50t_wide";    EVAL_MODE="MT-M1+" ;;
-  wide_bg)     RUN_NAME="mt_m1_50t_wide_bg"; EVAL_MODE="MT-M1+" ;;
-  ablation_b0) RUN_NAME="mt_b0_50t_base";    EVAL_MODE="MT-B0+" ;;
+  baseline)    RUN_NAME="mt_m1_50t_base";    EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760 ;;
+  bg)          RUN_NAME="mt_m1_50t_bg";      EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760 ;;
+  wide)        RUN_NAME="mt_m1_50t_wide";    EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760 ;;
+  wide_bg)     RUN_NAME="mt_m1_50t_wide_bg"; EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760 ;;
+  v2)          RUN_NAME="mt_m1_50t_v2";      EVAL_MODE="MT-M1+"; DEFAULT_EXP=11520 ;;
+  ablation_b0) RUN_NAME="mt_b0_50t_base";    EVAL_MODE="MT-B0+"; DEFAULT_EXP=5760 ;;
   *) echo "Unknown PRESET=$PRESET" >&2; exit 2 ;;
 esac
+export EXPOSURES_PER_TASK="${EXPOSURES_PER_TASK:-$DEFAULT_EXP}"
 
 echo "===================================================================="
 echo "VLM-WAM 50-Task Pipeline | PRESET=$PRESET | RUN_NAME=$RUN_NAME"
@@ -50,7 +52,7 @@ python3 "$SCRIPT_DIR/bootstrap_container.py"
 # shellcheck disable=SC1090
 source "$WORK_DIR/activate.sh"
 
-if [[ "$PRESET" == "wide_bg" || "$PRESET" == "bg" ]]; then
+if [[ "$PRESET" == "wide_bg" || "$PRESET" == "bg" || "$PRESET" == "v2" ]]; then
   export EXTERNAL_BG_DIR="${EXTERNAL_BG_DIR:-$WORK_DIR/assets/external_bg}"
   echo -e "\n>>> [Stage 1.5/5] Preparing Curated Natural Texture Bank ($EXTERNAL_BG_DIR)"
   "$VLM_WAM_FASTWAM_PYTHON" -B "$SCRIPT_DIR/prepare_external_bg.py"
@@ -78,7 +80,7 @@ print(len(tasks))
 PY
 )"
 export EXPECTED_TASKS="$ELIGIBLE_TASKS"
-FINAL_STEP=$((ELIGIBLE_TASKS * 5760 / GLOBAL_BATCH))
+FINAL_STEP=$((ELIGIBLE_TASKS * EXPOSURES_PER_TASK / GLOBAL_BATCH))
 CKPT_DIR="$WORK_DIR/runs/training/$RUN_NAME"
 FINAL_CKPT="$(printf "%s/checkpoints/step_%06d.pt" "$CKPT_DIR" "$FINAL_STEP")"
 

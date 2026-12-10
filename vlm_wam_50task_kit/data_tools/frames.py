@@ -104,18 +104,38 @@ def texture_files(path):
     return files
 
 
-@lru_cache(maxsize=8)
-def scene_for(seed, split, variant, xy, wrists, background):
-    scene = Scene(seed, split, variant, np.asarray(xy), [np.asarray(p) for p in wrists])
+def _load_texture(path, rng=None):
+    with Image.open(path) as image:
+        arr = np.asarray(image.convert("RGB").resize((ATLAS, ATLAS), Image.Resampling.BILINEAR))
+    if rng is not None:
+        k = int(rng.integers(0, 4))
+        if k:
+            arr = np.rot90(arr, k)
+        if rng.random() < 0.5:
+            arr = arr[:, ::-1]
+        arr = np.ascontiguousarray(arr)
+    return arr
+
+
+@lru_cache(maxsize=16)
+def scene_for(seed, split, variant, xy, wrists, background, aug_profile="v1", aug_epoch=0):
+    eff_seed = seed + 1000003 * aug_epoch if aug_profile == "v2" else seed
+    scene = Scene(eff_seed, split, variant, np.asarray(xy), [np.asarray(p) for p in wrists], aug_profile=aug_profile)
     if background:
         paths = texture_files(background)
-        index = np.random.default_rng([seed, int(split == "holdout"), variant]).integers(len(paths))
-        with Image.open(paths[index]) as image:
-            scene.table_tex = np.asarray(image.convert("RGB").resize((ATLAS, ATLAS), Image.Resampling.BILINEAR))
+        if aug_profile == "v2":
+            rng = np.random.default_rng([eff_seed, int(split == "holdout"), variant, 918273])
+            if rng.random() < 0.80:
+                scene.table_tex = _load_texture(paths[int(rng.integers(len(paths)))], rng)
+            if rng.random() < 0.80:
+                scene.wall_tex = _load_texture(paths[int(rng.integers(len(paths)))], rng)
+        else:
+            index = np.random.default_rng([seed, int(split == "holdout"), variant]).integers(len(paths))
+            scene.table_tex = _load_texture(paths[index])
     return scene
 
 
-def load_sample(prepared_root, row, variant=0, external_bg_dir=None):
+def load_sample(prepared_root, row, variant=0, external_bg_dir=None, aug_profile="v1", aug_epoch=0):
     if variant not in (0, 1, 2, 3):
         raise ValueError("Variants 0 through 3 represent identity and three augmented copies")
     with np.load(Path(prepared_root) / row["file"], allow_pickle=False) as frame:
@@ -124,7 +144,8 @@ def load_sample(prepared_root, row, variant=0, external_bg_dir=None):
         views = clean
         if variant:
             scene = scene_for(row["scene_seed"], row["split"], variant, tuple(row["target_xy"]),
-                              tuple(map(tuple, row["wrist_xy"])), str(external_bg_dir or ""))
+                              tuple(map(tuple, row["wrist_xy"])), str(external_bg_dir or ""),
+                              aug_profile, int(aug_epoch) if aug_profile == "v2" else 0)
             views = np.stack([scene.render(*args)[0] for args in zip(clean, labels, frame["K"], frame["extrinsic"])])
         return {"clean": clean, "views": views, "foreground": foreground_grid(labels),
                 "state": frame["state"], "instruction": row["instruction"]}

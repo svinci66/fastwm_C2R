@@ -64,13 +64,13 @@ class Solid:
     face_lengths: np.ndarray
 
 
-def solid(rng, x, y):
-    radius = float(rng.uniform(.026,.057))
+def solid(rng, x, y, tall=False):
+    radius = float(rng.uniform(.024, .068) if tall else rng.uniform(.026, .057))
     sides = int(rng.choice([4,5,6,8,12]))
     theta = rng.uniform(0,2*np.pi) + np.arange(sides)*2*np.pi/sides
     rx, ry = radius, radius*rng.uniform(.50,1.10)
     xy = np.stack([rx*np.cos(theta),ry*np.sin(theta)],1)
-    height = rng.uniform(.018,.073)
+    height = rng.uniform(.020, .115) if tall else rng.uniform(.018, .073)
     profile = rng.choice(["cap","knob","taper","double"])
     if profile == "cap": levels = [(0,.86),(.16,1),(.72,1),(.72,.94),(1,.82)]
     elif profile == "knob": levels = [(0,.94),(.22,1),(.24,.58),(.92,.58),(1,.45)]
@@ -108,10 +108,10 @@ def camera_geometry(K, extr):
     return origin, rays
 
 
-def map_for_plane(origin, rays, axis, position, dims):
+def map_for_plane(origin, rays, axis, position, dims, metres_per_tile=METRES_PER_TILE):
     with np.errstate(divide="ignore",invalid="ignore",over="ignore"):
         distance=(position-origin[axis])/rays[:,:,axis]
-        vals=[np.remainder((origin[d]+rays[:,:,d]*distance)*ATLAS/METRES_PER_TILE+ATLAS/2,ATLAS) for d in dims]
+        vals=[np.remainder((origin[d]+rays[:,:,d]*distance)*ATLAS/metres_per_tile+ATLAS/2,ATLAS) for d in dims]
     return tuple(np.nan_to_num(v.astype("f"),copy=False) for v in vals)
 
 
@@ -137,33 +137,78 @@ def bulb_lut(rng):
     return np.ascontiguousarray(np.rint(np.clip(arr*255,0,255)).astype("uint8").reshape(1,256,3))
 
 
+def bulb_lut_v2(rng):
+    extreme = bool(rng.random() < 0.15)
+    if extreme:
+        exposure = rng.uniform(0.50, 1.48)
+        gains = 1.0 + rng.uniform(-0.28, 0.28, 3)
+        contrast = rng.uniform(0.70, 1.35)
+        gamma = rng.uniform(0.68, 1.35)
+    else:
+        exposure = rng.uniform(0.68, 1.32)
+        gains = 1.0 + rng.uniform(-0.18, 0.18, 3)
+        contrast = rng.uniform(0.80, 1.24)
+        gamma = rng.uniform(0.78, 1.24)
+    levels = np.arange(256, dtype=float)[:, None] / 255.0
+    arr = ((levels ** gamma - 0.5) * contrast + 0.5) * exposure * gains
+    return np.ascontiguousarray(np.rint(np.clip(arr * 255.0, 0, 255)).astype("uint8").reshape(1, 256, 3))
+
+
+def lighting_ramp_v2(rng):
+    xn = (X / max(W - 1, 1)) * 2.0 - 1.0
+    yn = (Y / max(H - 1, 1)) * 2.0 - 1.0
+    angle = rng.uniform(0.0, 2.0 * np.pi)
+    slope = rng.uniform(-0.18, 0.18)
+    ramp = 1.0 + slope * (xn * np.cos(angle) + yn * np.sin(angle))
+    if rng.random() < 0.5:
+        cx, cy = rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8)
+        sigma = rng.uniform(0.55, 1.25)
+        spot = rng.uniform(-0.22, 0.24)
+        ramp = ramp + spot * np.exp(-((xn - cx) ** 2 + (yn - cy) ** 2) / (2.0 * sigma * sigma))
+    return np.clip(ramp, 0.72, 1.28).astype(np.float32)[:, :, None]
+
+
 class Scene:
-    def __init__(self, ep, split, variant, target_xy, wrist_xy):
+    def __init__(self, ep, split, variant, target_xy, wrist_xy, aug_profile="v1"):
         seed=[213217,0 if split=="train" else 703,ep,variant]
         rng=np.random.default_rng(seed)
+        self.aug_profile = aug_profile
         self.family=FAMILIES[(ep*3+(variant-1))%len(FAMILIES)]
         self.wall_family=FAMILIES[(ep+variant*2+1)%len(FAMILIES)]
         self.table_tex=material(rng,self.family, bool((ep+variant)%2))
         self.wall_tex=material(rng,self.wall_family, bool((ep+variant+1)%2))
-        self.lut=bulb_lut(rng)
-        self.paint_wall=variant==2 or (variant==3 and ep%2==0)
+        self.metres_per_tile = METRES_PER_TILE
+        self.wall_metres_per_tile = METRES_PER_TILE
+        self.light_ramp = None
+        if aug_profile == "v2":
+            self.lut = bulb_lut_v2(rng)
+            self.light_ramp = lighting_ramp_v2(rng)
+            self.paint_wall = bool(rng.random() < 0.85)
+            self.metres_per_tile = float(rng.uniform(0.35, 1.05))
+            self.wall_metres_per_tile = float(rng.uniform(0.45, 1.20))
+        else:
+            self.lut=bulb_lut(rng)
+            self.paint_wall=variant==2 or (variant==3 and ep%2==0)
         self.solids=[]
         positions = []
         angle = rng.uniform(0,2*np.pi)
         # Deliberately place geometries in the target neighbourhood and in each
         # wrist's initial visible workspace, fixed in world coordinates across time.
-        n_near = int(rng.integers(3,6))
+        n_near = int(rng.integers(3, 7 if aug_profile == "v2" else 6))
         for i in range(n_near):
             a = angle+2*np.pi*i/n_near; r=rng.uniform(.043,.125)
             positions.append(target_xy+r*np.array([np.cos(a),np.sin(a)]))
+        n_wrist = 4 if aug_profile == "v2" else 3
         for xy in wrist_xy:
-            for _ in range(3):
+            for _ in range(n_wrist):
                 positions.append(xy+rng.uniform(-.075,.075,2))
-        for _ in range(int(rng.integers(6,11))):
+        n_table = int(rng.integers(8, 15)) if aug_profile == "v2" else int(rng.integers(6, 11))
+        for _ in range(n_table):
             positions.append(rng.uniform([-.39,-.28],[.39,.29]))
+        tall = aug_profile == "v2"
         for xy in positions:
             x,y=np.clip(xy,[-.54,-.30],[.54,.29])
-            self.solids.append(solid(rng,x,y))
+            self.solids.append(solid(rng,x,y,tall=tall))
 
     def render(self, rgb, labels, K, extr):
         table=labels==TABLE
@@ -172,10 +217,10 @@ class Scene:
         foreground=(labels==ROBOT)|(labels==TASK_OBJECT)
         assert not np.any(paint & foreground)
         origin,rays=camera_geometry(np.asarray(K,np.float32),np.asarray(extr,np.float32))
-        maps=map_for_plane(origin,rays,2,TABLE_Z,(0,1))
+        maps=map_for_plane(origin,rays,2,TABLE_Z,(0,1),self.metres_per_tile)
         replacement=cv2.remap(self.table_tex,*maps,cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
         if self.paint_wall and np.any(wall):
-            wmaps=map_for_plane(origin,rays,1,WALL_Y,(0,2))
+            wmaps=map_for_plane(origin,rays,1,WALL_Y,(0,2),self.wall_metres_per_tile)
             wallpix=cv2.remap(self.wall_tex,*wmaps,cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
             replacement[wall]=wallpix[wall]
         # Draw visible polygons back-to-front. The real clean actors are composited
@@ -217,7 +262,11 @@ class Scene:
         image[paint]=replacement[paint]
         assert np.array_equal(image[~paint],rgb[~paint])
         image=cv2.LUT(image,self.lut)
-        fg_error=np.any(image!=cv2.LUT(rgb,self.lut),axis=-1)&foreground
+        ref_fg = cv2.LUT(rgb,self.lut)
+        if self.light_ramp is not None:
+            image = np.clip(np.rint(image.astype(np.float32) * self.light_ramp), 0, 255).astype(np.uint8)
+            ref_fg = np.clip(np.rint(ref_fg.astype(np.float32) * self.light_ramp), 0, 255).astype(np.uint8)
+        fg_error=np.any(image!=ref_fg,axis=-1)&foreground
         assert not np.any(fg_error)
         # This tests assignment coverage, without falsely counting a colour
         # coincidence with the original table as an unmodified pixel.
