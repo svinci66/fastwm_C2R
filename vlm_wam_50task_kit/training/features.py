@@ -12,7 +12,7 @@ import torch
 from PIL import __version__ as pillow_version
 
 from policy.encoders import encode_wan, load_vae
-from policy.qwen_process import FEATURE_SHAPES, QwenProcess
+from policy.qwen_process import QwenProcess, shapes_for_blocks
 
 
 def file_digest(path):
@@ -40,10 +40,13 @@ def asset_digests(paths, mode):
 
 
 class FrozenFeatures(ExitStack):
-    def __init__(self, paths, python, mode, device, identity, cache_dir):
+    def __init__(self, paths, python, mode, device, identity, cache_dir, dual_shallow=False):
         super().__init__()
         self.mode, self.device = mode, device
         self.cache = cache_dir
+        self.dual_shallow = bool(dual_shallow and mode == "M1+")
+        self.shallow_blocks = (5, 2) if self.dual_shallow else (5,)
+        self.qwen_shapes = shapes_for_blocks(self.shallow_blocks)
         self.mem_clean = os.environ.get("VLM_WAM_MEM_CLEAN_CACHE", "0") == "1"
         self.qwen_batch = max(1, int(os.environ.get("VLM_WAM_QWEN_BATCH", "1")))
         self._clean_ram = {}
@@ -53,12 +56,15 @@ class FrozenFeatures(ExitStack):
         if any(p.requires_grad for p in self.vae.parameters()):
             raise RuntimeError("The Wan VAE must be frozen")
         if mode == "M1+":
-            self.qwen = self.enter_context(QwenProcess(python, paths["qwen_dir"], device))
+            self.qwen = self.enter_context(QwenProcess(python, paths["qwen_dir"], device, shallow_blocks=self.shallow_blocks))
         # Include preprocessing, model identity and effective numerical runtime in cache namespaces.
-        self.identity = digest_object(dict(assets=identity, torch=str(torch.__version__), pillow=pillow_version,
+        id_payload = dict(assets=identity, torch=str(torch.__version__), pillow=pillow_version,
             vae_implementation=file_digest(inspect.getfile(type(self.vae))),
             device=torch.cuda.get_device_name(device), encoder=file_digest(Path(__file__).parents[1] / "policy" / "encoders.py"),
-            qwen_runtime={k: self.qwen.metrics[k] for k in ("torch", "transformers")} if self.qwen else None))
+            qwen_runtime={k: self.qwen.metrics[k] for k in ("torch", "transformers")} if self.qwen else None)
+        if self.dual_shallow:
+            id_payload["shallow_blocks"] = list(self.shallow_blocks)
+        self.identity = digest_object(id_payload)
 
     def cached(self, name, image, prompt, compute):
         if self.cache is None:
@@ -66,7 +72,7 @@ class FrozenFeatures(ExitStack):
         key = hashlib.sha256(np.ascontiguousarray(image)).hexdigest()
         key = digest_object((self.identity, name, key, prompt))
         dest = Path(self.cache) / key[:2] / (key + ".npz")
-        shapes = FEATURE_SHAPES if name == "qwen" else ((48, 1, 24, 20),)
+        shapes = self.qwen_shapes if name == "qwen" else ((48, 1, 24, 20),)
         if dest.is_file():
             with np.load(dest, allow_pickle=False) as data:
                 values = [data[str(i)] for i in range(len(shapes))]
@@ -113,8 +119,8 @@ class FrozenFeatures(ExitStack):
                 dest = Path(self.cache) / key[:2] / (key + ".npz")
                 if dest.is_file():
                     with np.load(dest, allow_pickle=False) as data:
-                        values = [data[str(i)] for i in range(len(FEATURE_SHAPES))]
-                    for bits, shape in zip(values, FEATURE_SHAPES, strict=True):
+                        values = [data[str(i)] for i in range(len(self.qwen_shapes))]
+                    for bits, shape in zip(values, self.qwen_shapes, strict=True):
                         if bits.dtype != np.uint16 or bits.shape != shape:
                             raise ValueError(f"Invalid cached tensor: {dest.name}")
                     self.counts["cache_hits"] += 1
@@ -140,7 +146,7 @@ class FrozenFeatures(ExitStack):
         return results
 
     def batch(self, samples):
-        targets, masks, inputs, details = [], [], [], []
+        targets, masks, inputs, details, early_details = [], [], [], [], []
         with torch.no_grad():
             for sample in samples:
                 target = self.latent(sample["clean"])
@@ -148,11 +154,18 @@ class FrozenFeatures(ExitStack):
                 masks.append(torch.from_numpy(sample["foreground"]))
             if self.qwen is not None:
                 pairs = [(s["views"], s["instruction"]) for s in samples]
-                for q, shallow in self._qwen_batch_cached(pairs):
-                    inputs.append(q)
-                    details.append(shallow)
+                for feats in self._qwen_batch_cached(pairs):
+                    inputs.append(feats[0])
+                    details.append(feats[1])
+                    if self.dual_shallow:
+                        early_details.append(feats[2])
             else:
                 for sample, target in zip(samples, targets, strict=True):
                     inputs.append(self.latent(sample["views"], augmented=True) if sample["variant"] else target)
-            frozen = {"q": torch.stack(inputs), "shallow": torch.stack(details)} if details else {"z": torch.stack(inputs)}
+            if details:
+                frozen = {"q": torch.stack(inputs), "shallow": torch.stack(details)}
+                if early_details:
+                    frozen["shallow_early"] = torch.stack(early_details)
+            else:
+                frozen = {"z": torch.stack(inputs)}
             return frozen, torch.stack(targets), torch.stack(masks).to(self.device)

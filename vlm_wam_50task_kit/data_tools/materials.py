@@ -154,6 +154,25 @@ def bulb_lut_v2(rng):
     return np.ascontiguousarray(np.rint(np.clip(arr * 255.0, 0, 255)).astype("uint8").reshape(1, 256, 3))
 
 
+def bulb_lut_v3(rng):
+    # Calibrated against RoboTwin crazy_random_light_rate=0.02 (2x safety margin = 4%)
+    # to avoid washing out low-contrast/wall-adjacent targets (e.g. open_microwave, grab_roller).
+    extreme = bool(rng.random() < 0.04)
+    if extreme:
+        exposure = rng.uniform(0.55, 1.42)
+        gains = 1.0 + rng.uniform(-0.25, 0.25, 3)
+        contrast = rng.uniform(0.74, 1.30)
+        gamma = rng.uniform(0.72, 1.30)
+    else:
+        exposure = rng.uniform(0.72, 1.28)
+        gains = 1.0 + rng.uniform(-0.16, 0.16, 3)
+        contrast = rng.uniform(0.82, 1.22)
+        gamma = rng.uniform(0.80, 1.22)
+    levels = np.arange(256, dtype=float)[:, None] / 255.0
+    arr = ((levels ** gamma - 0.5) * contrast + 0.5) * exposure * gains
+    return np.ascontiguousarray(np.rint(np.clip(arr * 255.0, 0, 255)).astype("uint8").reshape(1, 256, 3))
+
+
 def lighting_ramp_v2(rng):
     xn = (X / max(W - 1, 1)) * 2.0 - 1.0
     yn = (Y / max(H - 1, 1)) * 2.0 - 1.0
@@ -168,6 +187,22 @@ def lighting_ramp_v2(rng):
     return np.clip(ramp, 0.72, 1.28).astype(np.float32)[:, :, None]
 
 
+def lighting_ramp_v3(rng):
+    if rng.random() >= 0.70:
+        return None
+    xn = (X / max(W - 1, 1)) * 2.0 - 1.0
+    yn = (Y / max(H - 1, 1)) * 2.0 - 1.0
+    angle = rng.uniform(0.0, 2.0 * np.pi)
+    slope = rng.uniform(-0.14, 0.14)
+    ramp = 1.0 + slope * (xn * np.cos(angle) + yn * np.sin(angle))
+    if rng.random() < 0.40:
+        cx, cy = rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8)
+        sigma = rng.uniform(0.60, 1.30)
+        spot = rng.uniform(-0.18, 0.18)
+        ramp = ramp + spot * np.exp(-((xn - cx) ** 2 + (yn - cy) ** 2) / (2.0 * sigma * sigma))
+    return np.clip(ramp, 0.78, 1.22).astype(np.float32)[:, :, None]
+
+
 class Scene:
     def __init__(self, ep, split, variant, target_xy, wrist_xy, aug_profile="v1"):
         seed=[213217,0 if split=="train" else 703,ep,variant]
@@ -180,7 +215,14 @@ class Scene:
         self.metres_per_tile = METRES_PER_TILE
         self.wall_metres_per_tile = METRES_PER_TILE
         self.light_ramp = None
-        if aug_profile == "v2":
+        is_modern = aug_profile in ("v2", "v3")
+        if aug_profile == "v3":
+            self.lut = bulb_lut_v3(rng)
+            self.light_ramp = lighting_ramp_v3(rng)
+            self.paint_wall = bool(rng.random() < 0.75)
+            self.metres_per_tile = float(rng.uniform(0.35, 1.05))
+            self.wall_metres_per_tile = float(rng.uniform(0.50, 1.25))
+        elif aug_profile == "v2":
             self.lut = bulb_lut_v2(rng)
             self.light_ramp = lighting_ramp_v2(rng)
             self.paint_wall = bool(rng.random() < 0.85)
@@ -194,18 +236,18 @@ class Scene:
         angle = rng.uniform(0,2*np.pi)
         # Deliberately place geometries in the target neighbourhood and in each
         # wrist's initial visible workspace, fixed in world coordinates across time.
-        n_near = int(rng.integers(3, 7 if aug_profile == "v2" else 6))
+        n_near = int(rng.integers(3, 7 if is_modern else 6))
         for i in range(n_near):
             a = angle+2*np.pi*i/n_near; r=rng.uniform(.043,.125)
             positions.append(target_xy+r*np.array([np.cos(a),np.sin(a)]))
-        n_wrist = 4 if aug_profile == "v2" else 3
+        n_wrist = 4 if is_modern else 3
         for xy in wrist_xy:
             for _ in range(n_wrist):
                 positions.append(xy+rng.uniform(-.075,.075,2))
-        n_table = int(rng.integers(8, 15)) if aug_profile == "v2" else int(rng.integers(6, 11))
+        n_table = int(rng.integers(8, 15)) if is_modern else int(rng.integers(6, 11))
         for _ in range(n_table):
             positions.append(rng.uniform([-.39,-.28],[.39,.29]))
-        tall = aug_profile == "v2"
+        tall = is_modern
         for xy in positions:
             x,y=np.clip(xy,[-.54,-.30],[.54,.29])
             self.solids.append(solid(rng,x,y,tall=tall))

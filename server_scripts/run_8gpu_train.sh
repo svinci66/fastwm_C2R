@@ -62,11 +62,21 @@ case "$PRESET" in
     EXP_TASK="${EXPOSURES_PER_TASK:-11520}"
     ARGS=(--mode M1+ --expected_tasks "$EXPECTED_TASKS" --exposures_per_task "$EXP_TASK" --global_batch "$GBATCH" --workers "$WORKERS" --model_width 384 --num_blocks 4 --ff_widths 1536 --refiner_channels 128 --refiner_layers 3 --shallow_gate --shallow_dim 192 --aug_profile v2 --lr 0.0003 --final_lr 0.000015 --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_v2)
     ;;
+  v3)
+    : "${EXTERNAL_BG_DIR:?Set EXTERNAL_BG_DIR to a natural texture/image directory (e.g., external_bg)}"
+    EXP_TASK="${EXPOSURES_PER_TASK:-14400}"
+    ARGS=(--mode M1+ --expected_tasks "$EXPECTED_TASKS" --exposures_per_task "$EXP_TASK" --global_batch "$GBATCH" --workers "$WORKERS" --model_width 384 --num_blocks 4 --ff_widths 1536 --refiner_channels 128 --refiner_layers 3 --shallow_gate --spatial_gate --dual_shallow --shallow_dim 192 --gate_loss_weight 0.05 --gate_pos_weight 2.0 --ema_decay 0.999 --aug_profile v3 --lr 0.0003 --final_lr 0.000015 --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_m1_50t_v3)
+    ;;
   ablation_b0)
     ARGS=(--mode B0+ --expected_tasks "$EXPECTED_TASKS" --global_batch "$GBATCH" --workers "$WORKERS" --run_name mt_b0_50t_base)
     ;;
+  ablation_b0_v3)
+    : "${EXTERNAL_BG_DIR:?Set EXTERNAL_BG_DIR to a natural texture/image directory (e.g., external_bg)}"
+    EXP_TASK="${EXPOSURES_PER_TASK:-14400}"
+    ARGS=(--mode B0+ --expected_tasks "$EXPECTED_TASKS" --exposures_per_task "$EXP_TASK" --global_batch "$GBATCH" --workers "$WORKERS" --model_width 384 --num_blocks 4 --ff_widths 1536 --refiner_channels 128 --refiner_layers 3 --ema_decay 0.999 --aug_profile v3 --lr 0.0003 --final_lr 0.000015 --external_bg_dir "$EXTERNAL_BG_DIR" --run_name mt_b0_50t_v3)
+    ;;
   *)
-    echo "Unknown preset: $PRESET (choose: baseline | bg | wide | wide_bg | v2 | ablation_b0)" >&2
+    echo "Unknown preset: $PRESET (choose: baseline | bg | wide | wide_bg | v2 | v3 | ablation_b0 | ablation_b0_v3)" >&2
     exit 2
     ;;
 esac

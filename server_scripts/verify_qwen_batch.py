@@ -31,7 +31,11 @@ def main() -> int:
         s = load_sample(prep, row, variant=i % 4)
         items.append((s["views"], s["instruction"]))
 
-    with QwenProcess(cfg["runtime"]["qwen_python"], cfg["paths"]["qwen_dir"], "cuda:0") as qp:
+    dual_shallow = os.environ.get("VLM_WAM_DUAL_SHALLOW", "0") == "1"
+    shallow_blocks = (5, 2) if dual_shallow else (5,)
+
+    with QwenProcess(cfg["runtime"]["qwen_python"], cfg["paths"]["qwen_dir"], "cuda:0",
+                     shallow_blocks=shallow_blocks) as qp:
         # Warmup once
         _ = qp(*items[0])
         torch.cuda.synchronize()
@@ -50,16 +54,18 @@ def main() -> int:
     max_sh_diff = 0.0
     min_top_cos = 1.0
     min_sh_cos = 1.0
-    for (t_s, sh_s), (t_b, sh_b) in zip(singles, batched, strict=True):
-        ts, tb = t_s.float(), t_b.float()
-        ss, sb = sh_s.float(), sh_b.float()
+    for s_tup, b_tup in zip(singles, batched, strict=True):
+        ts, tb = s_tup[0].float(), b_tup[0].float()
         max_top_diff = max(max_top_diff, float((ts - tb).abs().max().item()))
-        max_sh_diff = max(max_sh_diff, float((ss - sb).abs().max().item()))
         min_top_cos = min(min_top_cos, float(torch.nn.functional.cosine_similarity(ts.flatten()[None], tb.flatten()[None]).item()))
-        min_sh_cos = min(min_sh_cos, float(torch.nn.functional.cosine_similarity(ss.flatten()[None], sb.flatten()[None]).item()))
+        for sh_s, sh_b in zip(s_tup[1:], b_tup[1:], strict=True):
+            ss, sb = sh_s.float(), sh_b.float()
+            max_sh_diff = max(max_sh_diff, float((ss - sb).abs().max().item()))
+            min_sh_cos = min(min_sh_cos, float(torch.nn.functional.cosine_similarity(ss.flatten()[None], sb.flatten()[None]).item()))
 
     rep = dict(
         batch_size=bsz,
+        shallow_blocks=list(shallow_blocks),
         single_seconds=round(t_single, 3),
         batch_seconds=round(t_batch, 3),
         speedup=round(t_single / max(t_batch, 1e-6), 2),

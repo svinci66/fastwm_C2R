@@ -119,15 +119,17 @@ def _load_texture(path, rng=None):
 
 @lru_cache(maxsize=16)
 def scene_for(seed, split, variant, xy, wrists, background, aug_profile="v1", aug_epoch=0):
-    eff_seed = seed + 1000003 * aug_epoch if aug_profile == "v2" else seed
+    is_dynamic = aug_profile in ("v2", "v3")
+    eff_seed = seed + 1000003 * aug_epoch if is_dynamic else seed
     scene = Scene(eff_seed, split, variant, np.asarray(xy), [np.asarray(p) for p in wrists], aug_profile=aug_profile)
     if background:
         paths = texture_files(background)
-        if aug_profile == "v2":
+        if is_dynamic:
             rng = np.random.default_rng([eff_seed, int(split == "holdout"), variant, 918273])
+            wall_nat_prob = 0.65 if aug_profile == "v3" else 0.80
             if rng.random() < 0.80:
                 scene.table_tex = _load_texture(paths[int(rng.integers(len(paths)))], rng)
-            if rng.random() < 0.80:
+            if rng.random() < wall_nat_prob:
                 scene.wall_tex = _load_texture(paths[int(rng.integers(len(paths)))], rng)
         else:
             index = np.random.default_rng([seed, int(split == "holdout"), variant]).integers(len(paths))
@@ -145,7 +147,7 @@ def load_sample(prepared_root, row, variant=0, external_bg_dir=None, aug_profile
         if variant:
             scene = scene_for(row["scene_seed"], row["split"], variant, tuple(row["target_xy"]),
                               tuple(map(tuple, row["wrist_xy"])), str(external_bg_dir or ""),
-                              aug_profile, int(aug_epoch) if aug_profile == "v2" else 0)
+                              aug_profile, int(aug_epoch) if aug_profile in ("v2", "v3") else 0)
             views = np.stack([scene.render(*args)[0] for args in zip(clean, labels, frame["K"], frame["extrinsic"])])
         return {"clean": clean, "views": views, "foreground": foreground_grid(labels),
                 "state": frame["state"], "instruction": row["instruction"]}

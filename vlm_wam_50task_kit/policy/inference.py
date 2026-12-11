@@ -54,6 +54,8 @@ def load_head(mode, device, checkpoint=None):
         refiner_layers=config.get("refiner_layers", 2),
         shallow_gate=config.get("shallow_gate", False),
         shallow_dim=config.get("shallow_dim", 192),
+        spatial_gate=config.get("spatial_gate", False),
+        dual_shallow=config.get("dual_shallow", False),
     )
     head.load_state_dict(payload["model"], strict=True)
     if entry and (sum(p.numel() for p in head.parameters()) != entry["parameters"]
@@ -119,8 +121,10 @@ class FrozenPolicy:
                 torch.cuda.empty_cache()
             self.head = load_head(self.mode, self.device, self.checkpoint)
             if self.mode.endswith("M1+"):
-                self.qwen = self.stack.enter_context(QwenProcess(self.cfg["runtime"]["qwen_python"],
-                                                                 self.cfg["paths"]["qwen_dir"], self.device))
+                shallow_blocks = (5, 2) if getattr(self.head, "dual_shallow", False) else (5,)
+                self.qwen = self.stack.enter_context(
+                    QwenProcess(self.cfg["runtime"]["qwen_python"], self.cfg["paths"]["qwen_dir"],
+                                self.device, shallow_blocks=shallow_blocks))
             return self
         except BaseException:
             self.__exit__(*sys.exc_info())
@@ -150,6 +154,9 @@ class FrozenPolicy:
             if self.qwen is None:
                 z = native_encode(input_image, tiled=tiled)
                 inputs = dict(z=z)
+            elif getattr(self.head, "dual_shallow", False):
+                top, shallow, shallow_early = self.qwen(views, instruction)
+                inputs = dict(q=top.unsqueeze(0), shallow=shallow.unsqueeze(0), shallow_early=shallow_early.unsqueeze(0))
             else:
                 top, shallow = self.qwen(views, instruction)
                 inputs = dict(q=top.unsqueeze(0), shallow=shallow.unsqueeze(0))

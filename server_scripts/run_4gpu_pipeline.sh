@@ -32,12 +32,14 @@ export VLM_WAM_MEM_CLEAN_CACHE="${VLM_WAM_MEM_CLEAN_CACHE:-1}"
 export DATA_WORKERS="${DATA_WORKERS:-4}"
 
 case "$PRESET" in
-  baseline)    RUN_NAME="mt_m1_50t_base";    EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760 ;;
-  bg)          RUN_NAME="mt_m1_50t_bg";      EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760 ;;
-  wide)        RUN_NAME="mt_m1_50t_wide";    EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760 ;;
-  wide_bg)     RUN_NAME="mt_m1_50t_wide_bg"; EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760 ;;
-  v2)          RUN_NAME="mt_m1_50t_v2";      EVAL_MODE="MT-M1+"; DEFAULT_EXP=11520 ;;
-  ablation_b0) RUN_NAME="mt_b0_50t_base";    EVAL_MODE="MT-B0+"; DEFAULT_EXP=5760 ;;
+  baseline)       RUN_NAME="mt_m1_50t_base";    EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760  ;;
+  bg)             RUN_NAME="mt_m1_50t_bg";      EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760  ;;
+  wide)           RUN_NAME="mt_m1_50t_wide";    EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760  ;;
+  wide_bg)        RUN_NAME="mt_m1_50t_wide_bg"; EVAL_MODE="MT-M1+"; DEFAULT_EXP=5760  ;;
+  v2)             RUN_NAME="mt_m1_50t_v2";      EVAL_MODE="MT-M1+"; DEFAULT_EXP=11520 ;;
+  v3)             RUN_NAME="mt_m1_50t_v3";      EVAL_MODE="MT-M1+"; DEFAULT_EXP=14400 ;;
+  ablation_b0)    RUN_NAME="mt_b0_50t_base";    EVAL_MODE="MT-B0+"; DEFAULT_EXP=5760  ;;
+  ablation_b0_v3) RUN_NAME="mt_b0_50t_v3";      EVAL_MODE="MT-B0+"; DEFAULT_EXP=14400 ;;
   *) echo "Unknown PRESET=$PRESET" >&2; exit 2 ;;
 esac
 export EXPOSURES_PER_TASK="${EXPOSURES_PER_TASK:-$DEFAULT_EXP}"
@@ -53,7 +55,7 @@ python3 "$SCRIPT_DIR/bootstrap_container.py"
 # shellcheck disable=SC1090
 source "$WORK_DIR/activate.sh"
 
-if [[ "$PRESET" == "wide_bg" || "$PRESET" == "bg" || "$PRESET" == "v2" ]]; then
+if [[ "$PRESET" == "wide_bg" || "$PRESET" == "bg" || "$PRESET" == "v2" || "$PRESET" == "v3" || "$PRESET" == "ablation_b0_v3" ]]; then
   export EXTERNAL_BG_DIR="${EXTERNAL_BG_DIR:-$WORK_DIR/assets/external_bg}"
   echo -e "\n>>> [Stage 1.5/5] Preparing Curated Natural Texture Bank ($EXTERNAL_BG_DIR)"
   "$VLM_WAM_FASTWAM_PYTHON" -B "$SCRIPT_DIR/prepare_external_bg.py"
@@ -64,8 +66,10 @@ PROCS_PER_GPU="$PREPARE_PROCS_PER_GPU" bash "$SCRIPT_DIR/run_8gpu_prepare.sh"
 
 echo -e "\n>>> [Stage 3/5] Batched Qwen Parity & Speedup Check (batch=$VLM_WAM_QWEN_BATCH)"
 if [[ "$EVAL_MODE" == "MT-M1+" && "$VLM_WAM_QWEN_BATCH" -gt 1 ]]; then
-  if CUDA_VISIBLE_DEVICES=0 "$VLM_WAM_FASTWAM_PYTHON" -B "$SCRIPT_DIR/verify_qwen_batch.py"; then
-    echo "Using batched Qwen forward: VLM_WAM_QWEN_BATCH=$VLM_WAM_QWEN_BATCH"
+  QWEN_DUAL=0
+  if [[ "$PRESET" == "v3" ]]; then QWEN_DUAL=1; fi
+  if CUDA_VISIBLE_DEVICES=0 VLM_WAM_DUAL_SHALLOW="$QWEN_DUAL" "$VLM_WAM_FASTWAM_PYTHON" -B "$SCRIPT_DIR/verify_qwen_batch.py"; then
+    echo "Using batched Qwen forward: VLM_WAM_QWEN_BATCH=$VLM_WAM_QWEN_BATCH (dual_shallow=$QWEN_DUAL)"
   else
     echo "[WARN] Batched Qwen parity check failed; safely falling back to VLM_WAM_QWEN_BATCH=1"
     export VLM_WAM_QWEN_BATCH=1

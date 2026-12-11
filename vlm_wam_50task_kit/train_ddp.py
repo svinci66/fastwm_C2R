@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import contextlib
+import copy
 import fcntl
 import hashlib
 import json
@@ -16,7 +17,7 @@ from torch.nn.parallel import DistributedDataParallel
 from torch.utils.data import DataLoader
 
 from kit_config import load_config
-from policy.heads import MultiTaskHead, foreground_loss
+from policy.heads import MultiTaskHead, foreground_loss, spatial_gate_loss
 from training.features import FrozenFeatures, asset_digests, digest_object, file_digest
 from training.stream import BalancedBatches, CleanStream, samples_as_list
 
@@ -28,11 +29,14 @@ def options():
     for key in ("global_batch", "expected_tasks", "exposures_per_task", "checkpoint_every", "refiner_channels", "seed",
                 "model_width", "num_blocks", "refiner_layers", "shallow_dim"):
         parser.add_argument("--" + key, type=int)
-    for key in ("lr", "final_lr", "warmup_fraction", "weight_decay", "grad_clip"):
+    for key in ("lr", "final_lr", "warmup_fraction", "weight_decay", "grad_clip",
+                "gate_loss_weight", "gate_pos_weight", "ema_decay"):
         parser.add_argument("--" + key, type=float)
     parser.add_argument("--ff_widths", nargs="+", type=int)
-    parser.add_argument("--shallow_gate", action="store_true", help="Enable instruction-gated multi-scale shallow fusion (V2)")
-    parser.add_argument("--aug_profile", choices=["v1", "v2"], default="v1", help="Online Clean augmentation strength")
+    parser.add_argument("--shallow_gate", action="store_true", help="Enable instruction-gated multi-scale shallow fusion (V2/V3)")
+    parser.add_argument("--spatial_gate", action="store_true", help="Use 1-channel foreground-supervised spatial gate (V3)")
+    parser.add_argument("--dual_shallow", action="store_true", help="Fuse Qwen visual blocks[5] + blocks[2] shallow features (V3)")
+    parser.add_argument("--aug_profile", choices=["v1", "v2", "v3"], default="v1", help="Online Clean augmentation strength")
     parser.add_argument("--steps", type=int, help="Override the exposure-derived total for a short run")
     parser.add_argument("--stop_after_step", type=int, help="Save and stop early, preserving the full LR trajectory")
     parser.add_argument("--run_name", help="Directory basename under output_dir/training; defaults to the mode")
@@ -47,14 +51,24 @@ def options():
     for key in hp:
         if getattr(args, key, None) is not None:
             hp[key] = getattr(args, key)
-    # Record V2-only architecture/augmentation fields in hp only when non-default to keep V1 resume contracts exact.
-    v2_defaults = dict(model_width=192, num_blocks=2, refiner_layers=2, shallow_dim=192, shallow_gate=False, aug_profile="v1")
-    for key, default in v2_defaults.items():
+    # Record V2/V3-only fields in hp only when non-default to keep V1/V2 resume contracts exact.
+    ext_defaults = dict(
+        model_width=192, num_blocks=2, refiner_layers=2, shallow_dim=192,
+        shallow_gate=False, spatial_gate=False, dual_shallow=False, aug_profile="v1",
+        gate_loss_weight=0.0, gate_pos_weight=2.0, ema_decay=0.0,
+    )
+    for key, default in ext_defaults.items():
         val = getattr(args, key, None)
         if val is not None and val != default:
             hp[key] = val
+    if hp.get("spatial_gate") and hp["mode"] == "M1+":
+        hp["shallow_gate"] = True
     if hp.get("shallow_gate") and "shallow_dim" not in hp:
         hp["shallow_dim"] = 192
+    if hp.get("gate_loss_weight", 0.0) > 0 and not (hp.get("spatial_gate") and hp["mode"] == "M1+"):
+        raise ValueError("--gate_loss_weight requires --spatial_gate with --mode M1+")
+    if not (0.0 <= hp.get("ema_decay", 0.0) < 1.0):
+        raise ValueError("--ema_decay must be in [0, 1)")
     return args, cfg, hp
 
 
@@ -80,12 +94,20 @@ def write_json(path, value):
     staging.replace(path)
 
 
-def save_checkpoint(out, step, head, optimizer, contract):
+def save_checkpoint(out, step, head, optimizer, contract, ema_head=None):
     ckpts = out / "checkpoints"
     ckpts.mkdir(exist_ok=True)
     path = ckpts / f"step_{step:06}.pt"
     staging = path.with_suffix(".tmp")
-    torch.save(dict(step=step, model=head.state_dict(), optimizer=optimizer.state_dict(), config=contract), staging)
+    payload = dict(
+        step=step,
+        model=ema_head.state_dict() if ema_head is not None else head.state_dict(),
+        optimizer=optimizer.state_dict(),
+        config=contract,
+    )
+    if ema_head is not None:
+        payload["raw_model"] = head.state_dict()
+    torch.save(payload, staging)
     staging.replace(path)
     write_json(out / "latest.json", dict(step=step, file=path.relative_to(out).as_posix()))
 
@@ -140,9 +162,13 @@ def train(args, cfg, hp, rank, world, device, out):
         refiner_layers=hp.get("refiner_layers", 2),
         shallow_gate=hp.get("shallow_gate", False),
         shallow_dim=hp.get("shallow_dim", 192),
+        spatial_gate=hp.get("spatial_gate", False),
+        dual_shallow=hp.get("dual_shallow", False),
     ).to(device)
     if args.init_head:
         head.load_state_dict(torch.load(args.init_head, weights_only=True, map_location="cpu")["model"], strict=True)
+    ema_decay = float(hp.get("ema_decay", 0.0))
+    ema_head = copy.deepcopy(head).eval().requires_grad_(False) if ema_decay > 0.0 else None
     ddp = DistributedDataParallel(head, device_ids=[device.index])
     optimizer = torch.optim.AdamW(ddp.parameters(), lr=hp["lr"], weight_decay=hp["weight_decay"])
     if {id(p) for g in optimizer.param_groups for p in g["params"]} != {id(p) for p in head.parameters()}:
@@ -153,7 +179,13 @@ def train(args, cfg, hp, rank, world, device, out):
         checkpoint = torch.load(path, weights_only=True, map_location="cpu")
         if checkpoint["config"] != contract:
             raise ValueError("Checkpoint training contract differs from the current settings or data")
-        head.load_state_dict(checkpoint["model"], strict=True)
+        if ema_head is not None:
+            if "raw_model" not in checkpoint:
+                raise ValueError("EMA resume requires raw_model in checkpoint")
+            head.load_state_dict(checkpoint["raw_model"], strict=True)
+            ema_head.load_state_dict(checkpoint["model"], strict=True)
+        else:
+            head.load_state_dict(checkpoint["model"], strict=True)
         optimizer.load_state_dict(checkpoint["optimizer"])
         start = checkpoint["step"]
         if (out / "latest.json").exists():
@@ -168,7 +200,7 @@ def train(args, cfg, hp, rank, world, device, out):
     elif (out / "latest.json").exists():
         raise FileExistsError("This run already contains a checkpoint; set --resume or change --run_name")
     sampler = BalancedBatches(stream.indices, batch, rank, world, hp["seed"], start, end,
-                              dynamic_aug=(aug_profile == "v2"))
+                              dynamic_aug=(aug_profile in ("v2", "v3")))
     loader = DataLoader(stream, batch_sampler=sampler, collate_fn=samples_as_list, num_workers=args.workers,
                         multiprocessing_context="spawn" if args.workers else None)
     before = state_digest(head)
@@ -176,45 +208,68 @@ def train(args, cfg, hp, rank, world, device, out):
     sampled_gpu_peak = 0
     torch.cuda.reset_peak_memory_stats(device)
     began = time.monotonic()
-    with FrozenFeatures(paths, cfg["runtime"]["qwen_python"], hp["mode"], device, assets, cache) as frozen:
+    gate_loss_weight = float(hp.get("gate_loss_weight", 0.0))
+    gate_pos_weight = float(hp.get("gate_pos_weight", 2.0))
+    use_gate_loss = bool(hp.get("spatial_gate") and hp["mode"] == "M1+" and gate_loss_weight > 0.0)
+    dual_shallow = bool(hp.get("dual_shallow") and hp["mode"] == "M1+")
+    with FrozenFeatures(paths, cfg["runtime"]["qwen_python"], hp["mode"], device, assets, cache,
+                        dual_shallow=dual_shallow) as frozen:
         for step, samples in enumerate(loader, start + 1):
             optimizer.zero_grad(set_to_none=True)
             lr = learning_rate(step, steps, hp)
             optimizer.param_groups[0]["lr"] = lr
             inputs, target, foreground = frozen.batch(samples)
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                prediction = ddp(**inputs)
-            loss = foreground_loss(prediction, target, foreground)
+                if use_gate_loss:
+                    prediction, gate_logits = ddp(**inputs, return_gate_logits=True)
+                else:
+                    prediction = ddp(**inputs)
+                    gate_logits = None
+            mse_loss = foreground_loss(prediction, target, foreground)
+            if use_gate_loss:
+                g_loss = spatial_gate_loss(gate_logits, foreground, pos_weight=gate_pos_weight)
+                loss = mse_loss + gate_loss_weight * g_loss
+            else:
+                g_loss = mse_loss.new_zeros(())
+                loss = mse_loss
             loss.backward()
             norm = torch.nn.utils.clip_grad_norm_(head.parameters(), hp["grad_clip"], error_if_nonfinite=True)
             if any(p.grad is None for p in head.parameters()) or any(p.grad is not None for p in frozen.vae.parameters()):
                 raise RuntimeError("Expected gradients on all head tensors and zero Wan VAE gradients")
             optimizer.step()
+            if ema_head is not None:
+                eff_decay = min(ema_decay, (1.0 + step) / (10.0 + step))
+                with torch.no_grad():
+                    for ep, p in zip(ema_head.parameters(), head.parameters(), strict=True):
+                        ep.lerp_(p.detach(), 1.0 - eff_decay)
             free, total = torch.cuda.mem_get_info(device)
             sampled_gpu_peak = max(sampled_gpu_peak, total - free)
             session_counts["exposures"] += len(samples)
             session_counts["identity"] += sum(s["variant"] == 0 for s in samples)
-            metrics = torch.stack((loss.detach(), norm.detach())).float()
+            metrics = torch.stack((mse_loss.detach(), g_loss.detach(), norm.detach())).float()
             dist.all_reduce(metrics, op=dist.ReduceOp.SUM)
-            loss_value, norm_value = (metrics / world).tolist()
+            loss_value, gate_value, norm_value = (metrics / world).tolist()
             if rank == 0 and (step == start + 1 or step % 50 == 0 or step == end):
-                print(f"step {step}/{steps}  weighted_mse={loss_value:.6f}  grad_norm={norm_value:.5f}  lr={lr:.8f}", flush=True)
+                g_str = f"  gate_bce={gate_value:.5f}" if use_gate_loss else ""
+                print(f"step {step}/{steps}  weighted_mse={loss_value:.6f}{g_str}  grad_norm={norm_value:.5f}  lr={lr:.8f}", flush=True)
             if step == end or step % hp["checkpoint_every"] == 0:
                 if rank == 0:
-                    save_checkpoint(out, step, head, optimizer, contract)
+                    save_checkpoint(out, step, head, optimizer, contract, ema_head=ema_head)
                 dist.barrier()
         after = state_digest(head)
+        ema_after = state_digest(ema_head) if ema_head is not None else None
         result = dict(rank=rank, **session_counts, **frozen.counts, qwen=frozen.qwen.metrics if frozen.qwen else None,
                       vae_parameters=sum(p.numel() for p in frozen.vae.parameters()), vae_grad_tensors=0,
                       head_trainable_parameters=sum(p.numel() for p in head.parameters() if p.requires_grad),
                       parameters_with_grad=sum(p.grad is not None for p in head.parameters()),
                       sampled_whole_gpu_used_peak_bytes=sampled_gpu_peak,
                       trainer_peak_allocated_bytes=torch.cuda.max_memory_allocated(device), gpu=torch.cuda.get_device_name(device),
-                      head_sha256_before=before, head_sha256_after=after, elapsed_seconds=time.monotonic()-began)
+                      head_sha256_before=before, head_sha256_after=after, ema_sha256_after=ema_after,
+                      elapsed_seconds=time.monotonic()-began)
     reports = [None] * world
     dist.all_gather_object(reports, result)
     if rank == 0:
-        if len({r["head_sha256_after"] for r in reports}) != 1:
+        if len({r["head_sha256_after"] for r in reports}) != 1 or len({r["ema_sha256_after"] for r in reports}) != 1:
             raise RuntimeError("DDP rank weights diverged")
         exposures = sum(r["exposures"] for r in reports)
         identities = sum(r["identity"] for r in reports)
@@ -224,7 +279,8 @@ def train(args, cfg, hp, rank, world, device, out):
                        global_batch=batch, world_size=world, tasks=tasks, feature_cache_enabled=bool(cache),
                        exposures=exposures, identity=identities, augmented=exposures-identities,
                        optimizer_restored_at_step=start if args.resume else None,
-                       final_weighted_mse=loss_value, final_grad_norm=norm_value, ranks=reports)
+                       final_weighted_mse=loss_value, final_gate_bce=gate_value if use_gate_loss else None,
+                       final_grad_norm=norm_value, ema_decay=ema_decay, ranks=reports)
         write_json(out / f"session_{start:06}_{end:06}.json", summary)
 
 

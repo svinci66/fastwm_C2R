@@ -10,7 +10,16 @@ import torch
 
 KIT_ROOT = Path(__file__).resolve().parents[1]
 RGB_SHAPE = (3, 240, 320, 3)
-FEATURE_SHAPES = ((241, 2560), (3, 16, 20, 1024))
+SHALLOW_SHAPE = (3, 16, 20, 1024)
+FEATURE_SHAPES = ((241, 2560), SHALLOW_SHAPE)
+
+
+def shapes_for_blocks(shallow_blocks=(5,)):
+    return ((241, 2560),) + (SHALLOW_SHAPE,) * len(tuple(shallow_blocks))
+
+
+def _parse_blocks(spec):
+    return tuple(int(x) for x in str(spec).split(",") if x.strip())
 
 
 def _line(stream):
@@ -34,8 +43,12 @@ def _array(stream, shape, dtype):
 
 class QwenProcess:
     """Call with a three-camera RGB array and the official instruction, in a with block."""
-    def __init__(self, python, model_dir, device):
+    def __init__(self, python, model_dir, device, shallow_blocks=(5,)):
+        self.shallow_blocks = tuple(int(i) for i in shallow_blocks)
+        self.feature_shapes = shapes_for_blocks(self.shallow_blocks)
         self.command = [str(python), "-m", "policy.qwen_process", str(model_dir), str(device)]
+        if self.shallow_blocks != (5,):
+            self.command.append(",".join(str(i) for i in self.shallow_blocks))
         self.device = torch.device(device)
         self.child = None
         self.metrics = {}
@@ -49,6 +62,8 @@ class QwenProcess:
             self.metrics = _line(self.child.stdout)
             if not self.metrics.get("ready") or self.metrics["trainable_parameters"]:
                 raise RuntimeError(f"Invalid frozen Qwen handshake: {self.metrics}")
+            if tuple(self.metrics.get("shallow_blocks", (5,))) != self.shallow_blocks:
+                raise RuntimeError(f"Qwen shallow_blocks mismatch: {self.metrics}")
             return self
         except BaseException:
             self.__exit__(None, None, None)
@@ -62,7 +77,7 @@ class QwenProcess:
         self.child.stdin.flush()
         self.metrics.update(_line(self.child.stdout))
         return tuple(torch.from_numpy(_array(self.child.stdout, shape, np.uint16))
-                     .view(torch.bfloat16).to(self.device) for shape in FEATURE_SHAPES)
+                     .view(torch.bfloat16).to(self.device) for shape in self.feature_shapes)
 
     def call_batch(self, items):
         if len(items) == 1:
@@ -80,7 +95,7 @@ class QwenProcess:
         results = []
         for _ in items:
             results.append(tuple(torch.from_numpy(_array(self.child.stdout, shape, np.uint16))
-                                 .view(torch.bfloat16).to(self.device) for shape in FEATURE_SHAPES))
+                                 .view(torch.bfloat16).to(self.device) for shape in self.feature_shapes))
         return results
 
     def __exit__(self, exc_type, exc, tb):
@@ -102,16 +117,18 @@ class QwenProcess:
             raise RuntimeError(f"Qwen worker exited with status {status}")
 
 
-def _serve(model_dir, device):
+def _serve(model_dir, device, shallow_spec="5"):
     # Reserve stdout for the wire protocol, including when native libraries print.
     output = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     from policy.encoders import FrozenQwen
     import transformers
 
+    shallow_blocks = _parse_blocks(shallow_spec)
+    expected_shapes = shapes_for_blocks(shallow_blocks)
     device = torch.device(device)
     torch.cuda.set_device(device)
-    qwen = FrozenQwen(model_dir, device)
+    qwen = FrozenQwen(model_dir, device, shallow_blocks=shallow_blocks)
     try:
         params = list(qwen.model.parameters())
         trainable = sum(p.numel() for p in params if p.requires_grad)
@@ -119,7 +136,8 @@ def _serve(model_dir, device):
             raise RuntimeError("Qwen must remain frozen")
         _write_line(output, dict(ready=True, parameters=sum(p.numel() for p in params),
                                  trainable_parameters=trainable, torch=str(torch.__version__),
-                                 transformers=transformers.__version__, forwards=0))
+                                 transformers=transformers.__version__, forwards=0,
+                                 shallow_blocks=list(shallow_blocks)))
         output.flush()
         total = 0
         with torch.inference_mode():
@@ -137,7 +155,7 @@ def _serve(model_dir, device):
                 if any(p.grad is not None for p in params):
                     raise RuntimeError("Frozen Qwen has a gradient")
                 for features in batch_out:
-                    for feature, shape in zip(features, FEATURE_SHAPES, strict=True):
+                    for feature, shape in zip(features, expected_shapes, strict=True):
                         if tuple(feature.shape) != shape or feature.dtype != torch.bfloat16 or feature.requires_grad:
                             raise RuntimeError("Invalid frozen Qwen output")
                 _write_line(output, dict(forwards=total, grad_tensors=0,
