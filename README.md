@@ -4,6 +4,8 @@ VLM-normalized visual latent alignment (`MT-M1+` / `MT-B0+`) for RoboTwin 2.0 Cl
 
 All writable outputs stay strictly under `$SHARE_ROOT/users/sj/vlm_wam_50task/`. Shared and other users' directories are strictly read-only.
 
+For the fixed 24-pair V2/V3 replay, see [Phase 2 four-GPU diagnostics](PHASE2.md). This runs independently of the training and benchmark pipelines.
+
 ## 0. Every New Container (CPU or GPU, ~3s offline restore)
 
 ```bash

@@ -1,0 +1,279 @@
+{
+  "source": "phase1_server_output_20261215.txt",
+  "source_sha256": "d102cf22afe35e155ee3c4d0f9d0b347effa6f9a217fdf69ce9ab0d1551eac44",
+  "protocol": "same-seed-expert-reset-v1",
+  "domain": "random",
+  "budget_fraction": 0.65,
+  "versions": [
+    "V2",
+    "V3"
+  ],
+  "outcome_key": "First letter V2, second V3, W=success within 65%, F=otherwise. F does not imply full-cap failure.",
+  "usage": "Diagnostic sample selected after outcome review; core is a subset. Use original panel entries by task and seed, with original instruction and scene. Not a benchmark or a replay result.",
+  "records": [
+    {
+      "task": "dump_bin_bigbin",
+      "seed": 100022,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 600,
+      "cap_short": 390
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "seed": 100029,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 600,
+      "cap_short": 390
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "seed": 100041,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 600,
+      "cap_short": 390
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "seed": 100042,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 600,
+      "cap_short": 390
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "seed": 100054,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 600,
+      "cap_short": 390
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "seed": 100038,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 600,
+      "cap_short": 390
+    },
+    {
+      "task": "beat_block_hammer",
+      "seed": 100003,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "beat_block_hammer",
+      "seed": 100004,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "beat_block_hammer",
+      "seed": 100015,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "beat_block_hammer",
+      "seed": 100021,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "beat_block_hammer",
+      "seed": 100018,
+      "tier": "core",
+      "focus": "单向退化",
+      "paired_outcome_065": "WW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "grab_roller",
+      "seed": 100004,
+      "tier": "core",
+      "focus": "退化与反例",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "grab_roller",
+      "seed": 100011,
+      "tier": "core",
+      "focus": "退化与反例",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "grab_roller",
+      "seed": 100023,
+      "tier": "core",
+      "focus": "退化与反例",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "grab_roller",
+      "seed": 100002,
+      "tier": "core",
+      "focus": "退化与反例",
+      "paired_outcome_065": "FW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "grab_roller",
+      "seed": 100001,
+      "tier": "core",
+      "focus": "退化与反例",
+      "paired_outcome_065": "WW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "place_empty_cup",
+      "seed": 100011,
+      "tier": "core",
+      "focus": "改善与反例",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 500,
+      "cap_short": 325
+    },
+    {
+      "task": "place_empty_cup",
+      "seed": 100000,
+      "tier": "core",
+      "focus": "改善与反例",
+      "paired_outcome_065": "FW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 500,
+      "cap_short": 325
+    },
+    {
+      "task": "place_empty_cup",
+      "seed": 100008,
+      "tier": "core",
+      "focus": "改善与反例",
+      "paired_outcome_065": "FW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 500,
+      "cap_short": 325
+    },
+    {
+      "task": "place_empty_cup",
+      "seed": 100020,
+      "tier": "core",
+      "focus": "改善与反例",
+      "paired_outcome_065": "FW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 500,
+      "cap_short": 325
+    },
+    {
+      "task": "place_object_stand",
+      "seed": 100008,
+      "tier": "core",
+      "focus": "同任务双向翻转",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "place_object_stand",
+      "seed": 100022,
+      "tier": "core",
+      "focus": "同任务双向翻转",
+      "paired_outcome_065": "WF",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "place_object_stand",
+      "seed": 100002,
+      "tier": "core",
+      "focus": "同任务双向翻转",
+      "paired_outcome_065": "FW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    },
+    {
+      "task": "place_object_stand",
+      "seed": 100021,
+      "tier": "core",
+      "focus": "同任务双向翻转",
+      "paired_outcome_065": "FW",
+      "v3_late_success": false,
+      "v2_original_short_reconstructed_from_retry": false,
+      "cap_full": 400,
+      "cap_short": 260
+    }
+  ]
+}
