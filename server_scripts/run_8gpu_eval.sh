@@ -59,6 +59,12 @@ cd "$KIT_DIR"
 echo "=== Launching $TOTAL_SHARDS-shard evaluation ($NUM_GPUS GPUs x $PROCS_PER_GPU procs, stagger=${STAGGER_SECONDS}s, step_limit_scale=${VLM_WAM_STEP_LIMIT_SCALE}) ==="
 echo "Logs: $LOG_DIR | Args: ${ARGS[*]}"
 
+# A caller can select physical devices explicitly. Keep the legacy default 0..N-1.
+IFS=, read -r -a selected_gpus <<< "${VLM_WAM_EVAL_GPUS:-}"
+if (( ${#selected_gpus[@]} && ${#selected_gpus[@]} != NUM_GPUS )); then
+  echo "VLM_WAM_EVAL_GPUS must match NUM_GPUS" >&2
+  exit 2
+fi
 pids=()
 for ((slot = 0; slot < PROCS_PER_GPU; slot++)); do
   if (( slot > 0 && STAGGER_SECONDS > 0 )); then
@@ -67,7 +73,7 @@ for ((slot = 0; slot < PROCS_PER_GPU; slot++)); do
   fi
   for ((g = 0; g < NUM_GPUS; g++)); do
     idx=$((slot * NUM_GPUS + g))
-    CUDA_VISIBLE_DEVICES="$g" ./server.sh evaluate --config "$VLM_WAM_CONFIG" \
+    CUDA_VISIBLE_DEVICES="${selected_gpus[$g]:-$g}" ./server.sh evaluate --config "$VLM_WAM_CONFIG" \
       "${ARGS[@]}" --num-shards "$TOTAL_SHARDS" --shard-index "$idx" \
       > "$LOG_DIR/shard_${idx}_gpu${g}.log" 2>&1 &
     pids+=("$!")

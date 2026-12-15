@@ -232,7 +232,17 @@ def run_task(cfg, task, domain, args):
     config = sim_config(root, task, domain)
     language = load_language(cfg["paths"]["description_root"] or root / "description")
     output = result_folder(cfg, task, domain, args.start_seed, language[1]["files_sha256"])
+    fixed_dir = os.environ.get("VLM_WAM_FIXED_PANEL_DIR")
     panel_file = output / "panel.json"
+    if fixed_dir:
+        # This run must never screen a replacement seed or update the shared panel.
+        fixed = json.loads((Path(fixed_dir) / f"{task}.json").read_text())
+        panel = fixed["accepted"]
+        if (fixed["task"] != task or fixed["domain"] != domain or fixed["language"] != language[1]
+                or fixed["start_seed"] != args.start_seed or len(panel) != args.episodes
+                or len({r["seed"] for r in panel}) != args.episodes
+                or float(os.environ["VLM_WAM_STEP_LIMIT_SCALE"]) != 1.0):
+            raise ValueError(f"Invalid fixed evaluation panel or step limit for {task}")
     output.mkdir(parents=True, exist_ok=True)
     from envs.utils.create_actor import UnStableError
     head_digest = file_sha256(args.head_checkpoint or (HEADS / (args.mode + ".pt")))
@@ -241,9 +251,10 @@ def run_task(cfg, task, domain, args):
     with (dest / ".run.lock").open("a") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
         for _round in range(5):
-            with (output / ".panel.lock").open("a") as plock:
-                fcntl.flock(plock.fileno(), fcntl.LOCK_EX)
-                panel = screen(env, task, domain, config, language, panel_file, args.start_seed, args.episodes, args.max_candidates)
+            if not fixed_dir:
+                with (output / ".panel.lock").open("a") as plock:
+                    fcntl.flock(plock.fileno(), fcntl.LOCK_EX)
+                    panel = screen(env, task, domain, config, language, panel_file, args.start_seed, args.episodes, args.max_candidates)
             todo = [r for r in panel if not (dest / f"{r['seed']}.json").is_file()]
             if not todo:
                 break
@@ -257,6 +268,10 @@ def run_task(cfg, task, domain, args):
                             env.close_env(clear_cache=True)
                         except Exception:
                             pass
+                        if fixed_dir:
+                            print(f"[WARN] Retaining fixed seed {task}/{row['seed']} after failed reset: {exc}", flush=True)
+                            flaky_seeds.add(row["seed"])
+                            continue
                         print(f"[WARN] Replacing unreplayable flaky seed {row['seed']} in {task}: {exc}", flush=True)
                         flaky_seeds.add(row["seed"])
                         continue
@@ -266,6 +281,8 @@ def run_task(cfg, task, domain, args):
                         chunks = 0
                         scale = float(os.environ.get("VLM_WAM_STEP_LIMIT_SCALE", "1.0"))
                         step_lim = max(24, int(round(env.step_lim * scale))) if scale != 1.0 else int(env.step_lim)
+                        if fixed_dir and step_lim != fixed["step_limit"]:
+                            raise ValueError(f"Full step limit changed for {task}: {step_lim}")
                         while not env.eval_success and env.take_action_cnt < step_lim:
                             step = int(env.take_action_cnt)
                             if step % 24 == 0:
@@ -286,6 +303,10 @@ def run_task(cfg, task, domain, args):
                     gc.collect()
             if not flaky_seeds:
                 break
+            if fixed_dir:
+                if _round == 4:
+                    raise RuntimeError(f"Fixed seeds failed reset in {task}: {sorted(flaky_seeds)}")
+                continue
             with (output / ".panel.lock").open("a") as plock:
                 fcntl.flock(plock.fileno(), fcntl.LOCK_EX)
                 pdata = json.loads(panel_file.read_text())

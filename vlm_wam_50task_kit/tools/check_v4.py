@@ -14,8 +14,8 @@ from train_ddp import initialize_v4, save_checkpoint, state_digest, v4_save_kind
 def check_saves(root):
     model = torch.nn.Linear(1, 1)
     optimizer = torch.optim.AdamW(model.parameters())
-    for step in range(1, 31051):
-        kind = v4_save_kind(step, 31050, 6210)
+    for step in range(1, 15526):
+        kind = v4_save_kind(step, 15525, 5175)
         if not kind:
             continue
         saved = save_checkpoint(root, step, model, optimizer, V4_CONFIG, recovery=kind == "recovery")
@@ -24,7 +24,7 @@ def check_saves(root):
         assert torch.load(saved, weights_only=True)["step"] == latest["step"] == step
         assert (root / "recovery.pt").exists() == (kind == "recovery")
     names = sorted(p.name for p in root.rglob("*.pt"))
-    assert names == [f"step_{step:06}.pt" for step in (6210, 12420, 18630, 24840, 31050)]
+    assert names == [f"step_{step:06}.pt" for step in (5175, 10350, 15525)]
     print("Final checkpoint set", names)
 
 
@@ -39,7 +39,7 @@ def check_adjacency():
 
 def check_head(parent, root):
     config = torch.load(parent, weights_only=True, map_location="cpu")["config"]
-    contract = {**config, **V4_CONFIG, "steps": 31050, "exposures_per_task": 43200, "gate_loss_weight": 0.0}
+    contract = {**config, **V4_CONFIG, "steps": 15525, "exposures_per_task": 21600, "gate_loss_weight": 0.0}
     base = load_head("MT-M1+", "cpu", parent)
     before = state_digest(base)
     head = initialize_v4(base, parent, contract).train()
