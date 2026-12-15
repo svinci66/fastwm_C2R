@@ -46,3 +46,19 @@ D=/data/share/1919650160032350208/users/sj/vlm_wam_50task/runs/diagnostics/phase
 3. r2 为新基线与第二阶段第二轮 V3 的独立核对。若有差异会列出字段，此时有效干预仅能解释本次新基线。汇总的 R2 表示右爪第二次闭合。左手首次闭合为 L，Lup 表示左爪闭合时桶相对初态至少升高 30 mm，不能单独证明抓牢。
 4. W/F 分别按 65% 与完整步限列出。倒垃圾 390 / 600 步，展示台 260 / 400 步，空杯 325 / 500 步。rescued 代表原失败场景在短步限内转为成功，late 表示仅延长后成功，failed 表示完整步限仍失败。kept / lost 表示原成功对照在短步限下的保留或丢失。终局由环境判定。文本列出的事件覆盖完整回合，JSON 分别保存短与完整窗口。
 5. lift 为首次升高 30 mm 的时刻，hold 为首次连续保持帧数。jump 指首次抬升当步及随后 23 步内，初始侧夹爪在相邻帧均低于 0.2 且物体在其局部坐标系中位移超过 50 mm 的首次时刻。balls 是同一时刻进入高度区间的球数峰值。出现中间阶段改善但终局失败时，结论只对应该中间阶段。替换完整动作块无法单独归因到某一关节、视觉层、门控机制或训练损失。
+
+## 单分片预热失败的恢复
+
+如果旧版分片 1 在 WARMUP 后因 UnStableError 退出且尚未出现 START，可保留其余进程。在无 GPU 容器中拉取代码，随后在原 GPU 容器的新终端执行恢复命令。下例假定原始设备顺序为 0,1,2,3，且 GPU 1 仍分配给当前作业。
+
+```bash
+cd /data/share/1919650160032350208/users/sj/vlm_wam_50task/repo && git pull --ff-only origin main
+```
+
+```bash
+cd /data/share/1919650160032350208/users/sj/vlm_wam_50task/repo && python3 server_scripts/bootstrap_container.py && PHASE2_NAME=phase2_core RUN_NAME=phase3_single SHARD=1 GPUS=1 bash server_scripts/run_phase3_4gpu.sh --recover
+```
+
+恢复使用已有计划，重新验证代码、权重和输入，只运行指定分片中未完成或校验失败的回合。策略场景初始化若发生 UnStableError，关闭场景并按相同种子、指令和专家重置流程重试，最多五次。不会更换种子、调整稳定性要求或根据策略结果重试。预热与正式回合共用该规则。新启动的四卡实验同样采用这一处理。日志中保留恢复代码摘要和重试记录。
+
+原启动器可能先报告分片退出和 INCOMPLETE。恢复进程会等原启动器释放锁再汇总，使用恢复终端的最终输出。若其余分片已有其他错误，请检查汇总中的 ERROR。仍处于活动状态的分片禁止重复启动。
