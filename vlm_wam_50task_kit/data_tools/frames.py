@@ -79,13 +79,18 @@ def write_frame(root, episode, slot, archive, labels, scene_seed, scene_anchors)
     }
 
 
-def foreground_grid(labels):
+def entity_grids(labels):
     # Preserve the sealed two independent float32 BOX reductions before summation.
     def region(category):
         parts = [np.asarray(Image.fromarray((im == category).astype(np.float32)).resize(size, Image.Resampling.BOX))
                  for im, size in zip(labels, ((20, 16), (10, 8), (10, 8)))]
         return np.concatenate((parts[0], np.concatenate(parts[1:], axis=1)))
-    return np.clip(region(3) + region(4), 0, 1)
+    return region(3), region(4)
+
+
+def foreground_grid(labels):
+    obj, robot = entity_grids(labels)
+    return np.clip(obj + robot, 0, 1)
 
 
 def random_source(path):
@@ -149,5 +154,7 @@ def load_sample(prepared_root, row, variant=0, external_bg_dir=None, aug_profile
                               tuple(map(tuple, row["wrist_xy"])), str(external_bg_dir or ""),
                               aug_profile, int(aug_epoch) if aug_profile in ("v2", "v3") else 0)
             views = np.stack([scene.render(*args)[0] for args in zip(clean, labels, frame["K"], frame["extrinsic"])])
-        return {"clean": clean, "views": views, "foreground": foreground_grid(labels),
+        obj, robot = entity_grids(labels)
+        return {"clean": clean, "views": views, "foreground": np.clip(obj + robot, 0, 1),
+                "entities": np.stack((obj, robot)),
                 "state": frame["state"], "instruction": row["instruction"]}

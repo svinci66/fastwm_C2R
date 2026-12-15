@@ -17,6 +17,7 @@ from torch.nn.parallel import DistributedDataParallel
 from torch.utils.data import DataLoader
 
 from kit_config import load_config
+from policy.v4 import V4_CONFIG, V4Head, near_object_robot
 from policy.heads import MultiTaskHead, foreground_loss, spatial_gate_loss
 from training.features import FrozenFeatures, asset_digests, digest_object, file_digest
 from training.stream import BalancedBatches, CleanStream, samples_as_list
@@ -41,6 +42,7 @@ def options():
     parser.add_argument("--stop_after_step", type=int, help="Save and stop early, preserving the full LR trajectory")
     parser.add_argument("--run_name", help="Directory basename under output_dir/training; defaults to the mode")
     parser.add_argument("--resume", nargs="?", const="latest", help="Restore latest or an explicit checkpoint")
+    parser.add_argument("--v4_parent", type=Path, help="Freeze the official V3 EMA and train the V4 adapter")
     parser.add_argument("--init_head", type=Path, help="Initialize head tensors only from a compatible locked checkpoint")
     parser.add_argument("--feature_cache_dir", type=Path, help="Optional shared directory for content-addressed frozen features")
     parser.add_argument("--external_bg_dir", type=Path, help="Optional natural textures for augmented Clean inputs")
@@ -69,6 +71,10 @@ def options():
         raise ValueError("--gate_loss_weight requires --spatial_gate with --mode M1+")
     if not (0.0 <= hp.get("ema_decay", 0.0) < 1.0):
         raise ValueError("--ema_decay must be in [0, 1)")
+    if args.v4_parent:
+        if args.init_head or hp.get("gate_loss_weight", 0.0) or not hp.get("ema_decay"):
+            raise ValueError("V4 requires EMA, no init_head and no gate supervision")
+        hp.update(V4_CONFIG)
     return args, cfg, hp
 
 
@@ -94,10 +100,18 @@ def write_json(path, value):
     staging.replace(path)
 
 
-def save_checkpoint(out, step, head, optimizer, contract, ema_head=None):
+def v4_save_kind(step, steps, interval):
+    if step == steps or step % interval == 0:
+        return "permanent"
+    if step == 50 or step % 1035 == 0:
+        return "recovery"
+    return None
+
+
+def save_checkpoint(out, step, head, optimizer, contract, ema_head=None, *, recovery=False):
     ckpts = out / "checkpoints"
     ckpts.mkdir(exist_ok=True)
-    path = ckpts / f"step_{step:06}.pt"
+    path = out / "recovery.pt" if recovery else ckpts / f"step_{step:06}.pt"
     staging = path.with_suffix(".tmp")
     payload = dict(
         step=step,
@@ -110,6 +124,10 @@ def save_checkpoint(out, step, head, optimizer, contract, ema_head=None):
     torch.save(payload, staging)
     staging.replace(path)
     write_json(out / "latest.json", dict(step=step, file=path.relative_to(out).as_posix()))
+    if not recovery and "v4_parent_sha256" in contract:
+        # Update the resume pointer before retiring the previous temporary file.
+        (out / "recovery.pt").unlink(missing_ok=True)
+    return path
 
 
 def shard_contract(paths, mode, background, rank):
@@ -125,6 +143,21 @@ def shard_contract(paths, mode, background, rank):
         shared[0] = (assets, data, bg_digest)
     dist.broadcast_object_list(shared, src=0)
     return shared[0]
+
+
+def initialize_v4(head, path, contract):
+    if file_digest(path) != contract["v4_parent_sha256"]:
+        raise ValueError(f"Expected the official V3 step 10350 checkpoint: {path}")
+    payload = torch.load(path, weights_only=True, map_location="cpu")
+    previous = payload["config"]
+    if payload["step"] != contract["stream_offset"] or "raw_model" not in payload:
+        raise ValueError("V4 requires the completed V3 EMA checkpoint")
+    for key in ("tasks", "frozen_assets_sha256", "global_batch", "seed", "aug_profile",
+                "manifest_sha256", "external_textures_sha256"):
+        if contract[key] != previous[key]:
+            raise ValueError(f"V4 requires the V3 training inputs: {key} differs")
+    head.load_state_dict(payload["model"], strict=True)
+    return V4Head(head, contract["v4_limit"])
 
 
 def train(args, cfg, hp, rank, world, device, out):
@@ -164,15 +197,21 @@ def train(args, cfg, hp, rank, world, device, out):
         shallow_dim=hp.get("shallow_dim", 192),
         spatial_gate=hp.get("spatial_gate", False),
         dual_shallow=hp.get("dual_shallow", False),
-    ).to(device)
+    )
+    v4 = args.v4_parent is not None
+    if v4:
+        head = initialize_v4(head, args.v4_parent, contract)
+        parent_digest = state_digest(head.parent)
+    head.to(device)
     if args.init_head:
         head.load_state_dict(torch.load(args.init_head, weights_only=True, map_location="cpu")["model"], strict=True)
     ema_decay = float(hp.get("ema_decay", 0.0))
     ema_head = copy.deepcopy(head).eval().requires_grad_(False) if ema_decay > 0.0 else None
     ddp = DistributedDataParallel(head, device_ids=[device.index])
-    optimizer = torch.optim.AdamW(ddp.parameters(), lr=hp["lr"], weight_decay=hp["weight_decay"])
-    if {id(p) for g in optimizer.param_groups for p in g["params"]} != {id(p) for p in head.parameters()}:
-        raise RuntimeError("Optimizer must contain exactly the alignment head")
+    trainable = [p for p in ddp.parameters() if p.requires_grad]
+    optimizer = torch.optim.AdamW(trainable, lr=hp["lr"], weight_decay=hp["weight_decay"])
+    if {id(p) for g in optimizer.param_groups for p in g["params"]} != {id(p) for p in head.parameters() if p.requires_grad}:
+        raise RuntimeError("Optimizer must contain exactly the trainable alignment head parameters")
     start = 0
     if args.resume:
         path = out / json.loads((out / "latest.json").read_text())["file"] if args.resume == "latest" else Path(args.resume)
@@ -194,12 +233,19 @@ def train(args, cfg, hp, rank, world, device, out):
                 raise ValueError("This run is newer than the requested checkpoint. Use a fresh --run_name to branch.")
         if start >= end:
             raise ValueError(f"Checkpoint step {start} is already at or beyond requested step {end}")
-        if any(int(optimizer.state[p]["step"]) != start for p in head.parameters()):
+        if any(int(optimizer.state[p]["step"]) != start for p in trainable):
             raise ValueError("Optimizer step disagrees with the saved model")
         del checkpoint
     elif (out / "latest.json").exists():
         raise FileExistsError("This run already contains a checkpoint; set --resume or change --run_name")
-    sampler = BalancedBatches(stream.indices, batch, rank, world, hp["seed"], start, end,
+    offset = hp.get("stream_offset", 0)
+    if v4:
+        if state_digest(head.parent) != parent_digest or state_digest(ema_head.parent) != parent_digest:
+            raise ValueError("Restored V4 contains a modified V3 parent")
+        if rank == 0:
+            print(f"[V4] verified V3 EMA, {len(tasks)} tasks, trainable={sum(p.numel() for p in trainable)} "
+                  f"start={start} end={end} stream_offset={offset}", flush=True)
+    sampler = BalancedBatches(stream.indices, batch, rank, world, hp["seed"], start + offset, end + offset,
                               dynamic_aug=(aug_profile in ("v2", "v3")))
     loader = DataLoader(stream, batch_sampler=sampler, collate_fn=samples_as_list, num_workers=args.workers,
                         multiprocessing_context="spawn" if args.workers else None)
@@ -220,41 +266,70 @@ def train(args, cfg, hp, rank, world, device, out):
             optimizer.param_groups[0]["lr"] = lr
             inputs, target, foreground = frozen.batch(samples)
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                if use_gate_loss:
+                if v4:
+                    parts = ddp(**inputs, return_parts=True)
+                    prediction = parts["z_hat"]
+                elif use_gate_loss:
                     prediction, gate_logits = ddp(**inputs, return_gate_logits=True)
                 else:
                     prediction = ddp(**inputs)
                     gate_logits = None
             mse_loss = foreground_loss(prediction, target, foreground)
-            if use_gate_loss:
+            if v4:
+                if step == 1 and not torch.equal(prediction, parts["mixed"]):
+                    raise RuntimeError("V4 must start at exactly the frozen V3 prediction")
+                entities = torch.stack([torch.from_numpy(s["entities"]) for s in samples]).to(device)
+                focus = near_object_robot(entities)
+                # foreground_loss uses 1 + 3 * mask. Add extra weight only near both entities.
+                focused = foreground_loss(prediction, target, foreground + (hp["v4_focus_weight"] / 3) * focus)
+                anchor = parts["delta"].square().mean()
+                loss = focused + hp["v4_anchor_weight"] * anchor
+                with torch.no_grad():
+                    parent_mse = foreground_loss(parts["mixed"], target, foreground)
+                g_loss = mse_loss.new_zeros(())
+            elif use_gate_loss:
                 g_loss = spatial_gate_loss(gate_logits, foreground, pos_weight=gate_pos_weight)
                 loss = mse_loss + gate_loss_weight * g_loss
             else:
                 g_loss = mse_loss.new_zeros(())
                 loss = mse_loss
             loss.backward()
-            norm = torch.nn.utils.clip_grad_norm_(head.parameters(), hp["grad_clip"], error_if_nonfinite=True)
-            if any(p.grad is None for p in head.parameters()) or any(p.grad is not None for p in frozen.vae.parameters()):
-                raise RuntimeError("Expected gradients on all head tensors and zero Wan VAE gradients")
+            norm = torch.nn.utils.clip_grad_norm_(trainable, hp["grad_clip"], error_if_nonfinite=True)
+            if any(p.grad is None for p in trainable) or any(p.grad is not None for p in frozen.vae.parameters()):
+                raise RuntimeError("Expected gradients on all trainable head tensors and zero Wan VAE gradients")
             optimizer.step()
             if ema_head is not None:
                 eff_decay = min(ema_decay, (1.0 + step) / (10.0 + step))
                 with torch.no_grad():
                     for ep, p in zip(ema_head.parameters(), head.parameters(), strict=True):
-                        ep.lerp_(p.detach(), 1.0 - eff_decay)
+                        if p.requires_grad:
+                            ep.lerp_(p.detach(), 1.0 - eff_decay)
             free, total = torch.cuda.mem_get_info(device)
             sampled_gpu_peak = max(sampled_gpu_peak, total - free)
             session_counts["exposures"] += len(samples)
             session_counts["identity"] += sum(s["variant"] == 0 for s in samples)
             metrics = torch.stack((mse_loss.detach(), g_loss.detach(), norm.detach())).float()
+            if v4:
+                metrics = torch.cat((metrics, torch.stack((parent_mse, anchor.detach(), focus.mean(), loss.detach()))))
             dist.all_reduce(metrics, op=dist.ReduceOp.SUM)
-            loss_value, gate_value, norm_value = (metrics / world).tolist()
+            loss_value, gate_value, norm_value, *extra = (metrics / world).tolist()
             if rank == 0 and (step == start + 1 or step % 50 == 0 or step == end):
                 g_str = f"  gate_bce={gate_value:.5f}" if use_gate_loss else ""
+                if v4:
+                    parent_value, drift, area, objective = extra
+                    eta = (time.monotonic() - began) * (steps - step) / (step - start) / 3600
+                    g_str = (f" v3_mse={parent_value:.6f} delta_rms={math.sqrt(drift):.6f}"
+                             f" focus={area:.5f} objective={objective:.6f} eta_h={eta:.2f}")
                 print(f"step {step}/{steps}  weighted_mse={loss_value:.6f}{g_str}  grad_norm={norm_value:.5f}  lr={lr:.8f}", flush=True)
-            if step == end or step % hp["checkpoint_every"] == 0:
+            kind = v4_save_kind(step, steps, hp["checkpoint_every"]) if v4 else None
+            if kind or step == end or (not v4 and step % hp["checkpoint_every"] == 0):
+                if v4 and (state_digest(head.parent) != parent_digest or state_digest(ema_head.parent) != parent_digest):
+                    raise RuntimeError("Frozen V3 weights changed")
                 if rank == 0:
-                    save_checkpoint(out, step, head, optimizer, contract, ema_head=ema_head)
+                    saved = save_checkpoint(out, step, head, optimizer, contract, ema_head=ema_head,
+                                            recovery=v4 and kind != "permanent")
+                    if v4:
+                        print(f"[V4] saved step={step} {saved}", flush=True)
                 dist.barrier()
         after = state_digest(head)
         ema_after = state_digest(ema_head) if ema_head is not None else None
@@ -281,6 +356,10 @@ def train(args, cfg, hp, rank, world, device, out):
                        optimizer_restored_at_step=start if args.resume else None,
                        final_weighted_mse=loss_value, final_gate_bce=gate_value if use_gate_loss else None,
                        final_grad_norm=norm_value, ema_decay=ema_decay, ranks=reports)
+        if v4:
+            summary.update(v4_parent_sha256=hp["v4_parent_sha256"], frozen_parent_digest=parent_digest,
+                           final_v3_weighted_mse=extra[0], final_delta_rms=math.sqrt(extra[1]),
+                           final_focus_mean=extra[2], final_objective=extra[3])
         write_json(out / f"session_{start:06}_{end:06}.json", summary)
 
 

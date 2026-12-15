@@ -57,6 +57,9 @@ def load_head(mode, device, checkpoint=None):
         spatial_gate=config.get("spatial_gate", False),
         dual_shallow=config.get("dual_shallow", False),
     )
+    if "v4_parent_sha256" in config:
+        from policy.v4 import V4Head
+        head = V4Head(head, config["v4_limit"])
     head.load_state_dict(payload["model"], strict=True)
     if entry and (sum(p.numel() for p in head.parameters()) != entry["parameters"]
                   or payload["step"] != entry["step"]):
