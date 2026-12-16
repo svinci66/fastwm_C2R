@@ -44,19 +44,23 @@ def episode(folder, sha, task, row, limit):
     return result["success"]
 
 
-def paired(outcomes):
+def paired(outcomes, version="v4"):
     kept = outcomes.count((True, True))
     lost = outcomes.count((True, False))
     gained = outcomes.count((False, True))
     n = lost + gained
     p = min(1., 2 * sum(math.comb(n, i) for i in range(min(lost, gained) + 1)) / 2**n)
-    return dict(episodes=len(outcomes), v3_success=kept + lost, v4_success=kept + gained,
+    return dict(episodes=len(outcomes), v3_success=kept + lost, **{version + "_success": kept + gained},
                 retained=kept, gained=gained, lost=lost, both_fail=len(outcomes) - kept - n,
                 net=gained - lost, retention=kept / (kept + lost) if kept + lost else None,
                 mcnemar_exact_two_sided=p)
 
 
-def audit(cfg, out, compare):
+def audit(cfg, out, compare, *, version="v4", checkpoint=None, reference_dir=None):
+    """Validate fixed panels separately from training, then compare one selected EMA."""
+    if version not in ("v4", "v5"):
+        raise ValueError(version)
+    tag = version.upper()
     paths = cfg["paths"]
     root = paths["robotwin_root"]
     description = paths["description_root"] or root / "description"
@@ -65,12 +69,16 @@ def audit(cfg, out, compare):
     _, language = load_language(description)
     if len(tasks) != 50:
         raise ValueError(f"Expected 50 evaluation tasks, found {len(tasks)}")
-    sha = file_sha256(out / FINAL) if compare else None
+    sha = file_sha256(checkpoint or out / FINAL) if compare else None
     total, per_task, reference_wins = [], {}, 0
     for task in tasks:
         folder = result_folder(cfg, task, "random", 100000, language["files_sha256"])
         snapshot = out / "random_panel" / f"{task}.json"
-        if snapshot.exists() or compare:
+        if reference_dir is not None:
+            panel = read(reference_dir / f"{task}.json")
+            if (snapshot.exists() or compare) and panel != read(snapshot):
+                raise ValueError(f"Different archived panel for {task}")
+        elif snapshot.exists() or compare:
             panel = read(snapshot)
         else:
             original = read(folder / "panel.json")
@@ -91,27 +99,30 @@ def audit(cfg, out, compare):
                 if before != after:
                     (gained if after else lost).append(row["seed"])
         if compare:
-            per_task[task] = dict(**paired(pairs), gained_seeds=gained, lost_seeds=lost)
+            per_task[task] = dict(**paired(pairs, version), gained_seeds=gained, lost_seeds=lost)
             total.extend(pairs)
         elif not snapshot.exists():
             write_json(snapshot, panel)
+    if version == "v5" and reference_wins != 440:
+        raise ValueError(f"V3 reference changed: {reference_wins}/1000")
     if not compare:
-        print(f"[V4] Verified V3 Random reference {reference_wins}/1000, 50 fixed panels, full step limits")
+        print(f"[{tag}] Verified V3 Random reference {reference_wins}/1000, 50 fixed panels, full step limits")
         return
-    stats = paired(total)
+    stats = paired(total, version)
     improved = sum(t["net"] > 0 for t in per_task.values())
     declined = sum(t["net"] < 0 for t in per_task.values())
     stats.update(tasks_improved=improved, tasks_declined=declined, tasks_tied=50-improved-declined,
-                 v3_rate=stats["v3_success"]/1000, v4_rate=stats["v4_success"]/1000,
+                 v3_rate=stats["v3_success"]/1000, **{version + "_rate": stats[version + "_success"]/1000},
                  delta_percentage_points=stats["net"]/10)
     report = dict(protocol=PROTOCOL, domain="random", step_limit_scale=1.0, v3_sha256=V3_SHA256,
-                  v4_sha256=sha, overall=stats, tasks=per_task)
-    write_json(out / "v3_vs_v4.json", report)
-    print("===== V3 vs V4 Random, 50 x 20, full limits =====")
+                  **{version + "_sha256": sha}, overall=stats, tasks=per_task)
+    destination = out / f"v3_vs_{version}.json"
+    write_json(destination, report)
+    print(f"===== V3 vs {tag} Random, 50 x 20, full limits =====")
     print(json.dumps(stats, indent=2))
     for task, t in per_task.items():
-        print(f"{task:28} {t['v3_success']:2} -> {t['v4_success']:2}  gained={t['gained']} lost={t['lost']}")
-    print(f"[V4] Complete: {out / 'v3_vs_v4.json'}")
+        print(f"{task:28} {t['v3_success']:2} -> {t[version + '_success']:2}  gained={t['gained']} lost={t['lost']}")
+    print(f"[{tag}] Complete: {destination}")
 
 
 if __name__ == "__main__":

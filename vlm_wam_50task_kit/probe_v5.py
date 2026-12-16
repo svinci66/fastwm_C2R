@@ -1,6 +1,7 @@
 """Measure candidate C on Clean training data. No model is saved and no simulator is run."""
 import argparse
 from collections import Counter
+from contextlib import contextmanager
 import copy
 from datetime import timedelta
 import gc
@@ -8,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import time
+from types import SimpleNamespace
 
 import numpy as np
 import torch
@@ -92,7 +94,9 @@ def action_coverage(stream, schedule, picks):
     return dict(tasks=dict(tasks), identity=sum(item[1] == 0 for item in items))
 
 
-def probe(args, cfg, device, started):
+@contextmanager
+def calibrated_run(args, cfg, device, started, *, extra_local_steps=0):
+    """Keep loaded encoders and the measured prefix alive until the caller exits."""
     rank, world = dist.get_rank(), dist.get_world_size()
     smoke = args.local_smoke
     n_cal, warmup, measured = (4, 2, 4) if smoke == "short" else (32, 30, 100)
@@ -134,6 +138,10 @@ def probe(args, cfg, device, started):
         # On a 32 GiB workstation free T5 before starting the Qwen process.
         for items, pick in zip(schedule, picks, strict=True):
             supervisor.context_for(stream.rows[items[pick][0]]["instruction"])
+        for slot, group in enumerate(BalancedBatches(stream.indices, batch, rank, world, SEED,
+                                                  OFFSET, OFFSET + extra_local_steps, True), OFFSET):
+            index = action_index(slot, rank, 16)
+            supervisor.context_for(stream.rows[group[index][0]]["instruction"])
         policy.model.text_encoder = None
         gc.collect()
         torch.cuda.empty_cache()
@@ -231,8 +239,21 @@ def probe(args, cfg, device, started):
                       trainer_load_peak_gib=load_peak/GIB, trainer_prior_peak_gib=prior_peak/GIB,
                       trainer_timed_peak_gib=torch.cuda.max_memory_allocated(device)/GIB,
                       qwen=features.qwen.metrics)
+        del batches, loader
+        stats = finish_probe(result, args, started, warmup, measured, calibration_stats, inputs,
+                             train_rows, trainable, rows)
+        yield SimpleNamespace(ddp=ddp, ema=ema, optimizer=optimizer, stream=stream, features=features,
+                              supervisor=supervisor, inputs=inputs, frozen=frozen, stats=stats,
+                              start=warmup + measured)
+
+
+def finish_probe(result, args, started, warmup, measured, calibration_stats, inputs, train_rows, trainable, rows):
     reports = gather(result)
-    if rank == 0:
+    world = dist.get_world_size()
+    batch = world * 16
+    smoke = args.local_smoke
+    stats = None
+    if dist.get_rank() == 0:
         for key in ("before_sha256", "after_sha256", "ema_sha256", "frozen_sha256"):
             if len({r[key] for r in reports}) != 1:
                 raise RuntimeError(f"DDP rank divergence: {key}")
@@ -242,7 +263,7 @@ def probe(args, cfg, device, started):
         stats["elapsed_s"] = round(time.perf_counter() - started, 2)
         stats.update(trainable_parameters=trainable, warmup_steps=warmup, measured_steps=measured,
                      local_test=smoke,
-                     visual_batch=batch, action_batch=world, train_tasks=len(stream.tasks))
+                     visual_batch=batch, action_batch=world, train_tasks=len(inputs["tasks"]))
         norms = [r["grad_norm"] for r in train_rows]
         stats.update(grad_norm_p50_p95_max=np.percentile(norms, [50, 95, 100]).tolist(),
                      clipped_updates=sum(n > 1.0 for n in norms))
@@ -255,7 +276,14 @@ def probe(args, cfg, device, started):
         tag = "V5 LOCAL SMOKE" if smoke else "V5 PHASE1"
         print(f"===== BEGIN {tag} =====\n{json.dumps(stats, indent=2, allow_nan=False)}\n===== END {tag} =====",
               flush=True)
-    dist.barrier()
+    shared = [stats]
+    dist.broadcast_object_list(shared, src=0)
+    return shared[0]
+
+
+def probe(args, cfg, device, started):
+    with calibrated_run(args, cfg, device, started):
+        pass
 
 
 def summarize(reports, measured, calibration, smoke, hours):

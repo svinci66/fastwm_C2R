@@ -14,6 +14,7 @@ SEED, PLAN_STEPS, OFFSET = 17, 8280, V5_CONFIG["stream_offset"]
 LR_OLD, LR_NEW = 3e-5, 3e-4
 EMA_DECAY = 0.999
 TARGET_RATIO = 0.2
+WARMUP_STEPS = round(PLAN_STEPS * 0.05)  # identical prefix for all measured budgets
 
 
 def action_index(step, rank, local_batch):
@@ -113,7 +114,7 @@ def optimizer_for(head):
 def update(head, ema, optimizer, step, visual, action, weight, steps=PLAN_STEPS):
     for group in optimizer.param_groups:
         peak = group["peak_lr"]
-        group["lr"] = learning_rate(step, steps, dict(lr=peak, final_lr=0.05 * peak, warmup_fraction=0.05))
+        group["lr"] = learning_rate(step, steps, dict(lr=peak, final_lr=0.05 * peak, warmup_fraction=WARMUP_STEPS / steps))
     objective = visual + weight * action
     if not torch.isfinite(objective):
         raise RuntimeError("Non-finite V5 objective")

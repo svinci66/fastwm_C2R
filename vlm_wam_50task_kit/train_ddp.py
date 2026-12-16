@@ -124,7 +124,7 @@ def save_checkpoint(out, step, head, optimizer, contract, ema_head=None, *, reco
     torch.save(payload, staging)
     staging.replace(path)
     write_json(out / "latest.json", dict(step=step, file=path.relative_to(out).as_posix()))
-    if not recovery and "v4_parent_sha256" in contract:
+    if not recovery and ("v4_parent_sha256" in contract or "v5_parent_sha256" in contract):
         # Update the resume pointer before retiring the previous temporary file.
         (out / "recovery.pt").unlink(missing_ok=True)
     return path
