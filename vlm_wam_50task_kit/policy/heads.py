@@ -231,12 +231,17 @@ class MultiTaskHead(nn.Module):
             return torch.cat((s_mid, s_early), dim=-1)
         return s_mid
 
-    def forward(self, z=None, q=None, shallow=None, shallow_early=None, return_parts=False, return_gate_logits=False):
+    def forward(self, z=None, q=None, shallow=None, shallow_early=None, return_parts=False,
+                return_gate_logits=False, *, shallow_scale=None):
         gate_logits = None
         if self.shallow_gate:
             base_out, hidden = self.base(z, q, return_hidden=True)
             mixed = base_out.squeeze(2)
             s = self.shallow_in(self._encode_shallow_tokens(shallow, shallow_early)).permute(0, 1, 4, 2, 3)
+            if shallow_scale is not None:
+                if shallow_scale.shape != (*s.shape[:3], 1, 1):
+                    raise ValueError("Expected one multiplier per sample, camera and shallow channel")
+                s = s * shallow_scale.to(s.dtype)
             head, left, right = s.unbind(1)
             head = self.shallow_out(head + self.shallow_head_conv(head))
             left = self.shallow_out(self.shallow_wrist_down(left))

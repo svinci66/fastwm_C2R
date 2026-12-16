@@ -60,6 +60,9 @@ def load_head(mode, device, checkpoint=None):
     if "v4_parent_sha256" in config:
         from policy.v4 import V4Head
         head = V4Head(head, config["v4_limit"])
+    elif "v5_parent_sha256" in config:
+        from policy.v5 import V5Head
+        head = V5Head(head, config["v5_gain_limit"])
     head.load_state_dict(payload["model"], strict=True)
     if entry and (sum(p.numel() for p in head.parameters()) != entry["parameters"]
                   or payload["step"] != entry["step"]):
@@ -163,6 +166,9 @@ class FrozenPolicy:
             else:
                 top, shallow = self.qwen(views, instruction)
                 inputs = dict(q=top.unsqueeze(0), shallow=shallow.unsqueeze(0))
+            if getattr(self.head, "requires_state", False):
+                from policy.v5 import normalized_states
+                inputs["state"] = normalized_states(self.policy, [state])
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 z_hat = self.head(**inputs)
             if z_hat.shape != (1, 48, 1, 24, 20) or z_hat.dtype != torch.bfloat16 or not z_hat.isfinite().all():

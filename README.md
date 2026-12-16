@@ -6,6 +6,8 @@ All writable outputs stay strictly under `$SHARE_ROOT/users/sj/vlm_wam_50task/`.
 
 For the fixed 24-pair V2/V3 replay, see [Phase 2 four-GPU diagnostics](PHASE2.md). This runs independently of the training and benchmark pipelines.
 
+For the Clean-only V5 gradient calibration and four-GPU timing run, see [V5 Phase 1](V5_PHASE1.md). It saves diagnostic reports and discards the temporary updates.
+
 ## 0. Every New Container (CPU or GPU, ~3s offline restore)
 
 ```bash

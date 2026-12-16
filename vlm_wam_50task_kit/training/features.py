@@ -40,7 +40,7 @@ def asset_digests(paths, mode):
 
 
 class FrozenFeatures(ExitStack):
-    def __init__(self, paths, python, mode, device, identity, cache_dir, dual_shallow=False):
+    def __init__(self, paths, python, mode, device, identity, cache_dir, dual_shallow=False, *, vae=None):
         super().__init__()
         self.mode, self.device = mode, device
         self.cache = cache_dir
@@ -52,7 +52,7 @@ class FrozenFeatures(ExitStack):
         self._clean_ram = {}
         self.counts = dict(vae_clean_forwards=0, vae_aug_forwards=0, cache_hits=0)
         self.qwen = None
-        self.vae = load_vae(paths["fastwam_root"], paths["vae_path"], device)
+        self.vae = vae if vae is not None else load_vae(paths["fastwam_root"], paths["vae_path"], device)
         if any(p.requires_grad for p in self.vae.parameters()):
             raise RuntimeError("The Wan VAE must be frozen")
         if mode == "M1+":
