@@ -33,7 +33,7 @@ def verify(out):
     print(f"[V4] Verified step 15525 EMA, SHA256={file_sha256(path)}")
 
 
-def episode(folder, sha, task, row, limit):
+def episode_record(folder, sha, task, row, limit):
     path = folder / f"MT-M1+_{sha[:16]}" / f"{row['seed']}.json"
     result = read(path)
     expected = dict(task=task, domain="random", protocol=PROTOCOL, mode="MT-M1+", head_sha256=sha,
@@ -41,7 +41,11 @@ def episode(folder, sha, task, row, limit):
     if (any(result.get(k) != v for k, v in expected.items()) or type(result.get("success")) is not bool
             or not 0 < result["controls"] <= limit or (not result["success"] and result["controls"] != limit)):
         raise ValueError(f"Wrong panel, step limit or result metadata: {path}")
-    return result["success"]
+    return result
+
+
+def episode(folder, sha, task, row, limit):
+    return episode_record(folder, sha, task, row, limit)["success"]
 
 
 def paired(outcomes, version="v4"):

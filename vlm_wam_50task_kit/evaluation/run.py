@@ -222,6 +222,10 @@ def summarize(cfg, jobs, args, language):
     print(json.dumps(dict(domains=domains, summary=str(output / name)), indent=2))
 
 
+def scaled_limit(full, scale):
+    return max(24, int(round(full * scale))) if scale != 1.0 else int(full)
+
+
 def run_task(cfg, task, domain, args):
     # SAPIEN and assets use paths relative to the RoboTwin checkout.
     from policy.inference import CAMERAS, FrozenPolicy, HEADS, file_sha256
@@ -238,10 +242,16 @@ def run_task(cfg, task, domain, args):
         # This run must never screen a replacement seed or update the shared panel.
         fixed = json.loads((Path(fixed_dir) / f"{task}.json").read_text())
         panel = fixed["accepted"]
+        scale = float(os.environ["VLM_WAM_STEP_LIMIT_SCALE"])
+        # Only V6-B snapshots opt in to prefix reuse and a declared shorter horizon.
+        if "v6b_scale" in fixed:
+            if len(panel) != 20 or scale not in (0.65, 1.0):
+                raise ValueError("Invalid V6-B snapshot")
+            panel = panel[:args.episodes]
         if (fixed["task"] != task or fixed["domain"] != domain or fixed["language"] != language[1]
                 or fixed["start_seed"] != args.start_seed or len(panel) != args.episodes
                 or len({r["seed"] for r in panel}) != args.episodes
-                or float(os.environ["VLM_WAM_STEP_LIMIT_SCALE"]) != 1.0):
+                or scale != fixed.get("v6b_scale", 1.0)):
             raise ValueError(f"Invalid fixed evaluation panel or step limit for {task}")
     output.mkdir(parents=True, exist_ok=True)
     from envs.utils.create_actor import UnStableError
@@ -280,9 +290,9 @@ def run_task(cfg, task, domain, args):
                         policy.policy.reset()
                         chunks = 0
                         scale = float(os.environ.get("VLM_WAM_STEP_LIMIT_SCALE", "1.0"))
-                        step_lim = max(24, int(round(env.step_lim * scale))) if scale != 1.0 else int(env.step_lim)
-                        if fixed_dir and step_lim != fixed["step_limit"]:
-                            raise ValueError(f"Full step limit changed for {task}: {step_lim}")
+                        step_lim = scaled_limit(env.step_lim, scale)
+                        if fixed_dir and int(env.step_lim) != fixed["step_limit"]:
+                            raise ValueError(f"Full step limit changed for {task}: {env.step_lim}")
                         while not env.eval_success and env.take_action_cnt < step_lim:
                             step = int(env.take_action_cnt)
                             if step % 24 == 0:
@@ -318,6 +328,8 @@ def run_task(cfg, task, domain, args):
         for result, row in zip(results, panel):
             if (result["head_sha256"], result["seed"], result["instruction"]) != (head_digest, row["seed"], row["instruction"]):
                 raise RuntimeError("An existing result differs from the selected panel/checkpoint")
+            if fixed_dir and result["step_limit"] != scaled_limit(fixed["step_limit"], scale):
+                raise RuntimeError("A cached result uses another step limit")
         successes = sum(r["success"] for r in results)
         summary = dict(task=task, domain=domain, mode=args.mode, episodes=len(panel),
                        success=successes, success_rate=successes / len(panel), head_sha256=head_digest)
@@ -337,6 +349,7 @@ def main():
     parser.add_argument("--max-candidates", type=int, default=10000)
     parser.add_argument("--shard-index", type=int, default=0)
     parser.add_argument("--num-shards", type=int, default=1)
+    parser.add_argument("--shard-plan", type=Path, help="JSON list of task groups for one domain")
     parser.add_argument("--list", action="store_true", help="Resolve the job list without importing the simulator")
     parser.add_argument("--summarize", action="store_true", help="Read completed results across this selection without starting episodes")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
@@ -347,7 +360,14 @@ def main():
     root = cfg["paths"]["robotwin_root"]
     description = cfg["paths"]["description_root"] or root / "description"
     tasks = task_list(root, description, args.tasks)
-    jobs = [(t, d) for t in tasks for d in args.domains][args.shard_index::args.num_shards]
+    if args.shard_plan and not args.summarize:
+        groups = json.loads(args.shard_plan.read_text())
+        if (len(args.domains) != 1 or len(groups) != args.num_shards or not all(groups)
+                or sorted(t for group in groups for t in group) != sorted(tasks)):
+            parser.error("The shard plan must partition the requested tasks exactly once")
+        jobs = [(t, args.domains[0]) for t in groups[args.shard_index]]
+    else:
+        jobs = [(t, d) for t in tasks for d in args.domains][args.shard_index::args.num_shards]
     if args.list:
         _, identity = load_language(description)
         print(json.dumps(dict(count=len(jobs), language=identity, jobs=jobs), indent=2))

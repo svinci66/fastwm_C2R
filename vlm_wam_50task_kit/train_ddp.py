@@ -42,6 +42,7 @@ def options():
     parser.add_argument("--stop_after_step", type=int, help="Save and stop early, preserving the full LR trajectory")
     parser.add_argument("--run_name", help="Directory basename under output_dir/training; defaults to the mode")
     parser.add_argument("--resume", nargs="?", const="latest", help="Restore latest or an explicit checkpoint")
+    parser.add_argument("--v6b", action="store_true", help="Train the full state-conditioned V6-B head from scratch")
     parser.add_argument("--v4_parent", type=Path, help="Freeze the official V3 EMA and train the V4 adapter")
     parser.add_argument("--init_head", type=Path, help="Initialize head tensors only from a compatible locked checkpoint")
     parser.add_argument("--feature_cache_dir", type=Path, help="Optional shared directory for content-addressed frozen features")
@@ -71,6 +72,12 @@ def options():
         raise ValueError("--gate_loss_weight requires --spatial_gate with --mode M1+")
     if not (0.0 <= hp.get("ema_decay", 0.0) < 1.0):
         raise ValueError("--ema_decay must be in [0, 1)")
+    if args.v6b:
+        from policy.v6b import V6B_CONFIG
+        if (args.init_head or args.v4_parent or hp["mode"] != "M1+" or not hp.get("dual_shallow")
+                or not hp.get("spatial_gate") or hp.get("gate_loss_weight", 0) <= 0 or not hp.get("ema_decay")):
+            raise ValueError("V6-B requires independent initialization, dual shallow features, gate BCE and EMA")
+        hp.update(V6B_CONFIG)
     if args.v4_parent:
         if args.init_head or hp.get("gate_loss_weight", 0.0) or not hp.get("ema_decay"):
             raise ValueError("V4 requires EMA, no init_head and no gate supervision")
@@ -124,7 +131,7 @@ def save_checkpoint(out, step, head, optimizer, contract, ema_head=None, *, reco
     torch.save(payload, staging)
     staging.replace(path)
     write_json(out / "latest.json", dict(step=step, file=path.relative_to(out).as_posix()))
-    if not recovery and ("v4_parent_sha256" in contract or "v5_parent_sha256" in contract):
+    if not recovery and ("v4_parent_sha256" in contract or "v5_parent_sha256" in contract or "v6b_recipe" in contract):
         # Update the resume pointer before retiring the previous temporary file.
         (out / "recovery.pt").unlink(missing_ok=True)
     return path
@@ -198,6 +205,16 @@ def train(args, cfg, hp, rank, world, device, out):
         spatial_gate=hp.get("spatial_gate", False),
         dual_shallow=hp.get("dual_shallow", False),
     )
+    v6b = "v6b_recipe" in contract
+    if v6b:
+        from policy.v6b import StateTransform, V6BHead, check_training_inputs
+        if hp["expected_tasks"] == 46:
+            check_training_inputs(contract)
+        transform = StateTransform(paths["dataset_stats"])
+        head = V6BHead(head, contract["v6b_limit"])
+        if rank == 0:
+            print(f"[V6-B] All {sum(p.numel() for p in head.parameters()):,} head parameters trainable, "
+                  f"resume={args.resume}, steps={steps}, visual + spatial BCE", flush=True)
     v4 = args.v4_parent is not None
     if v4:
         head = initialize_v4(head, args.v4_parent, contract)
@@ -265,6 +282,8 @@ def train(args, cfg, hp, rank, world, device, out):
             lr = learning_rate(step, steps, hp)
             optimizer.param_groups[0]["lr"] = lr
             inputs, target, foreground = frozen.batch(samples)
+            if v6b:
+                inputs["state"] = transform([s["state"] for s in samples], device)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 if v4:
                     parts = ddp(**inputs, return_parts=True)
@@ -320,16 +339,19 @@ def train(args, cfg, hp, rank, world, device, out):
                     eta = (time.monotonic() - began) * (steps - step) / (step - start) / 3600
                     g_str = (f" v3_mse={parent_value:.6f} delta_rms={math.sqrt(drift):.6f}"
                              f" focus={area:.5f} objective={objective:.6f} eta_h={eta:.2f}")
+                if v6b:
+                    eta = (time.monotonic() - began) * (steps - step) / (step - start) / 3600
+                    g_str += f" train_eta_h={eta:.2f}"
                 print(f"step {step}/{steps}  weighted_mse={loss_value:.6f}{g_str}  grad_norm={norm_value:.5f}  lr={lr:.8f}", flush=True)
-            kind = v4_save_kind(step, steps, hp["checkpoint_every"]) if v4 else None
+            kind = v4_save_kind(step, steps, hp["checkpoint_every"]) if v4 or v6b else None
             if kind or step == end or (not v4 and step % hp["checkpoint_every"] == 0):
                 if v4 and (state_digest(head.parent) != parent_digest or state_digest(ema_head.parent) != parent_digest):
                     raise RuntimeError("Frozen V3 weights changed")
                 if rank == 0:
                     saved = save_checkpoint(out, step, head, optimizer, contract, ema_head=ema_head,
-                                            recovery=v4 and kind != "permanent")
-                    if v4:
-                        print(f"[V4] saved step={step} {saved}", flush=True)
+                                            recovery=(v4 or v6b) and kind != "permanent")
+                    if v4 or v6b:
+                        print(f"[{'V4' if v4 else 'V6-B'}] saved step={step} {saved}", flush=True)
                 dist.barrier()
         after = state_digest(head)
         ema_after = state_digest(ema_head) if ema_head is not None else None

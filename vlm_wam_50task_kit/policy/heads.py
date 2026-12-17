@@ -232,7 +232,7 @@ class MultiTaskHead(nn.Module):
         return s_mid
 
     def forward(self, z=None, q=None, shallow=None, shallow_early=None, return_parts=False,
-                return_gate_logits=False, *, shallow_scale=None):
+                return_gate_logits=False, *, shallow_scale=None, gate_affine=None):
         gate_logits = None
         if self.shallow_gate:
             base_out, hidden = self.base(z, q, return_hidden=True)
@@ -247,6 +247,9 @@ class MultiTaskHead(nn.Module):
             left = self.shallow_out(self.shallow_wrist_down(left))
             right = self.shallow_out(self.shallow_wrist_down(right))
             gate_ch = 1 if self.spatial_gate else 48
+            if gate_affine is not None:
+                scale, shift = gate_affine
+                hidden = hidden * scale + shift
             gate_logits = _unpatch_cells(self.shallow_gate_proj(hidden), channels=gate_ch)
             gate = torch.sigmoid(gate_logits)
             mixed = mixed + gate * pack_panels(head, left, right)
