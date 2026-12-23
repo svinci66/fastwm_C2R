@@ -21,6 +21,7 @@ from evaluation.v6b import FASTWAM_SHA256, PANEL_SHA256, STATS_SHA256, V3_SHA256
 from kit_config import load_config
 from policy.inference import file_sha256
 from training.features import digest_object
+from geometry import gpu_count
 
 FINAL = "checkpoints/step_010350.pt"
 OLD = BASE / "training/mt_m1_50t_v3" / FINAL
@@ -62,8 +63,11 @@ def setup(cfg, create):
             raise ValueError(f"Language or horizon changed for {t}")
         # This existing evaluator flag enables prefix reuse. It does not change the model.
         locked(S / "random_panel" / f"{t}.json", dict(p, v6b_scale=1.0), create)
+    slots = int(os.environ["NUM_GPUS"]) * int(os.environ["PROCS_PER_GPU"])
+    if int(os.environ["NUM_GPUS"]) != gpu_count(S) or slots != gpu_count(S) * 3:
+        raise ValueError("Expected three evaluation workers per GPU")
     for count, remaining in [(8, 8), (20, 12)]:
-        groups = schedule(12, remaining)
+        groups = schedule(slots, remaining)
         if sorted(t for group in groups for t in group) != tasks or not all(groups):
             raise ValueError("Shards must partition all 50 tasks exactly once")
         locked(S / f"shards_n{count}.json", groups, create)

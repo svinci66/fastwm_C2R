@@ -8,7 +8,7 @@ D=S/'decoder.pt'
 OLD=S.parent/'training/mt_m1_50t_v3/checkpoints/step_010350.pt'
 OUT=S/'training/mt_m1_50t_v3_geo1'
 sys.path.insert(0,str(S/'code/vlm_wam_50task_kit'))
-from geometry import Geometry, REF, labels, flatten, edge_mask, recipe, load_probe
+from geometry import Geometry, REF, labels, flatten, edge_mask, recipe, load_probe, gpu_count
 from policy.encoders import load_vae, encode_wan
 from policy.inference import load_head
 from training.features import file_digest, digest_object
@@ -107,11 +107,11 @@ def pre(paths,base,cpu=False):
         if sum(t.numel() for t in head.parameters())!=9929700:
             raise ValueError('Unexpected V3 architecture')
         return
+    if torch.cuda.device_count()!=gpu_count(S):raise ValueError(f'Expected {gpu_count(S)} visible GPUs')
     signature=dict(plan=digest_object(selected),manifest=base['manifest_sha256'],reference=REF,
                    code=file_digest(S/'geometry.py'),verify=file_digest(Path(__file__)))
     if not D.exists():
         if (OUT/'latest.json').exists():raise ValueError('Original decoder missing on resume')
-        if torch.cuda.device_count()!=4:raise ValueError('Four visible GPUs expected')
         device=torch.device('cuda:0')
         begin=time.monotonic()
         samples=data(paths,plan,device)

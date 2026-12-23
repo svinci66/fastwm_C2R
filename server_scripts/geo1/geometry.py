@@ -1,5 +1,6 @@
 """Fixed Clean-only decoder. No parameters are added to the deployed head."""
 import torch
+import torch.distributed as dist
 from torch import nn
 import numpy as np
 
@@ -48,12 +49,27 @@ def alignment(probe, pred, clean, area):
     delta=probe(flatten(pred))[...,1:]-ref
     errors=delta.square().mean(-1)
     count=mask.sum(dim=(0,1))
-    per_class=(errors*mask).sum(dim=(0,1))/count.clamp_min(1)
+    # BalancedBatches shards a fixed 64-example batch contiguously. Each pair
+    # of 8-GPU ranks therefore covers one original 16-example normalization
+    # group. Reduce counts only. DDP averages the local numerators' gradients
+    # over eight ranks, hence the factor of two.
+    scale=1
+    if dist.is_initialized() and dist.get_world_size()==8:
+        group=dist.get_rank()//2
+        counts=count.new_zeros(4,2)
+        counts[group]=count
+        dist.all_reduce(counts)
+        count=counts[group]
+        scale=2
+    per_class=scale*(errors*mask).sum(dim=(0,1))/count.clamp_min(1)
     return per_class.mean()
 
 COEF=.039
 INITIAL='5f9870c65cc3aee7283040a2e71d913580c80af8f2df52ddf8f941a9195df9ef'
 REF='3fb3c563d847f1e39dacd70b86a0ce347e5e05de8c5d3811b9ac082d398e47e6'
+
+def gpu_count(root):
+    return {'v3_geometry_20261223':4, 'v3_geometry_20261223_8gpu':8}[root.name]
 
 def load_probe(path,device):
     # Never perturb the seed or sampling stream of V3.
@@ -64,14 +80,14 @@ def load_probe(path,device):
 
 def recipe(path):
     from training.features import file_digest
-    return dict(version=1,coefficient=COEF,decoder_sha256=file_digest(path),
+    return dict(version=2,world_size=gpu_count(path.parent),coefficient=COEF,decoder_sha256=file_digest(path),
                 projection_code=file_digest(__file__),reference=REF,area=[.05,.95])
 
 def train_check(contract,head_digest,out,world,device):
     from training.features import file_digest
     root=out.parents[1]
     ref=root.parent/'training/mt_m1_50t_v3/checkpoints/step_010350.pt'
-    if head_digest!=INITIAL or file_digest(ref)!=REF or world!=4:
+    if head_digest!=INITIAL or file_digest(ref)!=REF or world!=gpu_count(root):
         raise ValueError('Unmatched V3 initialization, reference or rank count')
     expected=torch.load(ref,weights_only=True,map_location='cpu',mmap=True)['config']
     if contract!=expected:
