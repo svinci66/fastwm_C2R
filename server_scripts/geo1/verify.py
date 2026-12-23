@@ -11,9 +11,13 @@ sys.path.insert(0,str(S/'code/vlm_wam_50task_kit'))
 from geometry import Geometry, REF, labels, flatten, edge_mask, recipe, load_probe
 from policy.encoders import load_vae, encode_wan
 from policy.inference import load_head
-from data_tools.frames import records, decode_rgb, VIEWS
 from training.features import file_digest, digest_object
 from kit_config import load_config
+
+def training_rows(root):
+    # frames imports the renderer and OpenCV, which depend on libGL in the GPU container.
+    with (root/'manifest.jsonl').open(encoding='utf-8') as stream:
+        return [r for r in map(json.loads,stream) if r['split']=='train']
 
 def select(rows,tasks):
     # Leave the official holdout untouched. Split by episode inside the training set.
@@ -66,6 +70,7 @@ def validate(errors):
             raise ValueError(f'Unusable Clean readout for {name}: {m}')
 
 def data(paths,plan,device):
+    from data_tools.frames import decode_rgb, VIEWS
     vae=load_vae(paths['fastwam_root'],paths['vae_path'],device)
     output={}
     for part,rows in plan.items():
@@ -87,7 +92,7 @@ def pre(paths,base,cpu=False):
     if (file_digest(paths['prepared_dir']/'manifest.jsonl')!=base['manifest_sha256']
         or file_digest(paths['vae_path'])!=base['frozen_assets_sha256']['vae']):
         raise ValueError('Wrong Clean manifest or Wan VAE')
-    plan=select(records(paths['prepared_dir']),base['tasks'])
+    plan=select(training_rows(paths['prepared_dir']),base['tasks'])
     selected={k:[r['file'] for r in v] for k,v in plan.items()}
     if cpu:
         if len(base['tasks'])!=46 or not Path(os.environ['EXTERNAL_BG_DIR']).is_dir():

@@ -10,7 +10,9 @@
 cd /data/share/1919650160032350208/users/sj/vlm_wam_50task/repo && git pull --ff-only origin main && bash server_scripts/run_geo1_4gpu.sh --preflight
 ```
 
-看到 `CPU PREFLIGHT PASSED` 表示已核验原 V3 权重、训练清单、抽样帧以及原先评测使用的面板、语言与逐项结果。参考应为 189/400 和 440/1,000。预检不占用 GPU，不提交或停止其他任务。若新容器缺少系统依赖或共享环境尚未初始化，先在仓库中运行 `python3 server_scripts/bootstrap_container.py`。
+看到 `CPU PREFLIGHT PASSED` 表示已核验原 V3 权重、训练清单、抽样帧以及原先评测使用的面板、语言与逐项结果。参考应为 189/400 和 440/1,000。预检只读清单和数据文件，不加载 OpenCV 或图形库，不占用 GPU，不提交或停止其他任务。若共享环境还没有 `activate.sh`，先在仓库中运行 `python3 server_scripts/bootstrap_container.py`。
+
+若旧版预检在导入 OpenCV 时提示缺少 `libGL.so.1`，重新执行上面的拉取和预检命令。启动器会核对旧版脚本的摘要，只更新尚未开始训练和拟合读出器的实验目录，保留既有日志。GPU 入口会先恢复系统依赖，再加载图像处理模块。
 
 ## 单机四张 H20
 
