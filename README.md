@@ -6,6 +6,8 @@ All writable outputs stay strictly under `$SHARE_ROOT/users/sj/vlm_wam_50task/`.
 
 For the fixed 24-pair V2/V3 replay, see [Phase 2 four-GPU diagnostics](PHASE2.md). This runs independently of the training and benchmark pipelines.
 
+For V3 training with cross-task Clean distractors and paired evaluation on eight GPUs, see [V3-D1](D1.md).
+
 For V3 training with Clean geometry supervision and full-horizon paired Random evaluation, see [V3-Geo1](GEO1.md).
 
 For joint training of a new state-conditioned alignment head and a paired preview followed by all 1,000 Random episodes, see [V6-B](V6B.md).
