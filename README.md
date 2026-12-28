@@ -4,7 +4,7 @@ VLM-normalized visual latent alignment (`MT-M1+` / `MT-B0+`) for RoboTwin 2.0 Cl
 
 All writable outputs stay strictly under `$SHARE_ROOT/users/sj/vlm_wam_50task/`. Shared and other users' directories are strictly read-only.
 
-For the eight-GPU Clean evaluation of native FastWAM and the original V3 A head, see [Clean retention](CLEAN_PAIR.md).
+For eight-GPU evaluation of V3 A alone on Clean with the historical FastWAM reference, see [V3 Clean](CLEAN_V3.md). A separate [paired run](CLEAN_PAIR.md) executes both policies.
 
 For the fixed 24-pair V2/V3 replay, see [Phase 2 four-GPU diagnostics](PHASE2.md). This runs independently of the training and benchmark pipelines.
 

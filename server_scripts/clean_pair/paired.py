@@ -1,4 +1,4 @@
-"""Clean only. Each worker shares one frozen FastWAM across the two visual paths."""
+"""Clean rollouts with either V3 alone or two explicitly paired visual paths."""
 import contextlib
 import gc
 import hashlib
@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import random
 import sys
+import tempfile
 import time
 
 import numpy as np
@@ -30,11 +31,34 @@ CONTROL = dict(seed=0, rand_device="cpu", action_horizon=32, replan_steps=24, nu
 
 
 def read(path):
-    return json.loads(path.read_text())
+    # A newly replaced file on the shared volume can briefly appear empty.
+    for delay in (0.2, 0.8, 2.0, None):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError, FileNotFoundError):
+            if delay is None:
+                raise
+            time.sleep(delay)
+
+
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                     prefix=f".{path.name}.", delete=False) as stream:
+        tmp = Path(stream.name)
+        try:
+            json.dump(data, stream, ensure_ascii=False, allow_nan=False, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
 
 def seal(path, data):
-    run.write_json(path, dict(data=data, sha256=digest_object(data)))
+    write_json(path, dict(data=data, sha256=digest_object(data)))
 
 
 def unseal(path):
@@ -65,8 +89,8 @@ def prompt(generator, task, scene, seed):
 def panel_for(out, task, plan_id):
     path = out / "panel" / f"{task}.json"
     if not path.exists():
-        if any((out / "pairs" / task).glob("*.json")):
-            raise ValueError(f"Missing panel for existing pairs: {task}")
+        if any(any((out / folder / task).glob("*.json")) for folder in ("pairs", "episodes")):
+            raise ValueError(f"Missing panel for existing results: {task}")
         return dict(task=task, plan=plan_id, accepted=[], rejected=[], next_seed=START)
     p = unseal(path)
     seeds = [r["seed"] for r in p["accepted"]]
@@ -209,24 +233,27 @@ def rollout(policy, mode, env, cfg, row, limit, match):
         env.close_env(clear_cache=True)
 
 
-def metadata(p, row, limit):
-    order = MODES if row["episode"] % 2 == 0 else MODES[::-1]
+def metadata(p, row, limit, v3_only=False):
+    order = ("v3",) if v3_only else (MODES if row["episode"] % 2 == 0 else MODES[::-1])
     return dict(task=p["task"], plan=p["plan"], domain="demo_clean", instruction_type="unseen",
                 row=row, step_limit=limit, order=list(order))
 
 
 def flatten(record, meta):
     if record["metadata"] != meta:
-        raise ValueError("Pair metadata differs from panel")
+        raise ValueError("Episode metadata differs from panel")
     row = meta["row"]
     limit = meta["step_limit"]
     flat = dict(task=meta["task"], episode=row["episode"], seed=row["seed"],
                 instruction=row["instruction"], step_limit=limit)
-    if record["native"]["initial"] != record["v3"]["initial"]:
+    modes = ("v3",) if meta["order"] == ["v3"] else MODES
+    if ("native" in record) != ("native" in modes):
+        raise ValueError("Unexpected policy set")
+    if "native" in modes and record["native"]["initial"] != record["v3"]["initial"]:
         raise ValueError("Different initial conditions")
-    valid_initial(record["native"]["initial"])
-    flat["initial_sha256"] = digest_object(record["native"]["initial"])
-    for mode in MODES:
+    valid_initial(record["v3"]["initial"])
+    flat["initial_sha256"] = digest_object(record["v3"]["initial"])
+    for mode in modes:
         r = record[mode]
         n = r["controls"]
         if (type(r["success"]) is not bool or type(n) is not int or not 0 < n <= limit
@@ -237,17 +264,17 @@ def flatten(record, meta):
     return flat
 
 
-def pair_path(out, task, row):
-    return out / "pairs" / task / f"{row['seed']}.json"
+def pair_path(out, task, row, v3_only=False):
+    return out / ("episodes" if v3_only else "pairs") / task / f"{row['seed']}.json"
 
 
-def collect(out, p, count, limit, repair=False):
+def collect(out, p, count, limit, repair=False, *, v3_only=False):
     rows, todo = [], []
     for row in p["accepted"][:count]:
-        path = pair_path(out, p["task"], row)
+        path = pair_path(out, p["task"], row, v3_only)
         if path.exists():
             try:
-                rows.append(flatten(unseal(path), metadata(p, row, limit)))
+                rows.append(flatten(unseal(path), metadata(p, row, limit, v3_only)))
                 continue
             except (KeyError, TypeError, ValueError, OverflowError) as exc:
                 if not repair:
@@ -260,6 +287,9 @@ def collect(out, p, count, limit, repair=False):
 
 
 def worker(out, checkpoint, plan, task, count):
+    v3_only = plan["v3_only"]
+    if type(v3_only) is not bool:
+        raise ValueError("Invalid Clean evaluation mode")
     cfg = load_config()
     root = cfg["paths"]["robotwin_root"]
     os.chdir(root)
@@ -274,14 +304,14 @@ def worker(out, checkpoint, plan, task, count):
     p = panel_for(out, task, digest_object(plan))
     screen(out, p, count, env, config, generator)
     gc.collect()
-    todo = collect(out, p, count, limit, repair=True)[1]
+    todo = collect(out, p, count, limit, repair=True, v3_only=v3_only)[1]
     if not todo:
         return
     with FrozenPolicy(cfg, "MT-M1+", [r["instruction"] for r in todo], checkpoint) as policy:
         if any(getattr(policy.policy, k) != v for k, v in CONTROL.items()) or policy.qwen is None:
             raise ValueError("Unexpected policy settings")
         for row in todo:
-            meta = metadata(p, row, limit)
+            meta = metadata(p, row, limit, v3_only)
             result = dict(metadata=meta, gpu=torch.cuda.get_device_name())
             match = None
             for mode in meta["order"]:
@@ -289,11 +319,13 @@ def worker(out, checkpoint, plan, task, count):
                 match = result[mode]["initial"]
                 gc.collect()
             flat = flatten(result, meta)
-            seal(pair_path(out, task, row), result)
-            print(f"[pair] {task} {row['seed']} native={flat['native']} v3={flat['v3']}", flush=True)
+            seal(pair_path(out, task, row, v3_only), result)
+            verdicts = " ".join(f"{m}={flat[m]}" for m in meta["order"])
+            print(f"[clean] {task} {row['seed']} {verdicts}", flush=True)
 
 
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
-    plan = read(out / "plan.json")
+    # Use the validated parent plan directly, never a second read from a different mount.
+    plan = json.load(sys.stdin)
     worker(out, Path(plan["checkpoint"]), plan, sys.argv[2], int(sys.argv[3]))
