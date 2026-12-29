@@ -47,7 +47,27 @@ class TestLaunch(unittest.TestCase):
             self.assertEqual(paired.read(path), self.plan)
             sleep.assert_called_once()
 
-    def test_v3_only_even_odd_and_resume(self):
+    def test_only_a_verified_predecessor_can_resume(self):
+        sources = dict(launch.V3_6EE2F22, simulator="original")
+        old = dict(self.plan, sources=sources)
+        panel = paired.panel_for(self.out, "open_laptop", paired.digest_object(old))
+        paired.seal(self.out / "panel/open_laptop.json", panel)
+        self.filename.write_bytes(b"")
+        current = dict(self.plan, sources={**dict.fromkeys(launch.V3_6EE2F22, "updated"), "simulator": "original"})
+        with patch.object(paired.time, "sleep"), redirect_stdout(StringIO()):
+            self.assertEqual(launch.resolve_plan(self.out, current), old)
+            self.assertEqual(self.filename.read_bytes(), b"")
+            for change in (dict(language={"changed": 1}), dict(sources=dict(sources, simulator="changed")),
+                           dict(limits={"open_laptop": 450})):
+                with self.assertRaisesRegex(ValueError, "Incompatible"):
+                    launch.resolve_plan(self.out, dict(current, **change))
+            with self.assertRaisesRegex(ValueError, "implementation"):
+                launch.resolve_plan(self.out, dict(current, sources=sources))
+        paired.write_json(self.filename, current)
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            launch.resolve_plan(self.out, current)
+
+    def test_v3_only_defer_one_reset_and_resume(self):
         p = paired.panel_for(self.out, "open_laptop", paired.digest_object(self.plan))
         for i in range(2):
             p["accepted"].append(dict(episode=i, seed=paired.START+i, instruction="Open it.", scene={}))
@@ -65,11 +85,18 @@ class TestLaunch(unittest.TestCase):
                 patch.object(paired, "FrozenPolicy") as frozen, patch.object(paired, "rollout", return_value=result) as roll, \
                 patch.object(paired.importlib, "import_module", return_value=Mock()), redirect_stdout(StringIO()):
             frozen.return_value.__enter__.return_value = policy
-            for n in (1, 2, 2):
-                paired.worker(self.out, "ckpt", self.plan, "open_laptop", n)
+            roll.side_effect = [paired.ResetError("expert failed"), result, result]
+            with self.assertRaisesRegex(paired.ResetError, "100000"):
+                paired.worker(self.out, "ckpt", self.plan, "open_laptop", 2)
+            rows, pending = launch.audit(self.out, self.plan, 2)
+            self.assertEqual([r["seed"] for r in rows], [100001])
+            self.assertEqual(pending, ["open_laptop"])
+            paired.worker(self.out, "ckpt", self.plan, "open_laptop", 2)
+            paired.worker(self.out, "ckpt", self.plan, "open_laptop", 2)
             self.assertEqual(frozen.call_count, 2)
             self.assertEqual([(c.args[1], c.args[4]["episode"], c.args[-1]) for c in roll.call_args_list],
-                             [("v3", 0, None), ("v3", 1, None)])
+                             [("v3", 0, None), ("v3", 1, None), ("v3", 0, None)])
+            self.assertTrue(all(c.kwargs["v3_only"] for c in roll.call_args_list))
         rows, pending = launch.audit(self.out, self.plan, 2)
         self.assertEqual(pending, [])
         self.assertEqual(len(rows), 2)

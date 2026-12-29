@@ -70,6 +70,42 @@ class TestPaired(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid v3 episode"):
             paired.flatten(self.pair, self.meta)
 
+    def test_screened_seed_with_unsolved_expert_still_needs_a_full_policy_verdict(self):
+        actor = SimpleNamespace(UnStableError=type("UnStableError", (Exception,), {}))
+        cfg = dict(task_name="lift")
+        env = Mock(step_lim=2, take_action_cnt=0, eval_success=False)
+        env.take_action.side_effect = lambda *a, **kw: setattr(env, "take_action_cnt", env.take_action_cnt + 1)
+        env.check_success.return_value = False
+        policy = Mock()
+        policy.query.return_value = (None, np.zeros((32, 14), dtype=np.float32))
+        with patch.dict(sys.modules, {"envs.utils.create_actor": actor}), redirect_stdout(StringIO()), \
+                patch.object(paired.run, "_expert_scene_attempt", return_value=(self.row["scene"], False)) as replay, \
+                patch.object(paired.run, "setup") as setup, \
+                patch.object(paired, "observe", return_value=(None, None, None)), \
+                patch.object(paired, "first_observation", return_value=self.initial):
+            result = paired.rollout(policy, "v3", env, cfg, self.row, 2, None, v3_only=True)
+        self.assertEqual(replay.call_count, 5)
+        setup.assert_called_once_with(env, 0, paired.START, cfg)
+        env.set_instruction.assert_called_once_with(instruction=self.row["instruction"])
+        self.assertEqual((result["attempts"], result["controls"], result["success"]), (5, 2, False))
+        self.assertFalse(result["expert_replay_solved"])
+        policy.query.assert_called_once()
+        meta = paired.metadata(self.panel, self.row, 2, v3_only=True)
+        self.assertFalse(paired.flatten(dict(metadata=meta, v3=result), meta)["expert_replay_solved"])
+        with self.assertRaisesRegex(ValueError, "replay status"):
+            paired.flatten(dict(metadata=meta, v3=dict(result, attempts=4)), meta)
+
+    def test_replay_requires_matching_metadata_on_final_attempt(self):
+        actor = SimpleNamespace(UnStableError=type("UnStableError", (Exception,), {}))
+        row = dict(self.row, scene={"{A}": "cup", "{a}": "left"})
+        for last in [({"{A}": "cup", "{a}": "right"}, False), (None, False), IndexError("incomplete")]:
+            attempts = [(row["scene"], False)] * 4 + [last]
+            with self.subTest(last=last), patch.dict(sys.modules, {"envs.utils.create_actor": actor}), \
+                    redirect_stdout(StringIO()), patch.object(paired.run, "_expert_scene_attempt", side_effect=attempts), \
+                    patch.object(paired.run, "setup") as setup, self.assertRaises(paired.ResetError):
+                paired.reset(Mock(), dict(task_name="lift"), row, 25, None, v3_only=True)
+            setup.assert_not_called()
+
     def test_corrupt_cache_quarantined_and_recomputed(self):
         with TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
             out = Path(tmp)

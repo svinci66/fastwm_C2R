@@ -173,19 +173,36 @@ def actions_for(policy, mode, observation, text):
     return actions
 
 
-def reset(env, cfg, row, limit, match):
+class ResetError(RuntimeError):
+    """A registered seed still needs a fresh process. It has no policy verdict."""
+
+
+def reset(env, cfg, row, limit, match, *, v3_only=False):
     from envs.utils.create_actor import UnStableError
     for attempt in range(1, 6):
         # play_once populates task state used by check_success. The same RoboTwin
         # instance must then be set up again for the policy.
         try:
-            info = run.expert_scene(env, row["episode"], row["seed"], cfg)
+            if v3_only:
+                # screen() already required a successful expert. Keep the scene metadata
+                # even if replaying that expert trajectory is nondeterministic.
+                info, solved = run._expert_scene_attempt(env, row["episode"], row["seed"], cfg)
+            else:
+                info = run.expert_scene(env, row["episode"], row["seed"], cfg)
+                solved = info is not None
         except (UnStableError, AssertionError, IndexError, KeyError, TypeError) as exc:
             print(f"[reset] expert {attempt}/5 {exc}", flush=True)
             continue
-        if info != row["scene"]:
-            print(f"[reset] expert {attempt}/5 failed or scene changed: {info}", flush=True)
+        if info is None or info != row["scene"]:
+            print(f"[reset] expert {attempt}/5 seed={row['seed']} missing or changed scene: {info}", flush=True)
             continue
+        if not solved:
+            print(f"[reset] expert {attempt}/5 seed={row['seed']} unsolved, scene metadata matched", flush=True)
+            if attempt < 5 or not v3_only or not info or match is not None:
+                continue
+            # Like evaluation.run.prepare_policy_scene, require play_once to finish
+            # on this attempt. Here we also require identical arm tags, not just objects.
+            print(f"[reset] keeping screened seed={row['seed']} and original instruction", flush=True)
         keep = False
         try:
             run.setup(env, row["episode"], row["seed"], cfg)
@@ -200,17 +217,17 @@ def reset(env, cfg, row, limit, match):
                 print(f"[reset] initial mismatch {attempt}/5 {diff}", flush=True)
                 continue
             keep = True
-            return env, obs, initial, attempt
+            return env, obs, initial, attempt, solved
         except UnStableError as exc:
             print(f"[reset] unstable {attempt}/5 {exc}", flush=True)
         finally:
             if not keep:
                 env.close_env(clear_cache=True)
-    raise RuntimeError(f"Failed to reproduce {cfg['task_name']} seed={row['seed']}. No substitution.")
+    raise ResetError(f"Failed to reproduce {cfg['task_name']} seed={row['seed']}. No substitution.")
 
 
-def rollout(policy, mode, env, cfg, row, limit, match):
-    env, obs, initial, attempts = reset(env, cfg, row, limit, match)
+def rollout(policy, mode, env, cfg, row, limit, match, *, v3_only=False):
+    env, obs, initial, attempts, solved = reset(env, cfg, row, limit, match, v3_only=v3_only)
     try:
         policy.policy.reset()
         chunks = 0
@@ -228,7 +245,7 @@ def rollout(policy, mode, env, cfg, row, limit, match):
         if bool(env.eval_success) != bool(env.check_success()):
             raise RuntimeError("Inconsistent terminal verdict")
         return dict(initial=initial, success=bool(env.eval_success), controls=int(env.take_action_cnt),
-                    chunks=chunks, attempts=attempts, first_chunk_sha256=first_chunk)
+                    chunks=chunks, attempts=attempts, expert_replay_solved=solved, first_chunk_sha256=first_chunk)
     finally:
         env.close_env(clear_cache=True)
 
@@ -261,6 +278,12 @@ def flatten(record, meta):
                 or not 1 <= r["attempts"] <= 5 or len(bytes.fromhex(r["first_chunk_sha256"])) != 32):
             raise ValueError(f"Invalid {mode} episode")
         flat[mode], flat[mode + "_steps"] = r["success"], n
+        if modes == ("v3",):
+            # Records from 6ee2f22 were only written after successful expert replay.
+            solved = r.get("expert_replay_solved", True)
+            if type(solved) is not bool or (not solved and r["attempts"] != 5):
+                raise ValueError("Invalid V3 expert replay status")
+            flat["expert_replay_solved"] = solved
     return flat
 
 
@@ -307,6 +330,7 @@ def worker(out, checkpoint, plan, task, count):
     todo = collect(out, p, count, limit, repair=True, v3_only=v3_only)[1]
     if not todo:
         return
+    deferred = []
     with FrozenPolicy(cfg, "MT-M1+", [r["instruction"] for r in todo], checkpoint) as policy:
         if any(getattr(policy.policy, k) != v for k, v in CONTROL.items()) or policy.qwen is None:
             raise ValueError("Unexpected policy settings")
@@ -314,14 +338,23 @@ def worker(out, checkpoint, plan, task, count):
             meta = metadata(p, row, limit, v3_only)
             result = dict(metadata=meta, gpu=torch.cuda.get_device_name())
             match = None
-            for mode in meta["order"]:
-                result[mode] = rollout(policy, mode, env, config, row, limit, match)
-                match = result[mode]["initial"]
-                gc.collect()
+            try:
+                for mode in meta["order"]:
+                    result[mode] = rollout(policy, mode, env, config, row, limit, match, v3_only=v3_only)
+                    match = result[mode]["initial"]
+                    gc.collect()
+            except ResetError as exc:
+                if not v3_only:
+                    raise
+                deferred.append(row["seed"])
+                print(f"[reset] deferred: {exc}", flush=True)
+                continue
             flat = flatten(result, meta)
             seal(pair_path(out, task, row, v3_only), result)
             verdicts = " ".join(f"{m}={flat[m]}" for m in meta["order"])
             print(f"[clean] {task} {row['seed']} {verdicts}", flush=True)
+    if deferred:
+        raise ResetError(f"{task} needs a fresh process for registered seeds {deferred}")
 
 
 if __name__ == "__main__":

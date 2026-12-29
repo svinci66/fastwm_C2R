@@ -13,11 +13,18 @@ import torch
 import yaml
 
 from paired import (CONTROL, HERE, KIT, START, clean_config, collect, digest_object, load_config,
-                    panel_for, read, run, write_json)
+                    panel_for, read, run, unseal, write_json)
 from report import FULL, OFFICIAL_CSV, UNSEEN, V3_FULL, official_clean, write_report, write_v3_report
 from evaluation.v6b import FASTWAM_SHA256, STATS_SHA256, V3_SHA256
 from policy.inference import file_sha256, load_head
 from training.features import asset_digests
+
+# The V3-only run started at 6ee2f22. Those panels and episodes contain the
+# digest of the entire original plan, including these two evaluator files.
+V3_6EE2F22 = {
+    str(HERE / "launch.py"): "43332526efdd8f6bbbec7a07eb34187234b0287f1a790a8daf959b57e6f547ed",
+    str(HERE / "paired.py"): "a4e3fa967978ef6c67f851744c3f0af6fddd92a136a10ddf2e083abafd8d9512",
+}
 
 
 def prepare(out, ckpt, *, v3_only=False):
@@ -95,12 +102,55 @@ def save_plan(out, plan):
         raise ValueError(f"Plan verification failed: {filename}")
 
 
-def audit(out, plan, count):
+def resolve_plan(out, current, *, preflight=False):
+    """Retain the original panel identity without changing any previously sealed data."""
+    panels = sorted((out / "panel").glob("*.json")) if current["v3_only"] else []
+    if not panels:
+        if not preflight:
+            save_plan(out, current)
+        return current
+
+    registered = unseal(panels[0])["plan"]
+    original = current
+    if registered != digest_object(current):
+        # Only the exact V3-only predecessor is supported. All model, simulator,
+        # task, instruction, report and other source hashes must still match.
+        original = dict(current, sources={**current["sources"], **V3_6EE2F22})
+        if registered != digest_object(original):
+            raise ValueError("Incompatible Clean panel or inputs. Preserving the run.")
+    for path in panels:
+        if path.stem not in current["limits"]:
+            raise ValueError(f"Unknown Clean panel {path}")
+        panel_for(out, path.stem, registered)
+    try:
+        stored = read(out / "plan.json")
+    except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
+        # A complete plan is independently authenticated by every sealed panel.
+        # Keep the unreadable original intact. Only the verified plan is passed to workers.
+        print(f"[clean] Unreadable plan.json. Reconstructed plan {registered} from verified inputs and panels.")
+    else:
+        if stored != original:
+            raise ValueError("Saved plan and registered panels disagree. Preserving the run.")
+
+    revision = out / "v3_resume.json"
+    provenance = dict(panel_plan_sha256=registered, active_plan=current)
+    if revision.exists():
+        if read(revision) != provenance:
+            raise ValueError("Active V3 resume implementation or inputs changed")
+    elif not preflight:
+        write_json(revision, provenance)
+        if read(revision) != provenance:
+            raise ValueError("V3 resume manifest verification failed")
+    print(f"[clean] Resuming {len(panels)} task panels, original plan {registered}")
+    return original
+
+
+def audit(out, plan, count, *, repair=True):
     rows, pending = [], []
     plan_id = digest_object(plan)
     for task, limit in sorted(plan["limits"].items()):
         panel = panel_for(out, task, plan_id)
-        valid, _ = collect(out, panel, count, limit, repair=True, v3_only=plan["v3_only"])
+        valid, _ = collect(out, panel, count, limit, repair=repair, v3_only=plan["v3_only"])
         rows.extend(valid)
         if len(valid) < count:
             pending.append(task)
@@ -159,21 +209,33 @@ def main():
     ckpt = work / "runs/training/mt_m1_50t_v3/checkpoints/step_010350.pt"
     plan = prepare(out, ckpt, v3_only=args.v3_only)
     if args.preflight:
+        if args.v3_only and (out / "panel").is_dir():
+            original = resolve_plan(out, plan, preflight=True)
+            rows, pending = audit(out, original, 20, repair=False)
+            preview = sum(r["episode"] < 8 for r in rows)
+            print(f"[clean] Resume check: preview={preview}/400 full={len(rows)}/1000 pending={len(pending)} tasks")
         print("[clean] CPU PREFLIGHT PASSED. No plan written or rollouts started.")
         return
     ids = devices()
-    save_plan(out, plan)
+    plan = resolve_plan(out, plan)
     unit = "episodes" if args.v3_only else "pairs"
     report = write_v3_report if args.v3_only else write_report
     for count in plan["counts"]:
-        for attempt in range(1, 4):
+        max_runs = 4 if args.v3_only else 2
+        for attempt in range(1, max_runs + 2):
             rows, tasks = audit(out, plan, count)
             print(f"[clean] n={count} verified={len(rows)}/{50 * count} {unit}, pending={len(tasks)} tasks")
             if not tasks:
                 break
-            if attempt == 3:
+            if attempt > max_runs:
                 raise RuntimeError(f"Unfinished tasks {tasks}. Inspect logs and rerun to resume the same seeds.")
             evaluate(out, tasks, count, ids, attempt, plan)
+        if args.v3_only:
+            replays = [dict(task=r["task"], episode=r["episode"], seed=r["seed"])
+                       for r in rows if not r["expert_replay_solved"]]
+            write_json(out / f"expert_replay_n{count}.json",
+                       dict(episodes=len(rows), matched_after_unsolved_replay=replays))
+            print(f"[clean] Matched registered scene after unsuccessful expert replay: {len(replays)}/{len(rows)}")
         report(out, rows, count)
     print(f"[clean] COMPLETE {out}/{V3_FULL if args.v3_only else FULL}.json")
 
