@@ -1,0 +1,65 @@
+{
+  "protocol": "interface_v1",
+  "base_commit": "ad05285d45b7f93cdc47980691ecb1e45411cac6",
+  "baseline_uncommitted_files": [],
+  "counts": [
+    8,
+    20
+  ],
+  "start_seed": 730000,
+  "policy_seed": 0,
+  "instruction_type": "unseen",
+  "step_limit_scale": 1,
+  "groups": [
+    [
+      "N",
+      "A"
+    ],
+    [
+      "L",
+      "Rz",
+      "Rp"
+    ]
+  ],
+  "domains": {
+    "random": "demo_randomized",
+    "clean": "demo_clean"
+  },
+  "max_resets": 5,
+  "training": {
+    "initial_seed": 17,
+    "sampler_seed": 17,
+    "decoder_seed": 17,
+    "global_batch": 64,
+    "steps": 10350,
+    "identity": 16,
+    "augmented": 48,
+    "ema": "last",
+    "world": 8,
+    "qwen_batch": 8
+  },
+  "primary": "random L-Rz",
+  "comparisons": [
+    "A-N",
+    "L-Rz",
+    "Rz-Rp",
+    "L-Rp"
+  ],
+  "A_is_L": false,
+  "meaningful_margin_pp": null,
+  "clean_noninferiority_margin_pp": null,
+  "sensitivity_pp": [
+    1,
+    2,
+    5
+  ],
+  "bootstrap_draws": 20000,
+  "bootstrap_seed": 20261230,
+  "benchmark": {
+    "batch": 1,
+    "warmup": 20,
+    "measured": 200,
+    "profiled_separately": 200
+  },
+  "workers_per_gpu": 2
+}
