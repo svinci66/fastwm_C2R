@@ -4,22 +4,20 @@
 
 ## 在服务器启动
 
-本次代码以独立离线包交付。起点为 main 的 `ad05285d45b7f93cdc47980691ecb1e45411cac6`，实施前工作树干净，新增文件未推送。无需执行 git pull。包内含启动器、本次实现、测试、原提交中运行所需的 KIT、官方语言包、配对与 NCCL 工具。大模型、数据和模拟器沿用服务器已有安装。
+服务器工作目录为 `/data/share/1919650160032350208/users/sj/vlm_wam_50task`。已有 `repo/`、`activate.sh` 和 `site.yaml` 时，直接从 `repo/` 启动。大模型、数据和模拟器沿用服务器已有安装。
 
-将 `interface_v1_20261230.tar.gz` 和 `interface_v1_20261230.tar.gz.sha256` 两个文件按原名放入本人服务器目录 `/data/share/1919650160032350208/users/sj/vlm_wam_50task/`。下面全部命令使用同一运行 ID `paper01`。首次解压会创建与 `repo/` 同级的新目录。已有同名目录时只核对内容，校验失败即停止。请保留压缩包和校验文件。
+以下命令沿用同一个运行 ID `paper01`。已通过单文件离线包预检的工作区可保留 `interface_v1_20261230/`，切换到仓库入口后再运行一次 CPU 预检。两处入口都写入 `runs/interface_v1_paper01/`，会核对已有协议与训练输入。不要同时启动两个入口。运行中保持代码版本不变。
 
 ### CPU 容器
 
+在服务器的 `main` 分支上拉取并预检。命令按顺序执行，任何一步失败都会停下，当前终端保留。分支不符、无法快进或有冲突时，先用 `git -C repo status -sb` 查看现场，保留本地修改。
+
 ```bash
-set -euo pipefail
-cd /data/share/1919650160032350208/users/sj/vlm_wam_50task
-pkg=interface_v1_20261230
-sha256sum -c "$pkg.tar.gz.sha256"
-test ! -L "$pkg"
-if [ ! -e "$pkg" ]; then tar --keep-old-files -xzf "$pkg.tar.gz"; fi
-tar -xOzf "$pkg.tar.gz" "$pkg/SHA256SUMS" | cmp - "$pkg/SHA256SUMS"
-(cd "$pkg" && sha256sum --quiet -c SHA256SUMS)
-INTERFACE_RUN_ID=paper01 bash "$pkg/server_scripts/run_interface_v1_8gpu.sh" --preflight
+cd /data/share/1919650160032350208/users/sj/vlm_wam_50task &&
+test "$(git -C repo branch --show-current)" = main &&
+git -C repo pull --ff-only origin main &&
+git -C repo log -1 --oneline &&
+INTERFACE_RUN_ID=paper01 bash repo/server_scripts/run_interface_v1_8gpu.sh --preflight
 ```
 
 成功标志为 `CPU PREFLIGHT PASSED all arms`。预检会读取大权重、全部训练与留出帧、1,606 张纹理、官方语言包、模拟器及历史清单。逐文件校验在共享盘上可能较慢。预检和后续启动都重新核对协议与资产。日志中的“可复用”“待补”“条件不一致”和“复位耗尽”详见 `preflight/<时间戳>.json`。新运行默认没有可复用成绩。
@@ -31,13 +29,13 @@ INTERFACE_RUN_ID=paper01 bash "$pkg/server_scripts/run_interface_v1_8gpu.sh" --p
 完整作业使用以下单条命令。它会先在第一张卡做小测，登记和锁定双域面板，完成 N、A 的 8 和 20 初态报告，检查 NCCL，依次训练三个新分支，完成其 8 和 20 初态报告，最后逐臂独占第一张卡计时。
 
 ```bash
-cd /data/share/1919650160032350208/users/sj/vlm_wam_50task && INTERFACE_RUN_ID=paper01 bash interface_v1_20261230/server_scripts/run_interface_v1_8gpu.sh
+cd /data/share/1919650160032350208/users/sj/vlm_wam_50task && INTERFACE_RUN_ID=paper01 bash repo/server_scripts/run_interface_v1_8gpu.sh
 ```
 
 如果首轮只需要 N、A，执行以下命令。它只跑双域 N、A 及两臂计时，不启动训练。之后用同一 ID 运行上方完整命令，会继续用已登记的面板和合格回合，另测五臂同机时延。
 
 ```bash
-cd /data/share/1919650160032350208/users/sj/vlm_wam_50task && INTERFACE_RUN_ID=paper01 bash interface_v1_20261230/server_scripts/run_interface_v1_8gpu.sh --na-only
+cd /data/share/1919650160032350208/users/sj/vlm_wam_50task && INTERFACE_RUN_ID=paper01 bash repo/server_scripts/run_interface_v1_8gpu.sh --na-only
 ```
 
 单独测试第一张卡可在命令末尾加 `--smoke-only`，可与 `--na-only` 合用。完整小测包含 Clean 留出单样本前反传、固定梯度恢复、每卡 8 个样本的累积检查、两域各一个专家可解场景的 N、A 完整回合及首段动作回放。仅 N、A 模式跳过训练侧检查。两种模式都会用一次性随机头验证 L、Rz、Rp 的动作接口。正式面板排除这些开发种子。
@@ -46,7 +44,7 @@ cd /data/share/1919650160032350208/users/sj/vlm_wam_50task && INTERFACE_RUN_ID=p
 
 ```bash
 cd /data/share/1919650160032350208/users/sj/vlm_wam_50task
-INTERFACE_RUN_ID=paper01 bash interface_v1_20261230/server_scripts/run_interface_v1_8gpu.sh --status
+INTERFACE_RUN_ID=paper01 bash repo/server_scripts/run_interface_v1_8gpu.sh --status
 tail -n 40 runs/interface_v1_paper01/run.log
 cat runs/interface_v1_paper01/budget.md
 ```
@@ -58,8 +56,21 @@ cat runs/interface_v1_paper01/budget.md
 - 停机后可在 CPU 上重建已有记录的 CSV、区间、中文结论和预算。此命令不启动仿真或训练。运行中的作业持有文件锁，此时使用 `--status`。
 
 ```bash
-cd /data/share/1919650160032350208/users/sj/vlm_wam_50task && INTERFACE_RUN_ID=paper01 bash interface_v1_20261230/server_scripts/run_interface_v1_8gpu.sh --report
+cd /data/share/1919650160032350208/users/sj/vlm_wam_50task && INTERFACE_RUN_ID=paper01 bash repo/server_scripts/run_interface_v1_8gpu.sh --report
 ```
+
+### 本机测试与可选的离线交付
+
+在仓库根目录使用已安装实验依赖的 Python 执行测试。第二条命令在临时目录构建单文件版并测试解压、校验及失败保护。
+
+```bash
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 python -B -m unittest discover -s server_scripts/interface_v1 -v
+python3 -B server_scripts/interface_v1/offline/test_cpu_bundle.py -v
+```
+
+只有无法使用 Git 的环境才需要离线交付。从本机仓库根目录执行 `python3 -B server_scripts/interface_v1/offline/build_cpu_bundle.py "$(mktemp -d)"`，按输出路径取出 `interface_v1_cpu.sh`。将该文件放到服务器工作目录，与 `activate.sh` 同级，用 `bash interface_v1_cpu.sh` 预检。离线方式的 GPU 与状态命令把 `repo/` 换为 `interface_v1_20261230/`。
+
+提交 `9b5e0da7b3efbcf065318a47ed4a3f690675a544` 可逐字节重建首次交付的离线包和 CPU 启动文件。压缩包包含本说明，因此文档更新也会改变压缩包摘要。单文件入口遇到内容不同的同名目录会停止，保留已有目录。已经完成离线预检并改用 Git 的工作区无需重新解压。
 
 ### 前置环境与失败处理
 
